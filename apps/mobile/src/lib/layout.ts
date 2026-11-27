@@ -4,12 +4,13 @@
  *
  *   folded Duo   466 × 678 pt  → compact width, SHORT height: tighter heroes, side-by-side headers
  *   regular iPhone ~402 × 874  → compact
- *   unfolded Duo 669 × 951 pt  → EXPANDED: locker list + person side by side
+ *   unfolded Duo 951 × 669 pt  → EXPANDED: locker list + person side by side (natural landscape)
  *   iPad                        → expanded
  *
  * While the Duo is being folded (hinge angle from iOS 27.1's hinge API, see hinge.ts), the list
- * pane slides to end exactly at the fold and the panes part at the crease, following the angle. iOS reports the angle but not where the hinge is; on the Duo it runs down
- * the middle of the inner screen when held upright.
+ * pane slides to end exactly at the fold and the panes part at the crease, following the angle.
+ * iOS reports the angle but not where the hinge is; on the Duo it runs top to bottom down the
+ * middle of the inner screen in its natural landscape orientation.
  *
  * Widths are what's usable after side insets: the folded Duo keeps an 84 pt camera/status strip
  * on its right edge, so its 466 pt screen leaves 382 pt for content.
@@ -49,8 +50,9 @@ export function useLayout(): Layout {
   const height = window.height;
   const split = width >= SPLIT_MIN_WIDTH;
   const parted = useParted(); // always called: hooks can't be conditional
-  // The fold is vertical (book-style) only when the inner screen is upright.
-  const canFold = split && window.height > window.width;
+  // The Duo opens like a book into a landscape screen (951 × 669 pt) with the crease running top to
+  // bottom down the middle. Turned to portrait, the crease runs across instead: nothing to part.
+  const canFold = split && window.width > window.height;
   const atFold = canFold && parted;
   return {
     width,

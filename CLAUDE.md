@@ -41,7 +41,9 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
 
 - Simulator "iPhone Duo" needs the **iOS 27.1** runtime (installed). It has two displays:
   folded cover screen **466 × 678 pt** with an **84 pt camera/status strip down the right edge** (reported as
-  `insets.right`), and the unfolded inner screen **669 × 951 pt**.
+  `insets.right`), and the unfolded inner screen **951 × 669 pt in its natural landscape orientation** (book fold:
+  the crease runs top to bottom down the middle; 669 × 951 only if turned to portrait).
+- Hinge angle comes from iOS 27.1's UIHingeInteraction via the local module `apps/mobile/modules/hinge`.
 - Screenshots need a display: `xcrun simctl io "iPhone Duo" screenshot --display=1 out.png` (1 = cover, 3 = inner).
   There's no CLI to fold/unfold; use Device Hub.
 - Layout follows the window, not the model (`src/lib/layout.ts`): usable width = window − side insets;
