@@ -1,15 +1,20 @@
 import { initials } from "@mgl/core";
 import * as Haptics from "expo-haptics";
+import { MATERIAL } from "@/lib/icons";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { Fragment, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextStyle, type ViewStyle } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextStyle, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { colors, fonts, shadow, springs } from "@/lib/theme";
 
 export const tap = () => Haptics.selectionAsync().catch(() => {}); // no haptics on simulators
 
 export function Icon({ name, size = 18, color = colors.ink, style }: { name: SymbolViewProps["name"]; size?: number; color?: string; style?: ViewStyle }) {
-  return <SymbolView name={name} size={size} tintColor={color} style={[{ width: size, height: size }, style]} />;
+  // SF Symbols on iPhone; the matching Material Symbol on Android (see lib/icons.ts).
+  const ios = typeof name === "string" ? name : name.ios;
+  const android = typeof name === "string" ? MATERIAL[name] : name.android;
+  if (__DEV__ && Platform.OS !== "ios" && !android) console.warn(`No Android icon for "${ios}": add it to lib/icons.ts`);
+  return <SymbolView name={{ ios, android, web: android }} size={size} tintColor={color} style={[{ width: size, height: size }, style]} />;
 }
 
 export function Button({

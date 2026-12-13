@@ -34,6 +34,8 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
 - `amplify_outputs.json` in `apps/mobile` works like the web's (git-ignored; `{}` = demo data). Create it with
   `npx ampx generate outputs --app-id dfqe2wyg1hcqx --branch claude/elegant-knuth-eur0b8 --out-dir apps/mobile`.
 - Start Metro with `npx expo start` (never `CI=1`: CI mode turns off file watching and the app keeps an old bundle).
+- Icons: `Icon` (components/ui.tsx) takes SF Symbol names; Android draws the Material Symbol from `src/lib/icons.ts`.
+  Add a line there for every new SF Symbol, or the icon is blank on Android.
 - Hermes has Intl.NumberFormat/DateTimeFormat/Collator but **no PluralRules, ListFormat, Locale or DisplayNames**.
   `@mgl/core` has built-in plural rules for our 5 languages; don't add code that needs the missing ones.
 

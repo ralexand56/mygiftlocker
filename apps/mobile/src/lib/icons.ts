@@ -1,0 +1,53 @@
+/**
+ * Android (and web) equivalents of the SF Symbols the app uses: expo-symbols draws Google's
+ * Material Symbols there. Add a line here whenever a new SF Symbol is used, or Android shows a
+ * blank square-sized gap (a warning is logged in development).
+ */
+import type { AndroidSymbol } from "expo-symbols";
+
+export const MATERIAL: Record<string, AndroidSymbol> = {
+  "apple.logo": "phone_iphone",
+  "arrow.clockwise": "refresh",
+  "arrow.up": "arrow_upward",
+  "arrow.up.right": "arrow_outward",
+  "arrow.up.right.square": "open_in_new",
+  bell: "notifications",
+  "bubble.left.and.bubble.right": "forum",
+  calendar: "calendar_month",
+  checkmark: "check",
+  "checkmark.square.fill": "check_box",
+  "chevron.left": "chevron_left",
+  "chevron.right": "chevron_right",
+  "chevron.up": "keyboard_arrow_up",
+  "doc.on.doc": "content_copy",
+  "dollarsign.circle": "paid",
+  envelope: "mail",
+  "figure.and.child.holdinghands": "family_restroom",
+  "figure.child": "child_care",
+  gift: "redeem",
+  globe: "language",
+  "hand.raised": "back_hand",
+  heart: "favorite",
+  link: "link",
+  lock: "lock",
+  "lock.fill": "lock",
+  "lock.open": "lock_open",
+  message: "sms",
+  paperplane: "send",
+  pencil: "edit",
+  person: "person",
+  "person.badge.plus": "person_add",
+  "person.crop.circle": "account_circle",
+  "person.crop.circle.badge.checkmark": "how_to_reg",
+  "photo.badge.plus": "add_photo_alternate",
+  plus: "add",
+  "rectangle.portrait.and.arrow.right": "logout",
+  ruler: "straighten",
+  safari: "open_in_browser",
+  shippingbox: "package_2",
+  sparkles: "auto_awesome",
+  square: "check_box_outline_blank",
+  "square.and.arrow.up": "share",
+  trash: "delete",
+  xmark: "close",
+};
