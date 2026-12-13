@@ -13,6 +13,7 @@ import {
   type Person,
 } from "@mgl/core";
 import { listSharingWith, type SharingWith } from "@mgl/data";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -23,6 +24,85 @@ import { useUser } from "@/lib/auth";
 import { colors, fonts, shadow } from "@/lib/theme";
 import { GiftLock } from "./GiftLock";
 import { Avatar, Button, Icon, Tag, styles, tap } from "./ui";
+
+/**
+ * One person as a card in the iPhone's two-column locker: their color on top, sizes as chips,
+ * the next date and gift lock at the bottom. (The two-pane layout keeps PersonRow.)
+ */
+export function PersonCard({ person: p, width, onOpen }: { person: Person; width: number; onOpen: () => void }) {
+  const t = useT("locker");
+  const tr = useTr();
+  const tag = useIntlTag();
+  const next = nextEvent(p);
+  const sizes = (summarizeSizes(p.sizes, tr) || "").split(" · ").filter(Boolean).slice(0, 3);
+  const live = p.linked && !p.linked.ended;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("open", { name: p.name })}
+      onPress={() => {
+        tap();
+        onOpen();
+      }}
+      style={({ pressed }) => [{ width, flex: 1, backgroundColor: colors.white, borderRadius: 22 }, shadow, { shadowOpacity: 0.08 }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+    >
+      <View style={{ flex: 1, borderRadius: 22, overflow: "hidden", padding: 12, gap: 2 }}>
+        <LinearGradient colors={[p.color, `${p.color}00`]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: 84 }} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: 46 }}>
+          <Avatar name={p.name} color={p.color} size={46} />
+          {/* Small status dots here; the words sit under the sizes, where there's room. */}
+          <View style={{ flexDirection: "row", gap: 4, marginTop: 4 }}>
+            {live && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.white }} />}
+            {isStale(p) && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.butter, borderWidth: 2, borderColor: colors.white }} />}
+          </View>
+        </View>
+        <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, marginTop: 8 }} numberOfLines={1}>
+          {p.name}
+        </Text>
+        <Text style={[styles.body, { fontSize: 13 }]} numberOfLines={1}>
+          {p.relationship ?? (p.kind === "child" ? t("child") : t("connection"))}
+        </Text>
+        {sizes.length > 0 && (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
+            {sizes.map((x) => (
+              <View key={x} style={{ backgroundColor: colors.cream, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}>
+                <Text style={{ fontFamily: fonts.bold, fontSize: 11, color: colors.ink }} numberOfLines={1}>
+                  {x}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+        {(isStale(p) || live) && (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
+            {live && <Tag bg={colors.mint}>{t("live")}</Tag>}
+            {isStale(p) && <Tag bg={colors.butter}>{t("outgrown")}</Tag>}
+          </View>
+        )}
+        <View style={{ flex: 1, minHeight: 8 }} />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, borderTopWidth: 1, borderTopColor: "rgba(217,200,255,0.5)", paddingTop: 8, marginTop: 6 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            {next ? (
+              <>
+                <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: colors.ink }} numberOfLines={1}>
+                  {eventLabel(next, tr)}
+                </Text>
+                <Text style={{ fontFamily: next.days <= 7 ? fonts.black : fonts.body, fontSize: 12, color: next.days <= 7 ? colors.roseDeep : colors.inkSoft }} numberOfLines={1}>
+                  {next.date.toLocaleDateString(tag, { month: "short", day: "numeric" })} · {describeDays(next.days, tr)}
+                </Text>
+              </>
+            ) : (
+              <Text style={[styles.body, { fontSize: 12 }]} numberOfLines={2}>
+                {t("noDates")}
+              </Text>
+            )}
+          </View>
+          {next && <GiftLock size={30} locked={isGifted(p, next)} onToggle={() => saveOwner(p.id, { gifted: withGifted(p, next, !isGifted(p, next)) }).catch(() => {})} label={occasionName(p.name, next, tr)} />}
+        </View>
+      </View>
+    </Pressable>
+  );
+}
 
 /** One person in the list. `selected` highlights it in the two-pane layout. */
 export function PersonRow({ person: p, selected, onOpen, compact }: { person: Person; selected?: boolean; onOpen: () => void; compact?: boolean }) {

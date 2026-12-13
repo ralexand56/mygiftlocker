@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, interpolate, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LockerCalendar, PersonRow, SelfCard } from "@/components/LockerParts";
+import { LockerCalendar, PersonCard, PersonRow, SelfCard } from "@/components/LockerParts";
 import { PersonDetail } from "@/components/PersonDetail";
 import { Button, Chips, Icon, Input, Rich, styles, tap } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
@@ -22,6 +22,8 @@ import { colors, fonts } from "@/lib/theme";
 import { LogoMark } from "@/components/LogoMark";
 import { ConnectRequests } from "@/components/ConnectRequests";
 import { PicksPeek } from "@/components/Picks";
+
+const CARD_GAP = 12;
 
 export default function LockerScreen() {
   const t = useT("locker");
@@ -63,6 +65,9 @@ export default function LockerScreen() {
   const shown = useMemo(() => sortPeople(filterPeopleByName(people, query), sort), [people, query, sort]);
   const upcoming = useMemo(() => upcomingEvents(people)[0], [people]);
   const selected = split ? people.find((p) => p.id === selectedId) : undefined;
+  // Single column 360pt and wider (every current iPhone, the folded Duo): people as a 2-column card grid.
+  // The list beside the details pane (iPad, unfolded Duo) stays rows.
+  const cardW = !split && width >= 360 ? Math.floor((Math.min(width, layout.contentMax) - 40 - CARD_GAP) / 2) : 0;
   const open = (id: string) => (split ? router.setParams({ id }) : router.push({ pathname: "/person/[id]", params: { id } }));
 
   if (backendEnabled && user === null) return <SignedOut />;
@@ -120,11 +125,22 @@ export default function LockerScreen() {
             </View>
           )}
           {people.length > 0 && shown.length === 0 && <Text style={[styles.body, { textAlign: "center", padding: 20 }]}>{t("noMatch", { query: query.trim() })}</Text>}
-          {shown.map((p, i) => (
-            <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 8) * 50).springify().damping(16)}>
-              <PersonRow person={p} selected={selected?.id === p.id} onOpen={() => open(p.id)} compact={split} />
-            </Animated.View>
-          ))}
+          {cardW ? (
+            // iPhone: two columns of cards, so more people fit on screen.
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: CARD_GAP }}>
+              {shown.map((p, i) => (
+                <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 10) * 40).springify().damping(16)} style={{ width: cardW }}>
+                  <PersonCard person={p} width={cardW} onOpen={() => open(p.id)} />
+                </Animated.View>
+              ))}
+            </View>
+          ) : (
+            shown.map((p, i) => (
+              <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 8) * 50).springify().damping(16)}>
+                <PersonRow person={p} selected={selected?.id === p.id} onOpen={() => open(p.id)} compact={split} />
+              </Animated.View>
+            ))
+          )}
           {!split && people.length > 0 && <LockerCalendar people={people} onOpen={open} />}
         </>
       )}
