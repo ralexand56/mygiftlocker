@@ -26,15 +26,17 @@ import { GiftLock } from "./GiftLock";
 import { Avatar, Button, Icon, Tag, styles, tap } from "./ui";
 
 /**
- * One person as a card in the iPhone's two-column locker: their color on top, sizes as chips,
- * the next date and gift lock at the bottom. (The two-pane layout keeps PersonRow.)
+ * One person as a card in the two-column locker grid: their color on top, sizes as chips, the next
+ * date and gift lock at the bottom. Fills its grid cell, so it follows the Duo's list pane as the
+ * panes part at the fold. `compact`: short screens (folded or unfolded Duo, landscape) fit more rows.
+ * `selected` highlights it beside the details pane.
  */
-export function PersonCard({ person: p, width, onOpen }: { person: Person; width: number; onOpen: () => void }) {
+export function PersonCard({ person: p, onOpen, compact, selected }: { person: Person; onOpen: () => void; compact?: boolean; selected?: boolean }) {
   const t = useT("locker");
   const tr = useTr();
   const tag = useIntlTag();
   const next = nextEvent(p);
-  const sizes = (summarizeSizes(p.sizes, tr) || "").split(" · ").filter(Boolean).slice(0, 3);
+  const sizes = (summarizeSizes(p.sizes, tr) || "").split(" · ").filter(Boolean).slice(0, compact ? 2 : 3);
   const live = p.linked && !p.linked.ended;
   return (
     <Pressable
@@ -44,19 +46,19 @@ export function PersonCard({ person: p, width, onOpen }: { person: Person; width
         tap();
         onOpen();
       }}
-      style={({ pressed }) => [{ width, flex: 1, backgroundColor: colors.white, borderRadius: 22 }, shadow, { shadowOpacity: 0.08 }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+      style={({ pressed }) => [{ flex: 1, backgroundColor: selected ? "#FFF4F8" : colors.white, borderRadius: 22, borderWidth: 2, borderColor: selected ? colors.rose : "transparent" }, shadow, { shadowOpacity: 0.08 }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
     >
-      <View style={{ flex: 1, borderRadius: 22, overflow: "hidden", padding: 12, gap: 2 }}>
-        <LinearGradient colors={[p.color, `${p.color}00`]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: 84 }} />
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: 46 }}>
-          <Avatar name={p.name} color={p.color} size={46} />
+      <View style={{ flex: 1, borderRadius: 20, overflow: "hidden", padding: compact ? 10 : 12, gap: compact ? 1 : 2 }}>
+        <LinearGradient colors={[p.color, `${p.color}00`]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: compact ? 64 : 84 }} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: compact ? 38 : 46 }}>
+          <Avatar name={p.name} color={p.color} size={compact ? 38 : 46} />
           {/* Small status dots here; the words sit under the sizes, where there's room. */}
           <View style={{ flexDirection: "row", gap: 4, marginTop: 4 }}>
             {live && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.white }} />}
             {isStale(p) && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.butter, borderWidth: 2, borderColor: colors.white }} />}
           </View>
         </View>
-        <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink, marginTop: 8 }} numberOfLines={1}>
+        <Text style={{ fontFamily: fonts.display, fontSize: compact ? 17 : 18, color: colors.ink, marginTop: compact ? 5 : 8 }} numberOfLines={1}>
           {p.name}
         </Text>
         <Text style={[styles.body, { fontSize: 13 }]} numberOfLines={1}>

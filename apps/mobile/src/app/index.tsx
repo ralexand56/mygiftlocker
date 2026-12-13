@@ -65,9 +65,11 @@ export default function LockerScreen() {
   const shown = useMemo(() => sortPeople(filterPeopleByName(people, query), sort), [people, query, sort]);
   const upcoming = useMemo(() => upcomingEvents(people)[0], [people]);
   const selected = split ? people.find((p) => p.id === selectedId) : undefined;
-  // Single column 360pt and wider (every current iPhone, the folded Duo): people as a 2-column card grid.
-  // The list beside the details pane (iPad, unfolded Duo) stays rows.
-  const cardW = !split && width >= 360 ? Math.floor((Math.min(width, layout.contentMax) - 40 - CARD_GAP) / 2) : 0;
+  // People as a 2-column card grid wherever the list has room for two 155pt+ cards: every current
+  // iPhone, the folded Duo's cover screen, and the list pane beside the details (unfolded Duo, iPad).
+  // Narrower (iPhone SE-size, slim iPad split view) keeps one row per person.
+  const listContent = split ? listWidth - 32 : Math.min(width, layout.contentMax) - 40;
+  const cards = listContent >= 320;
   const open = (id: string) => (split ? router.setParams({ id }) : router.push({ pathname: "/person/[id]", params: { id } }));
 
   if (backendEnabled && user === null) return <SignedOut />;
@@ -107,13 +109,17 @@ export default function LockerScreen() {
       ) : (
         <>
           {people.length > 0 && (
-            <>
-              <Input value={query} onChangeText={setQuery} placeholder={t("search")} accessibilityLabel={t("search")} clearButtonMode="while-editing" returnKeyType="search" />
+            // Short screens (both Duo screens, landscape): search and sort share one line so more
+            // cards fit on screen.
+            <View style={layout.short ? { flexDirection: "row", alignItems: "center", gap: 8 } : { gap: 12 }}>
+              <View style={layout.short ? { flex: 1, minWidth: 0 } : undefined}>
+                <Input value={query} onChangeText={setQuery} placeholder={t("search")} accessibilityLabel={t("search")} clearButtonMode="while-editing" returnKeyType="search" />
+              </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Text style={{ fontFamily: fonts.bold, color: colors.inkSoft, fontSize: 13 }}>{t("sort")}</Text>
+                {!(layout.short) && <Text style={{ fontFamily: fonts.bold, color: colors.inkSoft, fontSize: 13 }}>{t("sort")}</Text>}
                 <Chips<PeopleSort> options={["next", "name"]} value={sort} required onChange={(v) => v && setSort(v)} render={(v) => (v === "next" ? t("sortNext") : t("sortName"))} />
               </View>
-            </>
+            </View>
           )}
           {(user || !backendEnabled) && <SelfCard self={self} stacked={split || width < 360} />}
           {people.length === 0 && (
@@ -125,12 +131,13 @@ export default function LockerScreen() {
             </View>
           )}
           {people.length > 0 && shown.length === 0 && <Text style={[styles.body, { textAlign: "center", padding: 20 }]}>{t("noMatch", { query: query.trim() })}</Text>}
-          {cardW ? (
-            // iPhone: two columns of cards, so more people fit on screen.
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: CARD_GAP }}>
+          {cards ? (
+            // Two columns of cards, so more people fit on screen. Percent widths follow the Duo's
+            // list pane as it widens to the fold.
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: CARD_GAP }}>
               {shown.map((p, i) => (
-                <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 10) * 40).springify().damping(16)} style={{ width: cardW }}>
-                  <PersonCard person={p} width={cardW} onOpen={() => open(p.id)} />
+                <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 10) * 40).springify().damping(16)} style={{ width: "48.4%" }}>
+                  <PersonCard person={p} onOpen={() => open(p.id)} compact={layout.short} selected={selected?.id === p.id} />
                 </Animated.View>
               ))}
             </View>
@@ -183,13 +190,13 @@ export default function LockerScreen() {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           refreshControl={backendEnabled ? refresh : undefined}
-          contentContainerStyle={{ padding: 16, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30 + peekRoom }}
+          contentContainerStyle={{ padding: 16, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30 }}
         >
           {list}
         </ScrollView>
       </Animated.View>
       <Animated.View style={[{ flex: 1 }, detailPane]}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: selected ? 0 : insets.top + 20, paddingBottom: insets.bottom + 30 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: selected ? 0 : insets.top + 20, paddingBottom: insets.bottom + 30 + peekRoom }}>
         {selected ? (
           <Animated.View key={selected.id} entering={FadeIn.duration(220)}>
             <PersonDetail person={selected} paneWidth={detailWidth} topInset={insets.top} onRemoved={() => router.setParams({ id: undefined })} />
@@ -205,8 +212,9 @@ export default function LockerScreen() {
           </View>
         )}
       </ScrollView>
-      </Animated.View>
+      {/* In the details pane, so it stays clear of the list and (on the Duo) the crease. */}
       <PicksPeek bottom={insets.bottom + 8} />
+      </Animated.View>
     </View>
   );
 }
