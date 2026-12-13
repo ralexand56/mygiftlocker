@@ -72,7 +72,7 @@ export default function PicksScreen() {
               contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingVertical: 22 }}
             >
               {picks.slice(0, 6).map((p, n) => (
-                <Animated.View key={p.id} entering={FadeInDown.delay(n * 70).springify().damping(16)}>
+                <Animated.View key={p.id} entering={FadeInDown.delay(n * 70).duration(400)}>
                   <PickCard pick={p} width={big} height={big * 1.45} />
                 </Animated.View>
               ))}
@@ -100,7 +100,7 @@ export default function PicksScreen() {
 
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, paddingHorizontal: 16, maxWidth: 1000, alignSelf: "center", width: "100%" }}>
               {shown.map((p) => (
-                <Animated.View key={p.id} layout={LinearTransition.springify().damping(18)}>
+                <Animated.View key={p.id} layout={LinearTransition.duration(300)}>
                   <PickCard pick={p} compact width={cell} height={cell * 1.35} />
                 </Animated.View>
               ))}

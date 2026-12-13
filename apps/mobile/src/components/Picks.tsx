@@ -12,7 +12,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
-import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, ZoomIn, ZoomOut, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from "react-native-reanimated";
 import { Icon, tap } from "@/components/ui";
 import { useT, useTr } from "@/lib/i18n";
 import { openPick, usePickImage, usePicks, usePicksName } from "@/lib/picks";
@@ -134,7 +134,7 @@ export function PicksPeek({ bottom }: { bottom: number }) {
 
   if (tucked)
     return (
-      <Animated.View entering={ZoomIn.springify().damping(16)} exiting={ZoomOut} style={{ position: "absolute", right: 16, bottom }}>
+      <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)} style={{ position: "absolute", right: 16, bottom }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("open")}
@@ -148,7 +148,7 @@ export function PicksPeek({ bottom }: { bottom: number }) {
     );
 
   return (
-    <Animated.View entering={FadeInDown.springify().damping(18)} exiting={FadeOutDown} style={{ position: "absolute", left: 12, right: 12, bottom, alignItems: "center" }}>
+    <Animated.View entering={FadeInDown.duration(350)} exiting={FadeOutDown.duration(250)} style={{ position: "absolute", left: 12, right: 12, bottom, alignItems: "center" }}>
       <View style={{ width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(26,18,36,0.95)", borderRadius: 26, padding: 8, paddingRight: 8 }}>
         <Pressable
           accessibilityRole="button"
@@ -159,7 +159,7 @@ export function PicksPeek({ bottom }: { bottom: number }) {
           }}
           style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}
         >
-          <Animated.View key={current.id} entering={ZoomIn.springify().damping(14)} exiting={ZoomOut}>
+          <Animated.View key={current.id} entering={FadeIn.duration(450)} exiting={FadeOut.duration(450)}>
             <PickArt pick={current} zoom={false} initial={false} style={{ width: 52, height: 52, borderRadius: 16 }} />
           </Animated.View>
           <View style={{ flex: 1 }}>

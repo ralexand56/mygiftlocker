@@ -62,8 +62,8 @@ export function PickCard({ pick, size = "tall" }: { pick: GiftPick; size?: "tall
   const t = useTranslations("picks");
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 200, damping: 18 });
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 200, damping: 18 });
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 170, damping: 30 });
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 170, damping: 30 });
   const shine = useTransform(mx, (x) => `radial-gradient(60% 50% at ${Math.round((x + 0.5) * 100)}% 0%, rgba(255,255,255,.55), transparent 70%)`);
   const move = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse") return;
@@ -182,11 +182,13 @@ export function PicksShelf() {
             <div className="flex items-center gap-3 rounded-[26px] bg-[#1a1224]/92 p-2 pr-2.5 text-white shadow-lift ring-1 ring-white/10 backdrop-blur-xl">
               <button onClick={() => set("open")} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={t("open")}>
                 <AnimatePresence mode="popLayout" initial={false}>
+                  {/* A calm cross-fade between picks: no zoom or twist. */}
                   <motion.span
                     key={current.id}
-                    initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
-                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, rotate: 6 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.45, ease: "easeInOut" }}
                     className="block shrink-0"
                   >
                     <PickImage pick={current} zoom={false} className="h-14 w-14 rounded-[18px] ring-1 ring-white/15" />
@@ -217,10 +219,11 @@ export function PicksShelf() {
         {state === "tucked" && (
           <motion.button
             key="tucked"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            whileHover={{ scale: 1.06 }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            whileHover={{ y: -2 }}
             onClick={() => set("peek")}
             className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 inline-flex items-center gap-1.5 rounded-full bg-[#1a1224] px-4 py-2.5 text-sm font-extrabold text-white shadow-lift ring-1 ring-white/10"
           >
@@ -266,7 +269,7 @@ export function PicksShelf() {
                   onPointerDownCapture={(e) => e.stopPropagation()}
                 >
                   {picks.map((p, n) => (
-                    <motion.div key={p.id} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(n, 6) * 0.06, type: "spring", stiffness: 220, damping: 24 }}>
+                    <motion.div key={p.id} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(n, 6) * 0.06, duration: 0.4, ease: "easeOut" }}>
                       <PickCard pick={p} />
                     </motion.div>
                   ))}
@@ -372,7 +375,7 @@ export function PicksGallery() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ delay: Math.min(n, 9) * 0.05, type: "spring", stiffness: 220, damping: 24 }}
+                  transition={{ delay: Math.min(n, 9) * 0.05, duration: 0.4, ease: "easeOut" }}
                   className={p.featured && n === 0 && !tag ? "sm:col-span-2 sm:justify-self-stretch" : ""}
                 >
                   {p.featured && n === 0 && !tag ? <HeroPick pick={p} /> : <PickCard pick={p} />}
