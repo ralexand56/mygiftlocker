@@ -65,5 +65,7 @@ No tracking, no third-party advertising, no analytics SDK.
 - 2026-11-27: version 1.0, build 1.0.0 (1) submitted for review. Free; 174 countries (China mainland removed: no ICP filing).
 - 2026-11-27: build 6 resubmitted after a Guideline 2.1 information request (notes, demo video, delete-account fix).
 - 2026-12-11: still Waiting for Review after 14 days; expedited review requested and accepted.
+- 2026-12-11 2:24 PM: build 6 **approved** for distribution ("Welcome to the App Store" email).
+- Next: build 7 adds connect by email, the request inbox, profile gap nudges and Our Picks.
 - EU Digital Services Act: trader (contact details verified in App Store Connect; email shown is hello@).
 - Age rating 4+; App Privacy published (7 types, app functionality, linked, no tracking); content rights: yes (Unsplash).
