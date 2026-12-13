@@ -1076,7 +1076,6 @@
     "empty": "Aún no hay nada aquí."
   },
   "appStore": {
-    "small": "Descárgala en el",
-    "big": "App Store"
+    "alt": "Descárgala en el App Store"
   }
 }

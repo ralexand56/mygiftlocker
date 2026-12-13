@@ -1076,7 +1076,6 @@
     "empty": "No picks here yet."
   },
   "appStore": {
-    "small": "Download on the",
-    "big": "App Store"
+    "alt": "Download on the App Store"
   }
 }

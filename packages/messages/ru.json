@@ -1076,7 +1076,6 @@
     "empty": "Здесь пока пусто."
   },
   "appStore": {
-    "small": "Загрузите в",
-    "big": "App Store"
+    "alt": "Загрузите в App Store"
   }
 }
