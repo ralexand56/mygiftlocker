@@ -54,7 +54,7 @@ export function TourPreview({ className = "" }: { className?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("watch")}
-        className={`group relative block w-full overflow-hidden rounded-[28px] bg-cream text-left shadow-lift ring-1 ring-white/80 ${className}`}
+        className={`group relative block w-full overflow-hidden rounded-[28px] bg-cream text-left shadow-lift ${className}`}
       >
         <video
           ref={video}
