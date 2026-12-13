@@ -77,6 +77,7 @@ export function Locker() {
   const [edits, setEdits] = useState<Record<string, Partial<Person>>>({});
   const people = useMemo(() => basePeople.map((p) => (edits[p.id] ? { ...p, ...edits[p.id] } : p)), [basePeople, edits]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const cards = useWideScreen();
   const [holidaysOpen, setHolidaysOpen] = useState(false);
 
   /** Optimistically apply, then save; roll back and rethrow if the save fails. */
@@ -228,10 +229,15 @@ export function Locker() {
         {people.length > 0 && shown.length === 0 && (
           <p className="rounded-3xl bg-white/70 p-8 text-center text-ink-soft">{t("noMatch", { query: query.trim() })}</p>
         )}
-        <ul className="grid grid-cols-1 gap-3">
+        {/* Phones: one row per person. Wider screens: a grid of cards (2 columns, 3 on laptops). */}
+        <ul className={cards ? "grid grid-cols-2 gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-3"}>
           {shown.map((p, i) => (
             <li key={p.id}>
-              <PersonRow person={p} index={i} hidden={openId === p.id} onOpen={() => setOpenId(p.id)} onToggleGift={(e) => toggleGift(p, e)} />
+              {cards ? (
+                <PersonCard person={p} index={i} hidden={openId === p.id} onOpen={() => setOpenId(p.id)} onToggleGift={(e) => toggleGift(p, e)} />
+              ) : (
+                <PersonRow person={p} index={i} hidden={openId === p.id} onOpen={() => setOpenId(p.id)} onToggleGift={(e) => toggleGift(p, e)} />
+              )}
             </li>
           ))}
         </ul>
@@ -288,6 +294,108 @@ export function Locker() {
       )}
       <PicksShelf />
     </div>
+  );
+}
+
+/** True on screens 640px and wider (tablets, laptops), where the locker shows cards. */
+function useWideScreen(): boolean {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return wide;
+}
+
+/** One person as a card in the locker grid: their color on top, sizes as chips, the next date and gift lock below. */
+function PersonCard({
+  person: p,
+  index,
+  hidden,
+  onOpen,
+  onToggleGift,
+}: {
+  person: Person;
+  index: number;
+  hidden: boolean;
+  onOpen: () => void;
+  onToggleGift: (e: UpcomingEvent) => void;
+}) {
+  const next = nextEvent(p);
+  const t = useTranslations("locker");
+  const tr = useTr();
+  const tag = useIntlTag();
+  const sizes = (summarizeSizes(p.sizes, tr) || "").split(" · ").filter(Boolean);
+  const live = p.linked && !p.linked.ended;
+  return (
+    <motion.div
+      layoutId={`card-${p.id}`}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: hidden ? 0 : 1, y: 0 }}
+      transition={{ ...hero, delay: hidden ? 0 : Math.min(index, 12) * 0.035 }}
+      whileHover={{ y: -4 }}
+      className="glass relative flex h-full w-full flex-col overflow-hidden text-left shadow-soft"
+      style={{ borderRadius: 26 }}
+    >
+      {/* The whole card opens the person; the lock sits above it as its own button. */}
+      <button type="button" onClick={onOpen} aria-label={t("open", { name: p.name })} className="absolute inset-0 z-[1] rounded-[26px]" />
+      <motion.div layoutId={`bg-${p.id}`} className="absolute inset-x-0 top-0 h-24" style={{ background: `linear-gradient(180deg, ${p.color}, transparent)` }} />
+
+      <div className="relative flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-2">
+          <motion.div layoutId={`avatar-${p.id}`} transition={hero} className="shrink-0">
+            <Avatar name={p.name} color={p.color} size={60} />
+          </motion.div>
+          <div className="flex flex-wrap justify-end gap-1.5 text-xs font-bold text-ink-soft">
+            {p.kind === "child" && <span className="rounded-full bg-mint px-2.5 py-1">{t("managed")}</span>}
+            {live && <LiveBadge />}
+            {isStale(p) && <span className="rounded-full bg-butter px-2.5 py-1">{t("outgrown")}</span>}
+          </div>
+        </div>
+
+        <motion.h3 layoutId={`name-${p.id}`} transition={hero} className="mt-3 truncate font-display text-2xl font-semibold">
+          {p.name}
+        </motion.h3>
+        <p className="truncate text-sm text-ink-soft">{p.relationship ?? (p.kind === "child" ? t("child") : t("connection"))}</p>
+
+        {sizes.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {sizes.slice(0, 4).map((x) => (
+              <span key={x} className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-bold text-ink">
+                {x}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="min-h-4 flex-1" />
+        <div className="flex items-center gap-3 border-t border-lavender/40 pt-4">
+          <div className="min-w-0 flex-1">
+            {next ? (
+              <>
+                <p className="flex items-center gap-1.5 truncate text-sm font-bold text-ink">
+                  <EventIcon kind={next.kind} holidayId={next.holidayId} className="h-4 w-4 shrink-0 text-rose" />
+                  <span className="truncate">{eventLabel(next, tr)}</span>
+                </p>
+                <p className={`truncate text-sm ${next.days <= 7 ? "font-bold text-rose-deep" : "text-ink-soft"}`}>
+                  {next.date.toLocaleDateString(tag, { month: "short", day: "numeric" })} · {describeDays(next.days, tr)}
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-ink-soft">{t("noDates")}</p>
+            )}
+          </div>
+          {next && (
+            <div className="relative z-[2] shrink-0">
+              <GiftLock locked={isGifted(p, next)} onToggle={() => onToggleGift(next)} label={occasionName(p.name, next, tr)} size={38} />
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
