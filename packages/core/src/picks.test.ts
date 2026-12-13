@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildConnectEmail, cleanPick, cleanPickTags, combinedShares, DEFAULT_SHARES, DEMO_PICKS, formatPickPrice, isEmailish, pickShopUrl, picksFor, profileGaps, sortPicks, createTr } from "./index";
+import { buildConnectEmail, stripTracking, cleanPick, cleanPickTags, combinedShares, DEFAULT_SHARES, DEMO_PICKS, formatPickPrice, isEmailish, pickShopUrl, picksFor, profileGaps, sortPicks, createTr } from "./index";
 import { CORE_CATALOGS } from "./catalogs";
 
 describe("picks", () => {
@@ -8,6 +8,15 @@ describe("picks", () => {
     expect(pickShopUrl("https://www.amazon.com/dp/B0ABC?tag=old-20", { amazonTag: "x-20" })).toContain("tag=x-20");
     expect(pickShopUrl("https://quince.com/a", { amazonTag: "x-20", sovrnKey: "k" })).toBe("https://redirect.viglink.com/?key=k&u=https%3A%2F%2Fquince.com%2Fa");
     expect(pickShopUrl("https://quince.com/a", {})).toBe("https://quince.com/a");
+  });
+
+  it("strips ad tracking from links", () => {
+    const fb = "https://prints10.com/products/9455031812342?fbclid=PAd&utm_source=facebook&utm_medium=paid&campaign_id=1&ad_id=2&utm_id=3&variant=7";
+    expect(stripTracking(fb)).toBe("https://prints10.com/products/9455031812342?variant=7");
+    expect(stripTracking("https://x.com/a?gclid=1")).toBe("https://x.com/a");
+    expect(stripTracking("https://x.com/a.jpg?v=1&amp;width=900")).toBe("https://x.com/a.jpg?v=1&width=900");
+    expect(pickShopUrl(fb, {})).toBe("https://prints10.com/products/9455031812342?variant=7");
+    expect(cleanPick({ title: "Sign", url: fb, image: "https://x.com/a.jpg?v=1&amp;w=2" })).toMatchObject({ url: "https://prints10.com/products/9455031812342?variant=7", image: "https://x.com/a.jpg?v=1&w=2" });
   });
 
   it("cleans what the admin types", () => {

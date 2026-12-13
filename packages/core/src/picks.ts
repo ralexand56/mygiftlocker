@@ -42,15 +42,32 @@ export function cleanPickTags(input: unknown): string[] {
   return [...new Set(out)].slice(0, MAX_PICK_TAGS);
 }
 
+/** Ad and campaign tracking (Facebook, Google, Microsoft, TikTok, email tools) that shouldn't ride along on our links. */
+const TRACKING_PARAM = /^(utm_\w+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|ttclid|twclid|igshid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmkt|hsCtaTracking|yclid|campaign_id|ad_id|adset_id|ad_name|adset_name|campaign_name|placement|site_source_name|srsltid|ref_src)$/i;
+
+/** The link without tracking parameters (and with "&amp;" pasted from HTML turned back into "&"). */
+export function stripTracking(url: string): string {
+  const fixed = url.replace(/&amp;/g, "&");
+  let u: URL;
+  try {
+    u = new URL(fixed);
+  } catch {
+    return fixed;
+  }
+  for (const k of [...u.searchParams.keys()]) if (TRACKING_PARAM.test(k)) u.searchParams.delete(k);
+  return u.toString();
+}
+
 /** A pick as entered in the admin page, checked; null when the title or link is missing or invalid. */
 export function cleanPick(input: unknown): Omit<GiftPick, "id"> | null {
   if (!input || typeof input !== "object") return null;
   const o = input as Record<string, unknown>;
   const title = clip(o.title, 120);
-  const url = normalizeLink(o.url);
-  if (!title || !url) return null;
+  const link = normalizeLink(o.url);
+  if (!title || !link) return null;
+  const url = stripTracking(link);
   const price = typeof o.price === "number" && Number.isFinite(o.price) && o.price >= 0 ? Math.round(o.price * 100) / 100 : undefined;
-  const image = typeof o.image === "string" && (/^picks\/[\w./-]+$/.test(o.image) || /^https:\/\//.test(o.image)) ? o.image.slice(0, 500) : undefined;
+  const image = typeof o.image === "string" && (/^picks\/[\w./-]+$/.test(o.image) || /^https:\/\//.test(o.image)) ? o.image.replace(/&amp;/g, "&").slice(0, 500) : undefined;
   return {
     title,
     brand: clip(o.brand, 60) || undefined,
@@ -73,7 +90,8 @@ const isAmazon = (host: string) => /(^|\.)amazon\.[a-z.]+$/.test(host);
  * The link to send people to: Amazon links carry the Associates tag, other stores go through
  * Sovrn (or Skimlinks) when those are set up. Anything else is left as it is.
  */
-export function pickShopUrl(url: string, affiliate: AffiliateConfig = {}): string {
+export function pickShopUrl(link: string, affiliate: AffiliateConfig = {}): string {
+  const url = stripTracking(link);
   let u: URL;
   try {
     u = new URL(url);
