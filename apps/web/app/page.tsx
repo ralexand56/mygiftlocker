@@ -2,6 +2,7 @@ import { SignedInRedirect } from "@/components/SignedInRedirect";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HeroCollage } from "@/components/HeroCollage";
+import { AppStoreLink } from "@/components/AppStoreLink";
 import { TourPreview } from "@/components/TourVideo";
 import { Button } from "@/components/ui";
 import { BellRing, CalendarHeart, ExternalLink, Gift, Ruler, Shuffle, Sparkles, Users, Baby } from "lucide-react";
@@ -86,6 +87,7 @@ export default function Home() {
           <p className="mt-5 flex items-center gap-2 text-sm font-bold text-ink-soft">
             <BellRing className="h-4 w-4 shrink-0 text-rose" aria-hidden /> {t("reminderLine")}
           </p>
+          <AppStoreLink className="mt-6" />
         </div>
         {/* Narrow screens: the tour comes before the animated collage. */}
         <div className="md:hidden">

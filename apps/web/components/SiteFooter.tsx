@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useLocalePath } from "@/lib/use-locale-path";
+import { APP_STORE_URL } from "@/lib/site";
 
 /** Links to the public pages (helps visitors and search engines find them). */
 export function SiteFooter() {
@@ -19,6 +20,9 @@ export function SiteFooter() {
             {l.label}
           </Link>
         ))}
+        <a href={APP_STORE_URL} target="_blank" rel="noopener" className="hover:text-ink hover:underline">
+          {t("iphoneApp")}
+        </a>
       </nav>
       © {new Date().getFullYear()} My Gift Lockers · mygiftlockers.com
     </footer>

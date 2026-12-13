@@ -884,7 +884,8 @@
   "footer": {
     "sizeCharts": "Таблицы размеров",
     "secretSanta": "Тайный Санта",
-    "privacy": "Конфиденциальность"
+    "privacy": "Конфиденциальность",
+    "iphoneApp": "Приложение для iPhone"
   },
   "exchangeFaq": {
     "title": "Вопросы о «Тайном Санте»",
@@ -1073,5 +1074,9 @@
     "all": "Все",
     "loading": "Загрузка…",
     "empty": "Здесь пока пусто."
+  },
+  "appStore": {
+    "small": "Загрузите в",
+    "big": "App Store"
   }
 }

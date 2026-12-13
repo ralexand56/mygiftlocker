@@ -884,7 +884,8 @@
   "footer": {
     "sizeCharts": "Guides des tailles",
     "secretSanta": "Secret Santa",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "iphoneApp": "App iPhone"
   },
   "exchangeFaq": {
     "title": "Questions sur le Secret Santa",
@@ -1073,5 +1074,9 @@
     "all": "Tout",
     "loading": "Chargement…",
     "empty": "Rien ici pour l’instant."
+  },
+  "appStore": {
+    "small": "Télécharger dans l’",
+    "big": "App Store"
   }
 }

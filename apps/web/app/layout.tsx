@@ -4,7 +4,7 @@ import { MotionConfig } from "motion/react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { I18nBridge } from "@/components/I18nBridge";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, APP_STORE_ID } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--font-fraunces", axes: ["opsz", "SOFT"] });
@@ -24,6 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // The preview image comes from app/opengraph-image.tsx.
     openGraph: { siteName: "My Gift Lockers", type: "website", title: t("homeTitle"), description: t("description"), url: "./" },
     twitter: { card: "summary_large_image", title: t("homeTitle"), description: t("description") },
+    // Safari on iPhone shows its "Open in the app / Get" banner.
+    itunes: { appId: APP_STORE_ID },
   };
 }
 

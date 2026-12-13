@@ -884,7 +884,8 @@
   "footer": {
     "sizeCharts": "Size charts",
     "secretSanta": "Secret Santa",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "iphoneApp": "iPhone app"
   },
   "exchangeFaq": {
     "title": "Secret Santa questions",
@@ -1073,5 +1074,9 @@
     "all": "All",
     "loading": "Loading picks…",
     "empty": "No picks here yet."
+  },
+  "appStore": {
+    "small": "Download on the",
+    "big": "App Store"
   }
 }

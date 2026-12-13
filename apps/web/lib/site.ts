@@ -3,6 +3,10 @@ import { LOCALE_TAGS, LOCALES, type Locale } from "@mgl/core";
 /** The site's one public address (the bare domain redirects here). */
 export const SITE_URL = "https://www.mygiftlockers.com";
 
+/** The iPhone app on the App Store (App Store Connect app id 6839925502). */
+export const APP_STORE_ID = "6839925502";
+export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+
 /** Pages search engines may list. Everything else is private (sign-in, tokens) and kept out. */
 export const PUBLIC_PATHS = [
   "/",

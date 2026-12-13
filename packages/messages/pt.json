@@ -884,7 +884,8 @@
   "footer": {
     "sizeCharts": "Tabelas de medidas",
     "secretSanta": "Amigo secreto",
-    "privacy": "Privacidade"
+    "privacy": "Privacidade",
+    "iphoneApp": "App para iPhone"
   },
   "exchangeFaq": {
     "title": "Perguntas sobre o amigo secreto",
@@ -1073,5 +1074,9 @@
     "all": "Todos",
     "loading": "Carregando…",
     "empty": "Nada aqui ainda."
+  },
+  "appStore": {
+    "small": "Baixar na",
+    "big": "App Store"
   }
 }
