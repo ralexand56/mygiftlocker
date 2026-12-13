@@ -214,7 +214,12 @@
       "linkUsed": "Ce lien a déjà été utilisé. Demandez-en un nouveau.",
       "connectOnly": "Ce lien sert à relier des profils.",
       "linkInactive": "Ce lien n’est plus actif.",
-      "exchangeNotFound": "Nous n’avons pas trouvé cet échange de cadeaux."
+      "exchangeNotFound": "Nous n’avons pas trouvé cet échange de cadeaux.",
+      "badEmail": "Cette adresse e-mail ne semble pas correcte.",
+      "tooManyRequests": "Vous avez envoyé beaucoup de demandes aujourd’hui. Réessayez demain.",
+      "notYourRequest": "Cette demande ne vous est pas destinée.",
+      "adminsOnly": "Seul le propriétaire du site peut faire cela.",
+      "needEmail": "Votre compte n’a pas d’adresse e-mail."
     },
     "occasion": "{name} : {eventLower}",
     "stepsAbout": {
@@ -300,5 +305,15 @@
     "subject": "Votre code My Gift Lockers",
     "signUp": "Bienvenue sur My Gift Lockers ! Votre code de connexion est {code}. Si vous n’avez rien demandé, ignorez cet e-mail.",
     "signIn": "Votre code de connexion My Gift Lockers est {code}. Il est valable quelques minutes. Si vous n’avez rien demandé, ignorez cet e-mail."
+  },
+  "connectEmail": {
+    "someone": "Quelqu’un",
+    "subject": "{name} souhaite se connecter avec vous sur My Gift Lockers",
+    "body": "{name} garde dans My Gift Lockers les tailles, anniversaires et listes d’envies des personnes à qui il ou elle offre des cadeaux, et aimerait y garder les vôtres à jour.",
+    "twoWay": "{name} vous propose aussi de partager son propre profil, pour que vous sachiez toujours quoi lui offrir.",
+    "youChoose": "Vous choisissez ce qui est visible (tailles, préférences, dates…) et vous pouvez arrêter à tout moment. Quand vous mettez votre profil à jour, la personne voit le changement.",
+    "cta": "Voir la demande de {name}",
+    "ctaText": "Voir la demande : {url}",
+    "why": "Vous recevez cet e-mail parce que {name} a saisi votre adresse. Si vous ne connaissez pas cette personne, ignorez-le."
   }
 }

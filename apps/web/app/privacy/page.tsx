@@ -12,10 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return publicMeta("/privacy", (await getTranslations("titles"))("privacy"), t("description"));
 }
 
-const UPDATED = new Date(2026, 10, 25);
+const UPDATED = new Date(2026, 11, 13);
 const CONTACT = "privacy@mygiftlockers.com";
 
-const COLLECT = ["account", "locker", "photos", "payments", "profile", "exchanges", "invites", "technical"] as const;
+const COLLECT = ["account", "locker", "photos", "payments", "profile", "connectRequests", "exchanges", "invites", "technical"] as const;
 const USE = ["service", "ai", "signIn", "reminders", "contact"] as const;
 const SEE = ["locker", "exchange", "connections", "links", "affiliate"] as const;
 

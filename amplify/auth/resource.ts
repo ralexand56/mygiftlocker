@@ -59,6 +59,9 @@ export const auth = defineAuth({
       logoutUrls: [...SITE_URLS, "mygiftlocker://"],
     },
   },
+  // "admins" can edit the Picks shown on the site (see data/resource.ts). Add people with
+  // aws cognito-idp admin-add-user-to-group.
+  groups: ["admins"],
   // Code emails in the user's language (see functions/auth-message).
   triggers: { customMessage: authMessage },
   userAttributes: {

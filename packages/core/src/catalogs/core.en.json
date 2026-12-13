@@ -214,7 +214,12 @@
       "linkUsed": "This link has already been used. Ask for a new one.",
       "connectOnly": "This link is for connecting profiles.",
       "linkInactive": "This link is no longer active.",
-      "exchangeNotFound": "We couldn't find that gift exchange."
+      "exchangeNotFound": "We couldn't find that gift exchange.",
+      "badEmail": "That email address doesn't look right.",
+      "tooManyRequests": "You've sent a lot of requests today. Try again tomorrow.",
+      "notYourRequest": "This request isn't for you.",
+      "adminsOnly": "Only the site owner can do that.",
+      "needEmail": "Your account doesn't have an email address."
     },
     "occasion": "{name}'s {eventLower}",
     "stepsAbout": {
@@ -300,5 +305,15 @@
     "subject": "Your My Gift Lockers code",
     "signUp": "Welcome to My Gift Lockers! Your sign-in code is {code}. If you didn't ask for this, you can ignore this email.",
     "signIn": "Your My Gift Lockers sign-in code is {code}. It works for a few minutes. If you didn't ask for this, you can ignore this email."
+  },
+  "connectEmail": {
+    "someone": "Someone",
+    "subject": "{name} wants to connect on My Gift Lockers",
+    "body": "{name} keeps the sizes, birthdays and wish lists of the people they shop for in My Gift Lockers, and would love to keep yours up to date there.",
+    "twoWay": "{name} is also offering to share their own profile with you, so you'll always know what to get them.",
+    "youChoose": "You choose what they see (sizes, favorites, dates…), and you can stop anytime. When you update your profile, they see the change.",
+    "cta": "See {name}'s request",
+    "ctaText": "See the request: {url}",
+    "why": "You're getting this because {name} entered your email address. If you don't know them, you can ignore this email."
   }
 }

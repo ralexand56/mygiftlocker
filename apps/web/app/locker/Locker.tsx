@@ -30,6 +30,7 @@ import {
   upcomingMilestone,
   withGifted,
   DEFAULT_SHARES,
+  isEmailish,
   type ConnectionShares,
   type UpcomingEvent,
   type HolidayId,
@@ -46,12 +47,15 @@ import { authMode, useUser } from "@/lib/auth";
 import { useAsync } from "@/lib/exchanges";
 import { listLockerPeople, removeLockerPerson, updateOwnerFields, type OwnerFields } from "@/lib/invites";
 import { addSelfWish, getSelfProfile, loadOrClaimSelf } from "@/lib/self";
-import { askToConnect, connectionsEnabled, endConnection, sharesBack } from "@/lib/connections";
+import { askToConnect, connectionsEnabled, endConnection, sendConnectRequest, sharesBack } from "@/lib/connections";
+import { ConnectRequests } from "@/components/ConnectRequests";
+import { ProfileNudge } from "@/components/ProfileNudge";
+import { PicksForPerson, PicksShelf } from "@/components/picks/Picks";
 import { ShareToggles } from "@/components/ShareToggles";
 import { GiftLock } from "@/components/GiftLock";
 import { useDB } from "@/lib/store";
 import { LockerCalendar } from "./LockerCalendar";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useIntlTag, useTr } from "@/lib/i18n";
 import { GiftFinder } from "./GiftFinder";
 import { PersonPhotos } from "./PersonPhotos";
@@ -127,7 +131,7 @@ export function Locker() {
     );
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-24">
+    <div className="mx-auto max-w-6xl px-5 pb-36">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-5xl font-semibold tracking-tight">{t("title")}</h1>
@@ -153,6 +157,8 @@ export function Locker() {
           </div>
         )}
       </div>
+
+      {user && connectionsEnabled && <ConnectRequests />}
 
       {people.length === 0 && !(authMode === "amplify" && (user === undefined || loadingPeople)) && (
         <motion.div
@@ -280,6 +286,7 @@ export function Locker() {
           </a>
         </p>
       )}
+      <PicksShelf />
     </div>
   );
 }
@@ -417,6 +424,7 @@ function SelfCard({ self: loaded }: { self: Person | null }) {
           </Button>
         </div>
       </div>
+      {self && <ProfileNudge self={self} />}
       {self && showPhotos && (
         <div className="mt-4">
           <PersonPhotos person={self} onChange={(photos) => setSelf((s) => (s ? { ...s, photos } : s))} />
@@ -645,6 +653,8 @@ function PersonDetail({
               </div>
             </motion.section>
           )}
+
+          <PicksForPerson person={p} />
 
           <motion.section variants={item}>
             <RemovePerson person={p} onRemove={onRemove} />
@@ -883,6 +893,9 @@ function ConnectionPanel({ person: p, onChanged }: { person: Person; onChanged: 
   const [backShares, setBackShares] = useState<ConnectionShares>(DEFAULT_SHARES);
   const [stopBoth, setStopBoth] = useState(true);
   const [offeredBack, setOfferedBack] = useState(false);
+  const [email, setEmail] = useState("");
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const locale = useLocale();
   const live = !!p.linked && !p.linked.ended;
   const { data: self, loading: selfLoading } = useAsync(async () => (user && setup ? getSelfProfile(user.sub) : null), [user?.sub, setup]);
   const { data: mutual } = useAsync(async () => (user && live ? sharesBack(p.linked!.connectionId, user.sub) : false), [user?.sub, live, p.linked?.connectionId]);
@@ -894,7 +907,13 @@ function ConnectionPanel({ person: p, onChanged }: { person: Person; onChanged: 
     setNote(null);
     try {
       const offer = !!self && shareBack;
-      setLink(await askToConnect(p, user.sub, user.name, offer ? backShares : undefined));
+      const url = await askToConnect(p, user.sub, user.name, offer ? backShares : undefined);
+      const to = email.trim();
+      if (to) {
+        await sendConnectRequest(url, to, locale);
+        setSentTo(to);
+      }
+      setLink(url);
       setOfferedBack(offer);
       setSetup(false);
     } catch (e) {
@@ -962,7 +981,15 @@ function ConnectionPanel({ person: p, onChanged }: { person: Person; onChanged: 
       {p.linked?.ended && <p className="mb-1 text-ink-soft">{t("ended")}{p.linked.syncedAt ? ` · ${t("lastUpdate", { date: day(p.linked.syncedAt) })}` : ""}</p>}
       {link ? (
         <>
-          <p className="font-bold">{t("sendLink", { name: first })}</p>
+          {sentTo ? (
+            <>
+              <p className="font-bold">{t("sentTo", { email: sentTo })}</p>
+              <p className="text-xs text-ink-soft">{t("sentToBody", { name: first })}</p>
+              <p className="mt-2 text-xs font-bold text-ink-soft">{t("orShare")}</p>
+            </>
+          ) : (
+            <p className="font-bold">{t("sendLink", { name: first })}</p>
+          )}
           <p className="text-xs text-ink-soft">
             {offeredBack ? t("whenConnectBack") : t("whenConnect")}
           </p>
@@ -990,6 +1017,19 @@ function ConnectionPanel({ person: p, onChanged }: { person: Person; onChanged: 
         <div className="text-left">
           <p className="text-center font-bold">{t("ask", { name: first })}</p>
           <p className="text-center text-xs text-ink-soft">{t("askBody")}</p>
+          <label className="mt-3 block">
+            <span className="text-xs font-bold text-ink-soft">{t("emailLabel", { name: first })}</span>
+            <input
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t("emailPlaceholder")}
+              className="mt-1 w-full rounded-xl bg-cream px-3 py-2 ring-1 ring-lavender/60"
+            />
+            <span className="mt-1 block text-xs text-ink-soft">{t("emailHint")}</span>
+          </label>
           {selfLoading ? (
             <p className="mt-3 text-center text-ink-soft">{t("loading")}</p>
           ) : self ? (
@@ -1023,10 +1063,10 @@ function ConnectionPanel({ person: p, onChanged }: { person: Person; onChanged: 
           <div className="mt-3 flex justify-center gap-2">
             <button
               onClick={ask}
-              disabled={busy || selfLoading || (!!self && shareBack && !Object.values(backShares).some(Boolean))}
+              disabled={busy || selfLoading || (!!self && shareBack && !Object.values(backShares).some(Boolean)) || (!!email.trim() && !isEmailish(email))}
               className="rounded-full bg-ink px-4 py-1.5 font-bold text-white disabled:opacity-50"
             >
-              {busy ? t("creating") : t("create")}
+              {busy ? t("creating") : email.trim() ? t("sendRequest") : t("create")}
             </button>
             <button onClick={() => setSetup(false)} className="rounded-full px-3 py-1.5 font-bold text-ink-soft">
               {t("cancel")}

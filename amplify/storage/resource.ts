@@ -10,5 +10,7 @@ export const storage = defineStorage({
   name: "personPhotos",
   access: (allow) => ({
     "person-photos/{entity_id}/*": [allow.entity("identity").to(["read", "write", "delete"])],
+    // Product photos for Picks: everyone can see them, only admins upload.
+    "picks/*": [allow.guest.to(["read"]), allow.authenticated.to(["read"]), allow.groups(["admins"]).to(["read", "write", "delete"])],
   }),
 });

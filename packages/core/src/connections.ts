@@ -84,3 +84,44 @@ export function likelyCardFor<T extends Pick<Person, "id" | "name" | "kind">>(pe
   const adults = people.filter((p) => p.kind === "adult");
   return adults.find((p) => norm(p.name) === norm(name)) ?? (adults.filter((p) => first(p.name) === first(name)).length === 1 ? adults.find((p) => first(p.name) === first(name)) : undefined);
 }
+
+/** Things worth filling in so the people you share with can shop for you. */
+export type ProfileGap = "top" | "pants" | "shoe" | "ring" | "birthday" | "likes" | "wishes" | "address";
+
+/**
+ * What's still missing from someone's own profile, limited to the sections they share
+ * (nobody is nudged to fill in their address unless they share it). Most useful first.
+ */
+export function profileGaps(
+  self: Pick<Person, "sizes" | "favorites" | "birthday" | "address"> | null | undefined,
+  shares: ConnectionShares = DEFAULT_SHARES,
+): ProfileGap[] {
+  const s = self?.sizes ?? {};
+  const f = self?.favorites ?? {};
+  const gaps: ProfileGap[] = [];
+  if (shares.sizes) {
+    if (!s.top) gaps.push("top");
+    if (!s.waist && !s.womensNumeric && !s.bottomAlpha) gaps.push("pants");
+    if (!s.shoe && !s.footLengthCm) gaps.push("shoe");
+    if (!s.ring) gaps.push("ring");
+  }
+  if (shares.dates && !self?.birthday) gaps.push("birthday");
+  if (shares.favorites) {
+    if (!f.likes?.trim() && !f.colors?.length) gaps.push("likes");
+    if (!f.wishes?.some((w) => w.trim()) && !f.wishlists?.length) gaps.push("wishes");
+  }
+  if (shares.address && !cleanAddress(self?.address)) gaps.push("address");
+  return gaps;
+}
+
+/** Everything any of my connections can see, combined (a section counts if anyone sees it). */
+export function combinedShares(all: ConnectionShares[]): ConnectionShares {
+  const out = { sizes: false, favorites: false, dates: false, address: false, payments: false };
+  for (const s of all) for (const k of Object.keys(out) as ShareSection[]) out[k] ||= s[k];
+  return out;
+}
+
+/** Plausible email address (the server checks it again before sending anything). */
+export function isEmailish(v: unknown): v is string {
+  return typeof v === "string" && v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+}

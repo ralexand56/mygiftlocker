@@ -214,7 +214,12 @@
       "linkUsed": "Este enlace ya se usó. Pide uno nuevo.",
       "connectOnly": "Este enlace es para conectar perfiles.",
       "linkInactive": "Este enlace ya no está activo.",
-      "exchangeNotFound": "No encontramos ese intercambio de regalos."
+      "exchangeNotFound": "No encontramos ese intercambio de regalos.",
+      "badEmail": "Ese correo no parece correcto.",
+      "tooManyRequests": "Has enviado muchas solicitudes hoy. Inténtalo mañana.",
+      "notYourRequest": "Esta solicitud no es para ti.",
+      "adminsOnly": "Solo el dueño del sitio puede hacer eso.",
+      "needEmail": "Tu cuenta no tiene dirección de correo."
     },
     "occasion": "{eventLower} de {name}",
     "stepsAbout": {
@@ -300,5 +305,15 @@
     "subject": "Tu código de My Gift Lockers",
     "signUp": "¡Te damos la bienvenida a My Gift Lockers! Tu código de acceso es {code}. Si no lo pediste, puedes ignorar este correo.",
     "signIn": "Tu código de acceso a My Gift Lockers es {code}. Vale por unos minutos. Si no lo pediste, puedes ignorar este correo."
+  },
+  "connectEmail": {
+    "someone": "Alguien",
+    "subject": "{name} quiere conectar contigo en My Gift Lockers",
+    "body": "{name} guarda en My Gift Lockers las tallas, cumpleaños y listas de deseos de las personas a quienes les regala, y le encantaría tener las tuyas siempre al día.",
+    "twoWay": "{name} también te ofrece compartir su propio perfil, para que siempre sepas qué regalarle.",
+    "youChoose": "Tú eliges qué ve (tallas, favoritos, fechas…) y puedes dejar de compartir cuando quieras. Cuando actualices tu perfil, verá el cambio.",
+    "cta": "Ver la solicitud de {name}",
+    "ctaText": "Ver la solicitud: {url}",
+    "why": "Recibes este correo porque {name} escribió tu dirección. Si no conoces a esta persona, puedes ignorarlo."
   }
 }

@@ -12,12 +12,13 @@ export const PUBLIC_PATHS = [
   "/size-charts/clothing",
   "/size-charts/rings",
   "/privacy",
+  "/picks",
 ] as const;
 
 export const isPublicPath = (path: string) => (PUBLIC_PATHS as readonly string[]).includes(path);
 
 /** Path prefixes that are never indexed: signed-in areas and links carrying private tokens. */
-export const PRIVATE_PREFIXES = ["/locker", "/join", "/connect", "/exchange/", "/invite", "/sign-in", "/auth", "/reminders"] as const;
+export const PRIVATE_PREFIXES = ["/locker", "/join", "/connect", "/exchange/", "/invite", "/sign-in", "/auth", "/reminders", "/admin"] as const;
 
 /**
  * Public pages have an address per language: English at the plain path, others under

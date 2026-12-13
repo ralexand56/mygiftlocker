@@ -121,7 +121,8 @@
         "invites": "<strong>Invites.</strong> When someone fills in an invite you sent, the details they choose to share with you.",
         "technical": "<strong>Technical data.</strong> Our hosting provider keeps standard server logs (such as IP address, browser type and request time) to run and secure the service. We remember your language choice in a cookie. We don’t use advertising or analytics trackers.",
         "photos": "<strong>Photos and gift ideas.</strong> Photos you add to a card (up to 5, adults only) and the card’s details, including your private notes, are used to suggest gifts. They’re stored privately in your account.",
-        "payments": "<strong>Payment app handles.</strong> If someone adds where they take money gifts (for example a Venmo username or a Zelle email), it’s stored on their card. People only see it when that person chooses to share it; it’s never shown in gift exchanges or used for gift ideas."
+        "payments": "<strong>Payment app handles.</strong> If someone adds where they take money gifts (for example a Venmo username or a Zelle email), it’s stored on their card. People only see it when that person chooses to share it; it’s never shown in gift exchanges or used for gift ideas.",
+        "connectRequests": "<strong>Connection requests.</strong> If you ask to connect with someone by email, we store that address with the request and send them one email about it. If they already have an account, the request also appears when they sign in. We never tell you whether an address has an account."
       }
     },
     "use": {
@@ -456,7 +457,14 @@
       "whatTheySee": "What {name} can see of mine",
       "noProfile": "Want {name} to have your sizes too? <link>Add your profile</link> first, and you can share it back.",
       "creating": "Creating link…",
-      "create": "Create link"
+      "create": "Create link",
+      "sentTo": "Request sent to {email}",
+      "sentToBody": "If {name} already uses My Gift Lockers, it'll also be waiting when they sign in.",
+      "orShare": "You can also send the link yourself:",
+      "emailLabel": "{name}'s email (optional)",
+      "emailPlaceholder": "name@example.com",
+      "emailHint": "We'll email them the request. We never show whether someone has an account.",
+      "sendRequest": "Send request"
     },
     "pickSomeone": "Pick someone to see their sizes and dates."
   },
@@ -1022,5 +1030,48 @@
     "twoWays": "Two ways to add someone: send an invite and they fill in their own sizes, or add them yourself with what you already know.",
     "orAdd": "Know their sizes already? Add them yourself",
     "orInvite": "Rather they fill it in? Send an invite instead"
+  },
+  "connectRequests": {
+    "title": "Connection requests",
+    "wants": "{name} wants to connect",
+    "body": "{name} would keep your sizes and wishes up to date in their locker. You choose what they see.",
+    "bodyTwoWay": "{name} would keep your sizes and wishes up to date, and offers to share theirs with you. You choose what they see.",
+    "review": "Review",
+    "decline": "Not now"
+  },
+  "profileGaps": {
+    "gap": {
+      "top": "Top size",
+      "pants": "Pants size",
+      "shoe": "Shoe size",
+      "ring": "Ring size",
+      "birthday": "Birthday",
+      "likes": "Things you love",
+      "wishes": "A wish or two",
+      "address": "Shipping address"
+    },
+    "fillIn": "Fill these in",
+    "nudgeTitle": "{count, plural, one {{name} gets your updates} other {# people get your updates}}",
+    "nudgeBody": "They can't see these yet. Adding them takes a minute and saves them a guess:",
+    "gapsTitle": "Help {name} shop for you",
+    "gapsBody": "Your profile is still missing a few things {name} can use:"
+  },
+  "picks": {
+    "eyebrow": "Our Picks",
+    "pageTitle": "Our Picks: gifts we love giving",
+    "title": "Gifts we love giving",
+    "lede": "Hand-picked things we've given, used and would buy again.",
+    "shop": "Shop",
+    "open": "Open our picks",
+    "hide": "Hide picks",
+    "tab": "Picks",
+    "close": "Close",
+    "seeAll": "See all picks",
+    "disclosure": "Some links are affiliate links: we may earn a commission at no cost to you.",
+    "forPerson": "Picks for {name}",
+    "forPersonBody": "From our picks, matched to what they love.",
+    "all": "All",
+    "loading": "Loading picks…",
+    "empty": "No picks here yet."
   }
 }

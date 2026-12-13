@@ -214,7 +214,12 @@
       "linkUsed": "Este link já foi usado. Peça um novo.",
       "connectOnly": "Este link serve para conectar perfis.",
       "linkInactive": "Este link não está mais ativo.",
-      "exchangeNotFound": "Não encontramos esse amigo secreto."
+      "exchangeNotFound": "Não encontramos esse amigo secreto.",
+      "badEmail": "Esse e-mail não parece correto.",
+      "tooManyRequests": "Você enviou muitos pedidos hoje. Tente amanhã.",
+      "notYourRequest": "Este pedido não é para você.",
+      "adminsOnly": "Só o dono do site pode fazer isso.",
+      "needEmail": "Sua conta não tem endereço de e-mail."
     },
     "occasion": "{eventLower} de {name}",
     "stepsAbout": {
@@ -300,5 +305,15 @@
     "subject": "Seu código do My Gift Lockers",
     "signUp": "Boas-vindas ao My Gift Lockers! Seu código de acesso é {code}. Se você não pediu isso, pode ignorar este e-mail.",
     "signIn": "Seu código de acesso ao My Gift Lockers é {code}. Ele vale por alguns minutos. Se você não pediu isso, pode ignorar este e-mail."
+  },
+  "connectEmail": {
+    "someone": "Alguém",
+    "subject": "{name} quer se conectar com você no My Gift Lockers",
+    "body": "{name} guarda no My Gift Lockers os tamanhos, aniversários e listas de desejos das pessoas que presenteia, e adoraria manter os seus sempre atualizados.",
+    "twoWay": "{name} também oferece compartilhar o próprio perfil com você, para você sempre saber o que dar.",
+    "youChoose": "Você escolhe o que a pessoa vê (tamanhos, preferências, datas…) e pode parar quando quiser. Quando você atualizar seu perfil, ela vê a mudança.",
+    "cta": "Ver o pedido de {name}",
+    "ctaText": "Ver o pedido: {url}",
+    "why": "Você está recebendo este e-mail porque {name} digitou seu endereço. Se não conhece essa pessoa, pode ignorá-lo."
   }
 }

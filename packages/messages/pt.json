@@ -121,7 +121,8 @@
         "invites": "<strong>Convites.</strong> Quando alguém preenche um convite que você enviou, os dados que essa pessoa escolhe compartilhar com você.",
         "technical": "<strong>Dados técnicos.</strong> Nosso provedor de hospedagem mantém registros padrão do servidor (como endereço IP, tipo de navegador e horário da requisição) para operar e proteger o serviço. Guardamos sua escolha de idioma em um cookie. Não usamos rastreadores de publicidade nem de análise.",
         "photos": "<strong>Fotos e ideias de presente.</strong> As fotos que você adiciona a um cartão (até 5, só adultos) e os dados do cartão, incluindo suas anotações privadas, são usados para sugerir presentes. Elas ficam guardadas de forma privada na sua conta.",
-        "payments": "<strong>Contas de apps de pagamento.</strong> Se alguém informar onde recebe presentes em dinheiro (por exemplo, o usuário do Venmo ou a chave PIX), isso fica guardado no cartão dela. Só vê quem ela escolher; nunca aparece no amigo secreto nem é usado nas ideias de presente."
+        "payments": "<strong>Contas de apps de pagamento.</strong> Se alguém informar onde recebe presentes em dinheiro (por exemplo, o usuário do Venmo ou a chave PIX), isso fica guardado no cartão dela. Só vê quem ela escolher; nunca aparece no amigo secreto nem é usado nas ideias de presente.",
+        "connectRequests": "<strong>Pedidos de conexão.</strong> Se você pedir para se conectar com alguém por e-mail, guardamos esse endereço com o pedido e enviamos um único e-mail para a pessoa. Se ela já tiver conta, o pedido também aparece quando entrar. Nunca informamos se um endereço tem conta."
       }
     },
     "use": {
@@ -456,7 +457,14 @@
       "whatTheySee": "O que {name} pode ver de mim",
       "noProfile": "Quer que {name} tenha seus tamanhos também? <link>Adicione seu perfil</link> primeiro e depois compartilhe.",
       "creating": "Criando link…",
-      "create": "Criar link"
+      "create": "Criar link",
+      "sentTo": "Pedido enviado para {email}",
+      "sentToBody": "Se {name} já usa o My Gift Lockers, o pedido também vai aparecer quando entrar.",
+      "orShare": "Você também pode enviar o link:",
+      "emailLabel": "E-mail de {name} (opcional)",
+      "emailPlaceholder": "nome@exemplo.com",
+      "emailHint": "Vamos enviar o pedido por e-mail. Nunca mostramos se alguém tem conta.",
+      "sendRequest": "Enviar pedido"
     },
     "pickSomeone": "Escolha alguém para ver tamanhos e datas."
   },
@@ -1022,5 +1030,48 @@
     "twoWays": "Duas formas de adicionar alguém: envie um convite para a pessoa preencher os próprios tamanhos, ou adicione você mesmo com o que já sabe.",
     "orAdd": "Já sabe os tamanhos? Adicione você mesmo",
     "orInvite": "Prefere que a pessoa preencha? Envie um convite"
+  },
+  "connectRequests": {
+    "title": "Pedidos de conexão",
+    "wants": "{name} quer se conectar com você",
+    "body": "{name} manteria seus tamanhos e desejos atualizados no armário dele(a). Você escolhe o que a pessoa vê.",
+    "bodyTwoWay": "{name} manteria seus tamanhos e desejos atualizados e oferece compartilhar os dele(a). Você escolhe o que a pessoa vê.",
+    "review": "Ver",
+    "decline": "Agora não"
+  },
+  "profileGaps": {
+    "gap": {
+      "top": "Tamanho de camisa",
+      "pants": "Tamanho de calça",
+      "shoe": "Número do sapato",
+      "ring": "Tamanho de anel",
+      "birthday": "Aniversário",
+      "likes": "Coisas que você ama",
+      "wishes": "Um ou dois desejos",
+      "address": "Endereço de entrega"
+    },
+    "fillIn": "Preencher",
+    "nudgeTitle": "{count, plural, one {{name} recebe suas atualizações} other {# pessoas recebem suas atualizações}}",
+    "nudgeBody": "Elas ainda não veem isto. Adicionar leva um minuto e evita que adivinhem:",
+    "gapsTitle": "Ajude {name} a escolher seus presentes",
+    "gapsBody": "Ainda faltam no seu perfil algumas coisas que {name} pode usar:"
+  },
+  "picks": {
+    "eyebrow": "Nossos favoritos",
+    "pageTitle": "Nossos favoritos: presentes que adoramos dar",
+    "title": "Presentes que adoramos dar",
+    "lede": "Coisas escolhidas a dedo que já demos, usamos e compraríamos de novo.",
+    "shop": "Comprar",
+    "open": "Abrir nossos favoritos",
+    "hide": "Ocultar favoritos",
+    "tab": "Favoritos",
+    "close": "Fechar",
+    "seeAll": "Ver todos",
+    "disclosure": "Alguns links são de afiliados: podemos ganhar uma comissão sem custo para você.",
+    "forPerson": "Favoritos para {name}",
+    "forPersonBody": "Dos nossos favoritos, de acordo com o que a pessoa ama.",
+    "all": "Todos",
+    "loading": "Carregando…",
+    "empty": "Nada aqui ainda."
   }
 }

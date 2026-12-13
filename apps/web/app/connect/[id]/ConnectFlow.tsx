@@ -13,11 +13,13 @@ import { listLockerPeople, loadInvite } from "@/lib/invites";
 import { getSelfProfile } from "@/lib/self";
 import { useTranslations } from "next-intl";
 import { useTr } from "@/lib/i18n";
+import { GapsPanel } from "@/components/ProfileNudge";
 
-/** "Rico wants to stay up to date with your sizes and wishes." */
+/** "Ana wants to stay up to date with your sizes and wishes." */
 export function ConnectFlow({ inviteId }: { inviteId: string }) {
   const user = useUser();
   const t = useTranslations("connect");
+  const tg = useTranslations("profileGaps");
   const tr = useTr();
   const { data: invite, error, loading } = useAsync(() => loadInvite(inviteId), [inviteId]);
   const { data: self, loading: loadingSelf } = useAsync(async () => (user ? getSelfProfile(user.sub) : null), [user?.sub]);
@@ -71,6 +73,9 @@ export function ConnectFlow({ inviteId }: { inviteId: string }) {
               {t("doneBody", { name: first, shares: describeShares(shares, tr) })}
               {addedBack && ` ${t("doneBack", { name: first })}`}
             </p>
+            <div className="mt-5">
+              <GapsPanel self={self ?? null} shares={shares} title={tg("gapsTitle", { name: first })} body={tg("gapsBody", { name: first })} />
+            </div>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button href="/locker" variant={addedBack ? "primary" : "soft"}>
                 {t("openLocker")}

@@ -82,7 +82,8 @@ const schema = a
       .identifier(["ownerSub"])
       .authorization((allow) => [allow.ownerDefinedIn("ownerSub").identityClaim("sub")]),
 
-    InviteStatus: a.enum(["pending", "accepted", "revoked"]),
+    /** declined: a connect request the recipient turned down (its link stops working). */
+    InviteStatus: a.enum(["pending", "accepted", "revoked", "declined"]),
 
     /** "Please share your sizes with me." The link carries the Invite id. */
     Invite: a
@@ -101,7 +102,13 @@ const schema = a
         claimToken: a.string(),
         /** Connect links: ConnectionShares the sender offers back (two-way). Their consent, set when they make the link. */
         shareBack: a.json(),
+        /**
+         * Connect by email: the address the request was sent to (lower case). Set only by
+         * sendConnectRequest; it puts the request in that person's in-app inbox once they sign in.
+         */
+        toEmail: a.string(),
       })
+      .secondaryIndexes((index) => [index("toEmail")])
       .authorization((allow) => [allow.ownerDefinedIn("ownerSub").identityClaim("sub")]),
 
     GiftJobStatus: a.enum(["pending", "running", "done", "error"]),
@@ -132,6 +139,37 @@ const schema = a
         count: a.integer().required(),
       })
       .authorization((allow) => [allow.ownerDefinedIn("ownerSub").identityClaim("sub").to(["read"])]),
+
+    /** "ownerSub#YYYY-MM-DD": connect-request emails sent that day, for the daily cap. */
+    SendUsage: a
+      .model({
+        id: a.id().required(),
+        ownerSub: a.string().required(),
+        count: a.integer().required(),
+      })
+      .authorization((allow) => [allow.ownerDefinedIn("ownerSub").identityClaim("sub").to(["read"])]),
+
+    /**
+     * Picks: products the site owner showcases (see @mgl/core picks.ts). Anyone can read them
+     * (the shelf shows to visitors too); only the "admins" Cognito group can change them.
+     */
+    Pick: a
+      .model({
+        title: a.string().required(),
+        brand: a.string(),
+        price: a.float(),
+        currency: a.string(),
+        url: a.string().required(),
+        /** https URL, or a storage path under picks/ (public read). */
+        image: a.string(),
+        note: a.string(),
+        tags: a.string().array(),
+        badge: a.string(),
+        featured: a.boolean(),
+        sortOrder: a.integer(),
+        active: a.boolean(),
+      })
+      .authorization((allow) => [allow.publicApiKey().to(["read"]), allow.authenticated().to(["read"]), allow.groups(["admins"])]),
 
     ConnectionStatus: a.enum(["active", "ended"]),
 
@@ -311,6 +349,33 @@ const schema = a
     connectProfile: a
       .mutation()
       .arguments({ inviteId: a.id().required(), shares: a.json(), claimToken: a.string(), addBack: a.boolean(), backProfileId: a.id() })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(exchangeApi)),
+
+    /**
+     * Connect by email: send the connect link the caller made (inviteId) to an email address.
+     * The same email goes out whether or not that address has an account, and the answer is the
+     * same either way, so nobody can use it to find out who's a user. Capped per day.
+     */
+    sendConnectRequest: a
+      .mutation()
+      .arguments({ inviteId: a.id().required(), email: a.string().required(), locale: a.string() })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(exchangeApi)),
+
+    /** Pending connect requests sent to the caller's email address (their in-app inbox). */
+    myConnectRequests: a
+      .query()
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(exchangeApi)),
+
+    /** Turn down a connect request sent to the caller's email address. */
+    declineConnectRequest: a
+      .mutation()
+      .arguments({ inviteId: a.id().required() })
       .returns(a.json())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(exchangeApi)),

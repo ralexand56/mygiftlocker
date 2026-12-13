@@ -7,6 +7,9 @@
  * (schema-level allow.resource), so all authorization decisions live here.
  */
 import { getAmplifyDataClientConfig } from "@aws-amplify/backend/function/runtime";
+import { CognitoIdentityProviderClient, ListUsersCommand } from "@aws-sdk/client-cognito-identity-provider";
+import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
+import { CORE_CATALOGS } from "@mgl/core/catalogs";
 import {
   DrawError,
   cleanAddress,
@@ -30,6 +33,9 @@ import {
   defaultT,
   type ServerErrorKey,
   isLocale,
+  buildConnectEmail,
+  createTr,
+  isEmailish,
 } from "@mgl/core";
 import { env } from "$amplify/env/exchange-api";
 import { Amplify } from "aws-amplify";
@@ -102,6 +108,12 @@ export const handler = async (event: ResolverEvent) => {
         return await setReminders(str(args.token), args.enabled === true);
       case "deleteMyAccount":
         return await deleteMyAccount(callerSub);
+      case "sendConnectRequest":
+        return await sendConnectRequest(str(args.inviteId), str(args.email), optStr(args.locale), callerSub);
+      case "myConnectRequests":
+        return await myConnectRequests(callerSub);
+      case "declineConnectRequest":
+        return await declineConnectRequest(str(args.inviteId), callerSub);
       default:
         throw new Error(`Unknown operation ${field}`);
     }
@@ -283,7 +295,7 @@ async function setReminders(token: string, on: boolean) {
 
 async function getPublicInvite(inviteId: string): Promise<PublicInvite> {
   const { data: inv } = await client.models.Invite.get({ id: inviteId });
-  if (!inv || inv.status === "revoked") throw serverError("inviteInactive");
+  if (!inv || inv.status === "revoked" || inv.status === "declined") throw serverError("inviteInactive");
   return {
     id: inv.id,
     from: { name: inv.fromName },
@@ -446,7 +458,7 @@ async function connectProfile(
 ) {
   const sub = needSignIn(callerSub);
   const { data: inv } = await client.models.Invite.get({ id: inviteId });
-  if (!inv || inv.status === "revoked") throw serverError("linkInactive");
+  if (!inv || inv.status === "revoked" || inv.status === "declined") throw serverError("linkInactive");
   if (inv.ownerSub === sub) throw serverError("ownLink");
   const isConnectLink = inv.purpose === "connect";
   const profileId = isConnectLink ? inv.targetProfileId : inv.acceptedProfileId;
@@ -590,6 +602,7 @@ async function deleteMyAccount(callerSub: string | undefined) {
     ["giftJobs", (o: never) => m.GiftJob.list(o), (id: string) => m.GiftJob.delete({ id })],
     ["giftUsage", (o: never) => m.GiftUsage.list(o), (id: string) => m.GiftUsage.delete({ id })],
     ["reminderLogs", (o: never) => m.ReminderLog.list(o), (id: string) => m.ReminderLog.delete({ id })],
+    ["sendUsage", (o: never) => m.SendUsage.list(o), (id: string) => m.SendUsage.delete({ id })],
   ] as const) {
     const rows = await listAll<{ id: string }>(list as never, own);
     for (const r of rows) await del(r.id);
@@ -605,6 +618,90 @@ async function deleteMyAccount(callerSub: string | undefined) {
   await m.SelfProfile.delete({ ownerSub: sub }).catch(() => {});
   await m.ReminderSettings.delete({ ownerSub: sub }).catch(() => {});
   return { ok: true, deleted: count };
+}
+
+// ---- connect requests by email ---------------------------------------------
+
+const ses = new SESv2Client({});
+const cognito = new CognitoIdentityProviderClient({});
+/** Connect-request emails one account may send per day. Keeps bounces (and abuse) down. */
+const MAX_REQUEST_EMAILS_PER_DAY = 20;
+
+/** The caller's own email address, from Cognito (works for email-code, Google and Apple users). */
+async function emailOf(sub: string): Promise<string | null> {
+  const res = await cognito.send(new ListUsersCommand({ UserPoolId: process.env.USER_POOL_ID, Filter: `sub = "${sub.replace(/"/g, "")}"`, Limit: 1 }));
+  const email = res.Users?.[0]?.Attributes?.find((a) => a.Name === "email")?.Value;
+  return email ? email.trim().toLowerCase() : null;
+}
+
+async function sendConnectRequest(inviteId: string, emailIn: string, locale: string | undefined, callerSub: string | undefined) {
+  const sub = needSignIn(callerSub);
+  const email = emailIn.trim().toLowerCase();
+  if (!isEmailish(email)) throw serverError("badEmail");
+  const { data: inv } = await client.models.Invite.get({ id: inviteId });
+  if (!inv || inv.ownerSub !== sub || inv.purpose !== "connect" || inv.status !== "pending") throw serverError("linkInactive");
+
+  // Daily cap, counted before sending so a retry can't go over it.
+  const day = new Date().toISOString().slice(0, 10);
+  const usageId = `${sub}#${day}`;
+  const { data: usage } = await client.models.SendUsage.get({ id: usageId });
+  const used = usage?.count ?? 0;
+  if (used >= MAX_REQUEST_EMAILS_PER_DAY) throw serverError("tooManyRequests");
+  if (usage) await client.models.SendUsage.update({ id: usageId, count: used + 1 });
+  else await client.models.SendUsage.create({ id: usageId, ownerSub: sub, count: 1 });
+
+  await client.models.Invite.update({ id: inv.id, toEmail: email });
+  const lang = isLocale(locale) ? locale : "en";
+  const t = createTr(lang, CORE_CATALOGS[lang]);
+  const url = `${process.env.SITE_URL}/connect/${inv.id}${lang === "en" ? "" : `?lang=${lang}`}`;
+  const twoWay = !!inv.shareBack && !!(await loadSelf(sub));
+  const mail = buildConnectEmail({ fromName: inv.fromName, toName: inv.toName ?? undefined, url, twoWay, t });
+  try {
+    await ses.send(
+      new SendEmailCommand({
+        FromEmailAddress: process.env.FROM_ADDRESS,
+        ReplyToAddresses: [process.env.REPLY_TO!],
+        Destination: { ToAddresses: [email] },
+        Content: {
+          Simple: {
+            Subject: { Data: mail.subject, Charset: "UTF-8" },
+            Body: { Text: { Data: mail.text, Charset: "UTF-8" }, Html: { Data: mail.html, Charset: "UTF-8" } },
+          },
+        },
+      }),
+    );
+  } catch (e) {
+    // Suppressed or rejected addresses: the request still waits in their inbox if they have an
+    // account, and the sender gets the same answer either way.
+    console.warn("connect request email not sent", (e as Error).name);
+  }
+  return { ok: true };
+}
+
+async function myConnectRequests(callerSub: string | undefined) {
+  const sub = needSignIn(callerSub);
+  const email = await emailOf(sub);
+  if (!email) return { requests: [] };
+  const { data } = await client.models.Invite.listInviteByToEmail({ toEmail: email }, { limit: 100 });
+  const pending = data.filter((i) => i.purpose === "connect" && i.status === "pending" && i.ownerSub && i.ownerSub !== sub);
+  // The newest request per sender.
+  const bySender = new Map<string, (typeof pending)[number]>();
+  for (const i of pending.sort((a, b) => b.createdAt.localeCompare(a.createdAt))) if (!bySender.has(i.ownerSub!)) bySender.set(i.ownerSub!, i);
+  // Already connected to that sender's card? Then it's not really pending.
+  const mine = (await connectionsOf(sub)).filter((c) => c.status === "active");
+  const requests = [...bySender.values()]
+    .filter((i) => !mine.some((c) => c.profileId === i.targetProfileId))
+    .map((i) => ({ id: i.id, fromName: i.fromName, twoWay: !!i.shareBack, at: i.createdAt }));
+  return { requests };
+}
+
+async function declineConnectRequest(inviteId: string, callerSub: string | undefined) {
+  const sub = needSignIn(callerSub);
+  const { data: inv } = await client.models.Invite.get({ id: inviteId });
+  const email = await emailOf(sub);
+  if (!inv || !email || inv.toEmail !== email) throw serverError("notYourRequest");
+  if (inv.status === "pending") await client.models.Invite.update({ id: inv.id, status: "declined" });
+  return { ok: true };
 }
 
 // ---- helpers ---------------------------------------------------------------

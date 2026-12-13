@@ -105,3 +105,34 @@ export async function askToConnect(person: Person, ownerSub: string, fromName: s
   if (!data) throw new Error(errors?.[0]?.message ?? currentTr()("errors.createLink"));
   return `${window.location.origin}/connect/${data.id}`;
 }
+
+// ---- connect by email ---------------------------------------------------------
+
+export interface ConnectRequest {
+  /** The connect link's id: /connect/<id>. */
+  id: string;
+  fromName: string;
+  /** They also offer their own profile back. */
+  twoWay: boolean;
+  at: string;
+}
+
+/**
+ * Emails the connect link to them. If that address already has an account, the request also
+ * waits in their inbox when they sign in. The answer is the same either way.
+ */
+export async function sendConnectRequest(connectUrl: string, email: string, locale: string): Promise<void> {
+  if (!backendEnabled) return;
+  const inviteId = connectUrl.split("/connect/")[1]!.split(/[?#]/)[0]!;
+  unwrap(await api().mutations.sendConnectRequest({ inviteId, email: email.trim(), locale }));
+}
+
+/** Requests sent to my email address that I haven't answered. */
+export async function listConnectRequests(): Promise<ConnectRequest[]> {
+  if (!backendEnabled) return [];
+  return unwrap<{ requests: ConnectRequest[] }>(await api().queries.myConnectRequests()).requests;
+}
+
+export async function declineConnectRequest(id: string): Promise<void> {
+  unwrap(await api().mutations.declineConnectRequest({ inviteId: id }));
+}

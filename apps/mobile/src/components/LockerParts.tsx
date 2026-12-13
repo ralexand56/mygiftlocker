@@ -6,15 +6,20 @@ import {
   isStale,
   nextEvent,
   occasionName,
+  combinedShares,
+  profileGaps,
   summarizeSizes,
   withGifted,
   type Person,
 } from "@mgl/core";
+import { listSharingWith, type SharingWith } from "@mgl/data";
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useIntlTag, useT, useTr } from "@/lib/i18n";
 import { saveOwner } from "@/lib/store";
+import { backendEnabled } from "@/lib/amplify";
+import { useUser } from "@/lib/auth";
 import { colors, fonts, shadow } from "@/lib/theme";
 import { GiftLock } from "./GiftLock";
 import { Avatar, Button, Icon, Tag, styles, tap } from "./ui";
@@ -97,6 +102,34 @@ export function SelfCard({ self, stacked }: { self: Person | null; stacked?: boo
           {self && <Button small variant="gradient" icon="sparkles" title={tg("forMe")} onPress={() => router.push({ pathname: "/gifts/[id]", params: { id: "self" } })} />}
         </View>
       )}
+      {self && <ProfileNudge self={self} />}
+    </View>
+  );
+}
+
+/** Once someone gets my updates: what my profile still lacks for them, one tap from filling it in. */
+function ProfileNudge({ self }: { self: Person }) {
+  const t = useT("profileGaps");
+  const user = useUser();
+  const [sharing, setSharing] = useState<SharingWith[]>([]);
+  useEffect(() => {
+    if (backendEnabled && user) listSharingWith(user.sub).then(setSharing, () => {});
+  }, [user]);
+  if (!sharing.length) return null;
+  const gaps = profileGaps(self, combinedShares(sharing.map((c) => c.shares)));
+  if (!gaps.length) return null;
+  return (
+    <View style={{ backgroundColor: colors.butter, borderRadius: 16, padding: 12, gap: 8 }}>
+      <Text style={styles.strong}>{t("nudgeTitle", { count: sharing.length, name: sharing[0]!.ownerName.split(" ")[0]! })}</Text>
+      <Text style={[styles.body, { fontSize: 13 }]}>{t("nudgeBody")}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {gaps.map((g) => (
+          <View key={g} style={{ backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+            <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: colors.ink }}>{t(`gap.${g}`)}</Text>
+          </View>
+        ))}
+      </View>
+      <Button small title={t("fillIn")} onPress={() => router.push("/me")} style={{ alignSelf: "flex-start" }} />
     </View>
   );
 }

@@ -121,7 +121,8 @@
         "invites": "<strong>Invitations.</strong> Lorsque quelqu’un remplit une invitation que vous avez envoyée, les informations qu’il choisit de partager avec vous.",
         "technical": "<strong>Données techniques.</strong> Notre hébergeur conserve des journaux serveur standard (adresse IP, type de navigateur, heure de la requête, par exemple) pour faire fonctionner et sécuriser le service. Nous mémorisons votre choix de langue dans un cookie. Nous n’utilisons aucun traceur publicitaire ou d’analyse.",
         "photos": "<strong>Photos et idées cadeaux.</strong> Les photos que vous ajoutez à une fiche (jusqu’à 5, adultes uniquement) et les informations de la fiche, y compris vos notes privées, servent à suggérer des cadeaux. Elles sont stockées de façon privée dans votre compte.",
-        "payments": "<strong>Identifiants d’applis de paiement.</strong> Si quelqu’un indique où recevoir des cadeaux en argent (par exemple son nom Venmo ou son e-mail Zelle), c’est enregistré sur sa fiche. Seules les personnes avec qui il choisit de le partager le voient ; ce n’est jamais affiché dans les échanges de cadeaux ni utilisé pour les idées cadeaux."
+        "payments": "<strong>Identifiants d’applis de paiement.</strong> Si quelqu’un indique où recevoir des cadeaux en argent (par exemple son nom Venmo ou son e-mail Zelle), c’est enregistré sur sa fiche. Seules les personnes avec qui il choisit de le partager le voient ; ce n’est jamais affiché dans les échanges de cadeaux ni utilisé pour les idées cadeaux.",
+        "connectRequests": "<strong>Demandes de connexion.</strong> Si vous demandez à vous connecter avec quelqu’un par e-mail, nous conservons cette adresse avec la demande et lui envoyons un seul e-mail à ce sujet. S’il ou elle a déjà un compte, la demande apparaît aussi à la connexion. Nous ne vous disons jamais si une adresse a un compte."
       }
     },
     "use": {
@@ -456,7 +457,14 @@
       "whatTheySee": "Ce que {name} peut voir de moi",
       "noProfile": "Vous voulez que {name} ait aussi vos tailles ? <link>Ajoutez votre profil</link> d’abord, puis vous pourrez le partager.",
       "creating": "Création du lien…",
-      "create": "Créer le lien"
+      "create": "Créer le lien",
+      "sentTo": "Demande envoyée à {email}",
+      "sentToBody": "Si {name} utilise déjà My Gift Lockers, la demande l’attendra aussi à la connexion.",
+      "orShare": "Vous pouvez aussi envoyer le lien vous-même :",
+      "emailLabel": "E-mail de {name} (facultatif)",
+      "emailPlaceholder": "nom@exemple.com",
+      "emailHint": "Nous lui enverrons la demande par e-mail. Nous n’indiquons jamais si quelqu’un a un compte.",
+      "sendRequest": "Envoyer la demande"
     },
     "pickSomeone": "Choisissez quelqu'un pour voir ses tailles et ses dates."
   },
@@ -1022,5 +1030,48 @@
     "twoWays": "Deux façons d'ajouter quelqu'un : envoyez une invitation pour qu'il indique ses propres tailles, ou ajoutez-le vous-même avec ce que vous savez déjà.",
     "orAdd": "Vous connaissez déjà ses tailles ? Ajoutez-le vous-même",
     "orInvite": "Vous préférez qu'il remplisse lui-même ? Envoyez une invitation"
+  },
+  "connectRequests": {
+    "title": "Demandes de connexion",
+    "wants": "{name} souhaite se connecter avec vous",
+    "body": "{name} garderait vos tailles et envies à jour dans son casier. Vous choisissez ce qui est visible.",
+    "bodyTwoWay": "{name} garderait vos tailles et envies à jour et vous propose de partager les siennes. Vous choisissez ce qui est visible.",
+    "review": "Voir",
+    "decline": "Pas maintenant"
+  },
+  "profileGaps": {
+    "gap": {
+      "top": "Taille de haut",
+      "pants": "Taille de pantalon",
+      "shoe": "Pointure",
+      "ring": "Taille de bague",
+      "birthday": "Anniversaire",
+      "likes": "Ce que vous aimez",
+      "wishes": "Une ou deux envies",
+      "address": "Adresse de livraison"
+    },
+    "fillIn": "Compléter",
+    "nudgeTitle": "{count, plural, one {{name} reçoit vos mises à jour} other {# personnes reçoivent vos mises à jour}}",
+    "nudgeBody": "Ces infos ne sont pas encore visibles. Les ajouter prend une minute et leur évite de deviner :",
+    "gapsTitle": "Aidez {name} à vous faire plaisir",
+    "gapsBody": "Il manque encore quelques infos utiles à {name} dans votre profil :"
+  },
+  "picks": {
+    "eyebrow": "Nos coups de cœur",
+    "pageTitle": "Nos coups de cœur : des cadeaux qu’on adore offrir",
+    "title": "Des cadeaux qu’on adore offrir",
+    "lede": "Des choses choisies à la main, qu’on a offertes, utilisées et qu’on rachèterait.",
+    "shop": "Voir",
+    "open": "Ouvrir nos coups de cœur",
+    "hide": "Masquer",
+    "tab": "Coups de cœur",
+    "close": "Fermer",
+    "seeAll": "Tout voir",
+    "disclosure": "Certains liens sont affiliés : nous pouvons toucher une commission, sans frais pour vous.",
+    "forPerson": "Pour {name}",
+    "forPersonBody": "Parmi nos coups de cœur, selon ce que cette personne aime.",
+    "all": "Tout",
+    "loading": "Chargement…",
+    "empty": "Rien ici pour l’instant."
   }
 }

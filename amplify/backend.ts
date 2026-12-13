@@ -25,6 +25,15 @@ reminders.addToRolePolicy(
   new PolicyStatement({ actions: ["ses:SendEmail", "ses:SendRawEmail"], resources: [`arn:aws:ses:${stack.region}:${stack.account}:identity/*`] }),
 );
 
+// Connect requests by email: look up the caller's own address (for their request inbox) and send
+// the request through SES, from the same verified domain as the reminders.
+const exchangeLambda = backend.exchangeApi.resources.lambda;
+backend.exchangeApi.addEnvironment("USER_POOL_ID", userPool.userPoolId);
+exchangeLambda.addToRolePolicy(new PolicyStatement({ actions: ["cognito-idp:ListUsers"], resources: [userPool.userPoolArn] }));
+exchangeLambda.addToRolePolicy(
+  new PolicyStatement({ actions: ["ses:SendEmail", "ses:SendRawEmail"], resources: [`arn:aws:ses:${stack.region}:${stack.account}:identity/*`] }),
+);
+
 // Gift ideas: Claude Opus 5.5 through Claude in Amazon Bedrock (the bedrock-mantle endpoint).
 // Photos arrive as signed URLs for this bucket; the function only fetches from it.
 const gifts = backend.giftIdeas.resources.lambda;

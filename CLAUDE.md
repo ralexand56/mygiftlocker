@@ -58,6 +58,17 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
 - `@mgl/data`: Amplify Data calls shared with the app. The website still uses its own `apps/web/lib/*`
   until after the Dec 8 launch; then switch it over.
 
+## Picks and connect requests
+
+- **Picks** (`Pick` model, `@mgl/core` picks.ts): products the owner showcases. Public read (API key); only the
+  Cognito group **admins** can write. Edited at `/admin/picks` (English only). Shown as the peek shelf on the locker
+  (web `components/picks/Picks.tsx`, app `components/Picks.tsx`), the `/picks` page / `app/picks.tsx`, and
+  "Picks for <name>" on person cards (`picksFor` matches tags to their favorites). Links get affiliate tags at display
+  time (`pickShopUrl`). Photos: upload to storage `picks/` (public read) or an https URL; never copy Amazon's photos.
+- **Connect by email**: `sendConnectRequest` emails a connect link (SES, capped 20/day per sender via `SendUsage`) and
+  stores `toEmail` on the Invite; `myConnectRequests` lists pending ones for the caller's Cognito email (in-app inbox);
+  `declineConnectRequest` sets status `declined`. Never reveal whether an address has an account.
+
 ## Backend
 
 - AWS Amplify Gen 2 in `amplify/`; deployed by Amplify Hosting via `amplify.yml` (backend + site).

@@ -20,6 +20,8 @@ import { useLayout } from "@/lib/layout";
 import { loadLocker, useLocker } from "@/lib/store";
 import { colors, fonts } from "@/lib/theme";
 import { LogoMark } from "@/components/LogoMark";
+import { ConnectRequests } from "@/components/ConnectRequests";
+import { PicksPeek } from "@/components/Picks";
 
 export default function LockerScreen() {
   const t = useT("locker");
@@ -93,6 +95,7 @@ export default function LockerScreen() {
         {/* Secret Santa is still demo data in the app (phase 4). */}
         {!backendEnabled && <Button title={tr("common.giftExchange")} variant="ghost" onPress={() => router.push("/exchange")} />}
       </View>
+      <ConnectRequests sub={user?.sub} />
       {error && <Text style={{ fontFamily: fonts.bold, color: colors.roseDeep }}>{tr("common.somethingWrong")}</Text>}
       {loading ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.rose} />
@@ -140,15 +143,20 @@ export default function LockerScreen() {
     />
   );
 
+  // Our Picks floats over the bottom of the locker; leave room so the last row isn't hidden.
+  const peekRoom = 84;
   if (!split)
     return (
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        refreshControl={backendEnabled ? refresh : undefined}
-        contentContainerStyle={{ padding: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30, maxWidth: layout.contentMax, width: "100%", alignSelf: "center" }}
-      >
-        {list}
-      </ScrollView>
+      <View style={{ flex: 1 }}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          refreshControl={backendEnabled ? refresh : undefined}
+          contentContainerStyle={{ padding: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30 + peekRoom, maxWidth: layout.contentMax, width: "100%", alignSelf: "center" }}
+        >
+          {list}
+        </ScrollView>
+        <PicksPeek bottom={insets.bottom + 8} />
+      </View>
     );
 
   // Two panes: list | person (or the calendar when no one is selected).
@@ -159,7 +167,7 @@ export default function LockerScreen() {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           refreshControl={backendEnabled ? refresh : undefined}
-          contentContainerStyle={{ padding: 16, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30 }}
+          contentContainerStyle={{ padding: 16, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30 + peekRoom }}
         >
           {list}
         </ScrollView>
@@ -182,6 +190,7 @@ export default function LockerScreen() {
         )}
       </ScrollView>
       </Animated.View>
+      <PicksPeek bottom={insets.bottom + 8} />
     </View>
   );
 }

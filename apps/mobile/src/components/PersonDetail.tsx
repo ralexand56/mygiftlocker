@@ -21,14 +21,17 @@ import {
   upcomingEventsFor,
   upcomingMilestone,
   withGifted,
+  DEFAULT_SHARES,
+  isEmailish,
   type HolidayId,
   type PaymentApp,
   type Person,
 } from "@mgl/core";
+import { askToConnect, connectUrl, sendConnectRequest } from "@mgl/data";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { Linking, Pressable, Share, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useIntlTag, useT, useTr } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
@@ -36,7 +39,11 @@ import { removePerson, saveOwner } from "@/lib/store";
 import { colors, fonts } from "@/lib/theme";
 import { GiftLock } from "./GiftLock";
 import { PersonPhotos } from "./PersonPhotos";
-import { photosEnabled } from "@/lib/amplify";
+import { backendEnabled, photosEnabled } from "@/lib/amplify";
+import { useUser } from "@/lib/auth";
+import { useLocale } from "@/lib/i18n";
+import { useLocker } from "@/lib/store";
+import { PicksForPerson } from "./Picks";
 import { FAVORITE_COLORS } from "./PersonForm";
 import { Avatar, Button, Card, Chip, ErrorText, Icon, Input, SectionTitle, Swatch, styles, tap } from "./ui";
 
@@ -258,9 +265,106 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
           </Animated.View>
         )}
 
+        <PicksForPerson person={p} />
+
+        {backendEnabled && p.kind === "adult" && <ConnectSection person={p} />}
+
         <RemovePerson person={p} onRemoved={onRemoved} />
       </View>
     </View>
+  );
+}
+
+/**
+ * Connected: their own profile keeps this card up to date. Otherwise, ask them to connect by
+ * email (the request also waits in their inbox if they already have an account) or by link.
+ */
+function ConnectSection({ person: p }: { person: Person }) {
+  const t = useT("locker.connect");
+  const user = useUser();
+  const { self } = useLocker();
+  const locale = useLocale();
+  const first = p.name.split(" ")[0]!;
+  const [email, setEmail] = useState("");
+  const [shareBack, setShareBack] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ url: string; to?: string } | null>(null);
+
+  if (p.linked && !p.linked.ended)
+    return (
+      <View style={{ backgroundColor: colors.sky, borderRadius: 20, padding: 14, flexDirection: "row", gap: 10, alignItems: "center" }}>
+        <Icon name="link" size={18} color={colors.plum} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.strong}>{t("connected", { name: first })}</Text>
+          <Text style={[styles.body, { fontSize: 13 }]}>{t("auto")}</Text>
+        </View>
+      </View>
+    );
+  if (!user) return null;
+
+  const ask = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const id = await askToConnect(p, user.sub, user.name, self && shareBack ? DEFAULT_SHARES : undefined);
+      const to = email.trim();
+      if (to) await sendConnectRequest(id, to, locale);
+      setSent({ url: connectUrl(id), to: to || undefined });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("linkFailed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card style={{ gap: 8 }}>
+      <SectionTitle icon="link">{t("ask", { name: first })}</SectionTitle>
+      {sent ? (
+        <>
+          <Text style={styles.strong}>{sent.to ? t("sentTo", { email: sent.to }) : t("sendLink", { name: first })}</Text>
+          <Text style={[styles.body, { fontSize: 13 }]}>{sent.to ? t("sentToBody", { name: first }) : t("whenConnect")}</Text>
+          {sent.to && <Text style={[styles.body, { fontSize: 13, fontFamily: fonts.bold }]}>{t("orShare")}</Text>}
+          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+            <Button small icon="square.and.arrow.up" title={t("share")} onPress={() => Share.share({ message: t("message", { name: first, link: sent.url }) })} />
+            <CopyButton label={t("copy")} done={t("copied")} text={sent.url} />
+          </View>
+        </>
+      ) : (
+        <>
+          <Text style={[styles.body, { fontSize: 14 }]}>{t("askBody")}</Text>
+          <Text style={[styles.label, { marginTop: 4 }]}>{t("emailLabel", { name: first })}</Text>
+          <Input value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
+          <Text style={[styles.body, { fontSize: 12 }]}>{t("emailHint")}</Text>
+          {self && (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: shareBack }}
+              onPress={() => {
+                tap();
+                setShareBack((v) => !v);
+              }}
+              style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 4 }}
+            >
+              <Icon name={shareBack ? "checkmark.square.fill" : "square"} size={20} color={colors.plum} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.strong, { fontSize: 14 }]}>{t("shareBack", { name: first })}</Text>
+                <Text style={[styles.body, { fontSize: 12 }]}>{t("shareBackBody")}</Text>
+              </View>
+            </Pressable>
+          )}
+          <ErrorText>{error}</ErrorText>
+          <Button
+            icon={email.trim() ? "paperplane" : "link"}
+            busy={busy}
+            title={busy ? t("creating") : email.trim() ? t("sendRequest") : t("create")}
+            disabled={!!email.trim() && !isEmailish(email)}
+            onPress={ask}
+          />
+        </>
+      )}
+    </Card>
   );
 }
 
