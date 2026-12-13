@@ -183,3 +183,44 @@ export async function uploadPickImage(file: File): Promise<string> {
   const { path } = await uploadData({ path: `picks/${newId("img_")}.jpg`, data: blob, options: { contentType: "image/jpeg" } }).result;
   return path;
 }
+
+// ---- the section's name ---------------------------------------------------------
+
+const NAME_ID = "picksName";
+let nameCache: Promise<string | undefined> | null = null;
+
+/** The owner's own name for the section ("Holiday Edit"), same in every language; undefined = the translated default. */
+export function loadPicksName(): Promise<string | undefined> {
+  nameCache ??= backendEnabled
+    ? api()
+        .models.SiteSetting.get({ id: NAME_ID }, { authMode: "apiKey" })
+        .then(({ data }) => data?.value?.trim() || undefined)
+        .catch(() => undefined)
+    : Promise.resolve(typeof localStorage === "undefined" ? undefined : localStorage.getItem("mgl:picksName") || undefined);
+  return nameCache;
+}
+
+export function usePicksName(): string | undefined {
+  const [name, setName] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    void loadPicksName().then((n) => live && setName(n));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return name;
+}
+
+/** Admins: set the section's name; empty goes back to the translated default. */
+export async function savePicksName(name: string): Promise<void> {
+  const value = name.trim().slice(0, 40);
+  nameCache = Promise.resolve(value || undefined);
+  if (!backendEnabled) {
+    localStorage.setItem("mgl:picksName", value);
+    return;
+  }
+  const { data: existing } = await api().models.SiteSetting.get({ id: NAME_ID });
+  const { errors } = existing ? await api().models.SiteSetting.update({ id: NAME_ID, value }) : await api().models.SiteSetting.create({ id: NAME_ID, value });
+  if (errors?.length) throw new Error(errors[0]!.message);
+}

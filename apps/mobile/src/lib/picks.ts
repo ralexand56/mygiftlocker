@@ -1,6 +1,6 @@
 /** Picks in the app: loaded once per launch (demo picks without a backend). */
 import { DEMO_PICKS, pickShopUrl, type GiftPick } from "@mgl/core";
-import { listPicks, pickImageUrl } from "@mgl/data";
+import { getPicksName, listPicks, pickImageUrl } from "@mgl/data";
 import { useEffect, useState } from "react";
 import { Linking } from "react-native";
 import { backendEnabled } from "./amplify";
@@ -43,3 +43,19 @@ export function usePickImage(image: string | undefined): string | undefined {
 }
 
 export const openPick = (p: GiftPick) => Linking.openURL(pickShopUrl(p.url, giftAffiliate)).catch(() => {});
+
+let nameCache: Promise<string | undefined> | null = null;
+/** The section's name if the owner set one (same in every language); undefined = translated default. */
+export function usePicksName(): string | undefined {
+  const [name, setName] = useState<string>();
+  useEffect(() => {
+    if (!backendEnabled) return;
+    nameCache ??= getPicksName().catch(() => undefined);
+    let live = true;
+    void nameCache.then((n) => live && setName(n));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return name;
+}

@@ -12,11 +12,12 @@ import { NIGHT, PickCard } from "@/components/Picks";
 import { Icon, tap } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
-import { usePicks } from "@/lib/picks";
+import { usePicks, usePicksName } from "@/lib/picks";
 import { colors, fonts } from "@/lib/theme";
 
 export default function PicksScreen() {
   const t = useT("picks");
+  const name = usePicksName();
   const insets = useSafeAreaInsets();
   const { width } = useLayout();
   const picks = usePicks();
@@ -39,7 +40,7 @@ export default function PicksScreen() {
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
               <Icon name="sparkles" size={12} color={colors.rose} />
-              <Text style={{ fontFamily: fonts.black, fontSize: 12, letterSpacing: 2.4, color: colors.rose, textTransform: "uppercase" }}>{t("eyebrow")}</Text>
+              <Text style={{ fontFamily: fonts.black, fontSize: 12, letterSpacing: 2.4, color: colors.rose, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
             </View>
             <Text style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 40, color: colors.white, marginTop: 6 }}>{t("title")}</Text>
             <Text style={{ fontFamily: fonts.body, fontSize: 16, color: "rgba(255,255,255,0.68)", marginTop: 6 }}>{t("lede")}</Text>

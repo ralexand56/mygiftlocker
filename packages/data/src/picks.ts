@@ -33,3 +33,9 @@ export async function pickImageUrl(image: string | undefined): Promise<string | 
   const { url } = await getUrl({ path: image, options: { expiresIn: 3600 } });
   return url.toString();
 }
+
+/** The owner's own name for the section, or undefined for the translated default. */
+export async function getPicksName(): Promise<string | undefined> {
+  const { data } = await api().models.SiteSetting.get({ id: "picksName" }, { authMode: "apiKey" });
+  return data?.value?.trim() || undefined;
+}

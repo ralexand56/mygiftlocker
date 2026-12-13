@@ -15,7 +15,7 @@ import { Pressable, ScrollView, Text, View, type ViewStyle } from "react-native"
 import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, ZoomIn, ZoomOut, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from "react-native-reanimated";
 import { Icon, tap } from "@/components/ui";
 import { useT, useTr } from "@/lib/i18n";
-import { openPick, usePickImage, usePicks } from "@/lib/picks";
+import { openPick, usePickImage, usePicks, usePicksName } from "@/lib/picks";
 import { colors, fonts } from "@/lib/theme";
 
 export const NIGHT = "#140E1C";
@@ -106,6 +106,7 @@ export function PickCard({ pick, width = 290, height = 430, compact }: { pick: G
 /** The floating bar at the bottom of the locker. */
 export function PicksPeek({ bottom }: { bottom: number }) {
   const t = useT("picks");
+  const name = usePicksName();
   const picks = usePicks();
   const [tucked, setTucked] = useState<boolean>();
   const [i, setI] = useState(0);
@@ -164,7 +165,7 @@ export function PicksPeek({ bottom }: { bottom: number }) {
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               <Icon name="sparkles" size={10} color={colors.rose} />
-              <Text style={{ fontFamily: fonts.black, fontSize: 10, letterSpacing: 2, color: colors.rose, textTransform: "uppercase" }}>{t("eyebrow")}</Text>
+              <Text style={{ fontFamily: fonts.black, fontSize: 10, letterSpacing: 2, color: colors.rose, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
             </View>
             <Animated.Text key={current.id} entering={FadeIn} exiting={FadeOut} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.white }}>
               {current.title}
@@ -185,6 +186,7 @@ export function PicksPeek({ bottom }: { bottom: number }) {
 /** "Picks for Ana" on a person's card; nothing when none of the picks fit. */
 export function PicksForPerson({ person }: { person: Person }) {
   const t = useT("picks");
+  const name = usePicksName();
   const picks = usePicks();
   const matches = useMemo(() => picksFor(person, picks ?? []), [person, picks]);
   if (!matches.length) return null;
@@ -193,7 +195,7 @@ export function PicksForPerson({ person }: { person: Person }) {
       <View style={{ paddingHorizontal: 18 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
           <Icon name="sparkles" size={11} color={colors.rose} />
-          <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.rose, textTransform: "uppercase" }}>{t("eyebrow")}</Text>
+          <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.rose, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
         </View>
         <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.white, marginTop: 2 }}>{t("forPerson", { name: person.name.split(" ")[0]! })}</Text>
         <Text style={{ fontFamily: fonts.body, fontSize: 13, color: "rgba(255,255,255,0.6)" }}>{t("forPersonBody")}</Text>

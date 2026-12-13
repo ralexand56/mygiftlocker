@@ -13,7 +13,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from
 import { ArrowUpRight, ChevronUp, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { shopUrl, usePickImage, usePicks } from "@/lib/picks";
+import { shopUrl, usePickImage, usePicks, usePicksName } from "@/lib/picks";
 
 const SHELF_KEY = "mgl:picksShelf";
 type ShelfState = "peek" | "open" | "tucked";
@@ -126,6 +126,7 @@ function Disclosure({ className = "" }: { className?: string }) {
 
 export function PicksShelf() {
   const t = useTranslations("picks");
+  const name = usePicksName();
   const picks = usePicks();
   const [state, setState] = useState<ShelfState>("peek");
   const [ready, setReady] = useState(false);
@@ -193,7 +194,7 @@ export function PicksShelf() {
                 </AnimatePresence>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1 text-[11px] font-extrabold tracking-[0.18em] text-rose uppercase">
-                    <Sparkles className="h-3 w-3" /> {t("eyebrow")}
+                    <Sparkles className="h-3 w-3" /> {name ?? t("eyebrow")}
                   </span>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="block truncate font-bold">
@@ -233,7 +234,7 @@ export function PicksShelf() {
             <motion.section
               role="dialog"
               aria-modal
-              aria-label={t("eyebrow")}
+              aria-label={name ?? t("eyebrow")}
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
@@ -251,7 +252,7 @@ export function PicksShelf() {
                 <div className="mt-4 flex items-start justify-between gap-4">
                   <div>
                     <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-[0.2em] text-rose uppercase">
-                      <Sparkles className="h-3.5 w-3.5" /> {t("eyebrow")}
+                      <Sparkles className="h-3.5 w-3.5" /> {name ?? t("eyebrow")}
                     </p>
                     <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("title")}</h2>
                     <p className="mt-1 max-w-md text-white/65">{t("lede")}</p>
@@ -295,13 +296,14 @@ function PeekPrice({ pick }: { pick: GiftPick }) {
 
 export function PicksForPerson({ person }: { person: Pick<Person, "name" | "kind" | "favorites" | "sizes"> }) {
   const t = useTranslations("picks");
+  const name = usePicksName();
   const picks = usePicks();
   const matches = useMemo(() => picksFor(person, picks ?? []), [person, picks]);
   if (!matches.length) return null;
   return (
     <section className="-mx-2 rounded-[28px] bg-[#1a1224] p-5 text-white">
       <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-[0.18em] text-rose uppercase">
-        <Sparkles className="h-3.5 w-3.5" /> {t("eyebrow")}
+        <Sparkles className="h-3.5 w-3.5" /> {name ?? t("eyebrow")}
       </p>
       <h3 className="mt-1 font-display text-2xl font-semibold">{t("forPerson", { name: person.name.split(" ")[0]! })}</h3>
       <p className="text-sm text-white/60">{t("forPersonBody")}</p>
@@ -319,6 +321,7 @@ export function PicksForPerson({ person }: { person: Pick<Person, "name" | "kind
 
 export function PicksGallery() {
   const t = useTranslations("picks");
+  const name = usePicksName();
   const picks = usePicks();
   const [tag, setTag] = useState<string | null>(null);
   const tags = useMemo(() => {
@@ -335,7 +338,7 @@ export function PicksGallery() {
       <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-24">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl">
           <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-[0.22em] text-rose uppercase">
-            <Sparkles className="h-4 w-4" /> {t("eyebrow")}
+            <Sparkles className="h-4 w-4" /> {name ?? t("eyebrow")}
           </p>
           <h1 className="mt-3 font-display text-5xl font-semibold tracking-tight sm:text-6xl">{t("title")}</h1>
           <p className="mt-4 text-lg text-white/70">{t("lede")}</p>

@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { Button, Card, Field, Input, Textarea, inputCls } from "@/components/ui";
 import { PickCard } from "@/components/picks/Picks";
 import { useUser } from "@/lib/auth";
-import { deletePick, isPicksAdmin, listAllPicks, savePick, uploadPickImage } from "@/lib/picks";
+import { deletePick, isPicksAdmin, listAllPicks, loadPicksName, savePick, savePicksName, uploadPickImage } from "@/lib/picks";
 
 type Draft = Omit<Partial<GiftPick>, "tags"> & { tags: string; priceText: string };
 
@@ -117,6 +117,8 @@ export function PicksAdmin() {
           </Button>
         )}
       </div>
+
+      <SectionName />
 
       {editing && (
         <Card className="mb-8 grid gap-6 p-6 md:grid-cols-[1fr_auto]">
@@ -227,5 +229,54 @@ export function PicksAdmin() {
         {!picks.length && <p className="rounded-2xl bg-white/70 p-8 text-center text-ink-soft">No picks yet. Add your first one.</p>}
       </ul>
     </div>
+  );
+}
+
+/** The section's name on the site ("Our Picks" by default, translated). One name for every language. */
+function SectionName() {
+  const [value, setValue] = useState("");
+  const [saved, setSaved] = useState("");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  useEffect(() => {
+    void loadPicksName().then((n) => {
+      setValue(n ?? "");
+      setSaved(n ?? "");
+    });
+  }, []);
+  const save = async () => {
+    setStatus("saving");
+    try {
+      await savePicksName(value);
+      setSaved(value.trim());
+      setStatus("saved");
+    } catch {
+      setStatus("error");
+    }
+  };
+  return (
+    <Card className="mb-6 p-5">
+      <Field
+        label="Section name"
+        hint="Shown on the shelf, the /picks page and people's cards. Leave empty for the default (“Our Picks”, translated into each language). A name you type here shows the same in every language."
+      >
+        <div className="flex flex-wrap gap-2">
+          <Input
+            className={`${inputCls} flex-1`}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setStatus("idle");
+            }}
+            maxLength={40}
+            placeholder="Our Picks"
+          />
+          <Button onClick={save} disabled={status === "saving" || value.trim() === saved}>
+            {status === "saving" ? "Saving…" : "Save name"}
+          </Button>
+        </div>
+      </Field>
+      {status === "saved" && <p className="mt-2 text-sm font-bold text-plum">Saved. Visitors see it on their next visit.</p>}
+      {status === "error" && <p className="mt-2 text-sm font-bold text-rose-deep">Couldn't save the name.</p>}
+    </Card>
   );
 }

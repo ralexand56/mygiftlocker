@@ -171,6 +171,14 @@ const schema = a
       })
       .authorization((allow) => [allow.publicApiKey().to(["read"]), allow.authenticated().to(["read"]), allow.groups(["admins"])]),
 
+    /** Site-wide settings the owner edits on the website (id = setting name, e.g. "picksName"). */
+    SiteSetting: a
+      .model({
+        id: a.id().required(),
+        value: a.string(),
+      })
+      .authorization((allow) => [allow.publicApiKey().to(["read"]), allow.authenticated().to(["read"]), allow.groups(["admins"])]),
+
     ConnectionStatus: a.enum(["active", "ended"]),
 
     /**
