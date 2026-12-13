@@ -14,6 +14,7 @@ describe("picks", () => {
     const fb = "https://prints10.com/products/9455031812342?fbclid=PAd&utm_source=facebook&utm_medium=paid&campaign_id=1&ad_id=2&utm_id=3&variant=7";
     expect(stripTracking(fb)).toBe("https://prints10.com/products/9455031812342?variant=7");
     expect(stripTracking("https://x.com/a?gclid=1")).toBe("https://x.com/a");
+    expect(stripTracking("https://www.magicstory.com/?trybe=1&tw_source=ig&tw_adid=2&nbt=nb:fb&nb_placement=x&nb_expid_meta=3")).toBe("https://www.magicstory.com/");
     expect(stripTracking("https://x.com/a.jpg?v=1&amp;width=900")).toBe("https://x.com/a.jpg?v=1&width=900");
     expect(pickShopUrl(fb, {})).toBe("https://prints10.com/products/9455031812342?variant=7");
     expect(cleanPick({ title: "Sign", url: fb, image: "https://x.com/a.jpg?v=1&amp;w=2" })).toMatchObject({ url: "https://prints10.com/products/9455031812342?variant=7", image: "https://x.com/a.jpg?v=1&w=2" });
@@ -44,6 +45,11 @@ describe("picks", () => {
     expect(picksFor(coffee, DEMO_PICKS).map((p) => p.id)).toEqual(["demo-pick-1"]);
     expect(picksFor({ ...coffee, favorites: { likes: "coffee", avoid: "kitchen gadgets" } }, DEMO_PICKS)).toEqual([]);
     expect(picksFor({ ...coffee, kind: "child" }, DEMO_PICKS)).toEqual([]);
+    const book = { ...DEMO_PICKS[0]!, id: "book", title: "Storybook starring your child", tags: ["kids", "books", "bedtime"] };
+    const kid = { kind: "child" as const, sizes: {}, favorites: {} };
+    expect(picksFor(kid, [...DEMO_PICKS, book]).map((p) => p.id)).toEqual(["book"]);
+    expect(picksFor({ ...kid, favorites: { avoid: "books" } }, [book])).toEqual([]);
+    expect(picksFor({ kind: "adult", sizes: {}, favorites: { likes: "books, bedtime stories" } }, [book])).toEqual([]);
     expect(picksFor({ kind: "adult", sizes: {}, favorites: {} }, DEMO_PICKS)).toEqual([]);
     expect(picksFor({ kind: "adult", sizes: {}, favorites: { likes: "gardens" } }, DEMO_PICKS)[0]!.id).toBe("demo-pick-3");
   });

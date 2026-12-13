@@ -43,7 +43,7 @@ export function cleanPickTags(input: unknown): string[] {
 }
 
 /** Ad and campaign tracking (Facebook, Google, Microsoft, TikTok, email tools) that shouldn't ride along on our links. */
-const TRACKING_PARAM = /^(utm_\w+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|ttclid|twclid|igshid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmkt|hsCtaTracking|yclid|campaign_id|ad_id|adset_id|ad_name|adset_name|campaign_name|placement|site_source_name|srsltid|ref_src)$/i;
+const TRACKING_PARAM = /^(utm_\w+|tw_\w+|nb_\w+|nbt|trybe|irclickid|irgwc|epik|_branch_match_id|fbclid|gclid|gbraid|wbraid|dclid|msclkid|ttclid|twclid|igshid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmkt|hsCtaTracking|yclid|campaign_id|ad_id|adset_id|ad_name|adset_name|campaign_name|placement|site_source_name|srsltid|ref_src)$/i;
 
 /** The link without tracking parameters (and with "&amp;" pasted from HTML turned back into "&"). */
 export function stripTracking(url: string): string {
@@ -136,20 +136,29 @@ const words = (s: string) =>
     .filter((w) => w.length > 2);
 
 /** Ignored when matching: they say who it's for, not what they like. */
+const KID_TAGS = new Set(["kids", "for kids", "kid", "children", "child", "baby", "toddler", "toddlers", "for kids and teens"]);
+
+/** Tagged for children ("kids", "children", "baby"…): shown on children's cards, never adults'. */
+export function isKidsPick(p: Pick<GiftPick, "tags">): boolean {
+  return p.tags.some((t) => KID_TAGS.has(t));
+}
+
 const GENERIC = new Set(["for", "her", "him", "gift", "gifts", "the", "and", "under", "over", "kids", "men", "women"]);
 
 /**
  * Picks that fit what we know someone loves (their likes, teams, colors and wishes), best first.
- * Only picks that share at least one meaningful word with their favorites; none for children.
+ * Adults: picks that share at least one meaningful word with their favorites. Children: picks
+ * tagged for kids ("kids", "children", "baby"…), best match to their favorites first. Kids' picks
+ * never show for adults.
  */
 export function picksFor(person: Pick<Person, "kind" | "favorites" | "sizes">, picks: GiftPick[], limit = 3): GiftPick[] {
-  if (person.kind === "child") return [];
+  const child = person.kind === "child";
   const f = person.favorites ?? {};
   const theirs = new Set(words([f.likes, f.teams, ...(f.colors ?? []), ...(f.wishes ?? [])].filter(Boolean).join(" ")).filter((w) => !GENERIC.has(w)));
-  if (!theirs.size) return [];
+  if (!child && !theirs.size) return [];
   const avoid = new Set(words(f.avoid ?? ""));
   const scored = picks
-    .filter((p) => p.active)
+    .filter((p) => p.active && isKidsPick(p) === child)
     .map((p) => {
       const mine = new Set([...p.tags.flatMap(words), ...words(p.title)].filter((w) => !GENERIC.has(w)));
       let score = 0;
@@ -157,6 +166,8 @@ export function picksFor(person: Pick<Person, "kind" | "favorites" | "sizes">, p
         if (avoid.has(w)) return { p, score: -1 };
         if (theirs.has(w) || theirs.has(w.replace(/s$/, "")) || theirs.has(`${w}s`)) score++;
       }
+      // Every kids' pick suits a child; matching their favorites ranks it higher.
+      if (child) score += 0.5;
       // Who it's for: a small nudge, never a match by itself.
       if (score && person.sizes?.fit === "womens" && p.tags.includes("for her")) score += 0.5;
       if (score && person.sizes?.fit === "mens" && p.tags.includes("for him")) score += 0.5;
