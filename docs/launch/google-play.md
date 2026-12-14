@@ -66,9 +66,11 @@ Assets in `docs/launch/google-play/` (demo data only):
 
   The account holds the demo people (Maya, James, Lily), added 2026-12-14. Set or change the code with
   `scripts/set-review-code.sh`.
-- **Content rating (IARC questionnaire):** category "All other app types". Answer No to violence, sexuality,
-  language, controlled substances, gambling. Users can't interact or share content with strangers (invites go
-  only to people you send a link to); no location sharing; no digital purchases. Expected: Everyone / PEGI 3.
+- **Content rating (IARC questionnaire):** category "All other app types", contact hello@mygiftlockers.com.
+  User content sharing: **Yes** (people exchange sizes and wishes with those they invite), not the main content, no
+  nudity/violence sharing, no block/report/chat moderation, interactions limited to invited friends: **Yes**.
+  Online content: **Yes** (picks and AI gift ideas). No to violence, sexuality, language, drugs, age-restricted
+  products, location sharing, digital purchases, rewards/gift cards, browser, news. Result: all ages (e.g. Brazil "L").
 - **Target audience:** 18 and over (the app is for adults shopping for others; kids' sizes are entered by parents).
   Not designed for children; no appeal to children declared.
 - **News app:** No. **Government app:** No. **Financial features:** None. **Health:** None.
