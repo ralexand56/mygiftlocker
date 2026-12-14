@@ -9,6 +9,7 @@ DIR="$HOME/.mgl-keys"
 KEY="$DIR/mygiftlockers-upload.jks"
 ALIAS="upload"
 
+if [[ ! -t 0 ]]; then echo "Run this in the Terminal app (it needs to ask for a password): cd ~/Projects/mygiftlocker && ./scripts/make-upload-key.sh"; exit 1; fi
 if [[ -e "$KEY" ]]; then echo "An upload key already exists at $KEY. Not overwriting it."; exit 1; fi
 read -r -s -p "Choose a password for the upload key (12+ characters): " P1; echo
 read -r -s -p "Type it again: " P2; echo
