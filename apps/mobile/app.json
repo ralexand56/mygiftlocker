@@ -23,7 +23,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mygiftlocker.app"
+      "package": "com.mygiftlocker.app",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -40,7 +41,8 @@
           "microphonePermission": false
         }
       ],
-      "expo-image"
+      "expo-image",
+      "./plugins/withUploadSigning"
     ],
     "scheme": "mygiftlocker",
     "experiments": {

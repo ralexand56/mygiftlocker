@@ -77,6 +77,11 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
   sends `Mgl-review-<code>` as its Cognito password, see `REVIEW_EMAIL` in apps/mobile/src/lib/auth.ts). Set or
   change the code with `scripts/set-review-code.sh` (run by the owner; never commit the code). Demo data only.
 
+- **Android release**: the owner runs `scripts/make-upload-key.sh` once (key at `~/.mgl-keys/mygiftlockers-upload.jks`,
+  password in macOS Keychain item `mgl-android-upload`) and `scripts/build-android-release.sh` for each `.aab`
+  (`apps/mobile/plugins/withUploadSigning.js` wires the key into Gradle). Bump `android.versionCode` in app.json for every
+  upload. Never read the key password or put it in a file.
+
 ## Backend
 
 - AWS Amplify Gen 2 in `amplify/`; deployed by Amplify Hosting via `amplify.yml` (backend + site).
