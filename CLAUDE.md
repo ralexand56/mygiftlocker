@@ -73,6 +73,10 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
 - The section name (default "Our Picks", translated) can be overridden in /admin/picks: `SiteSetting` id `picksName`,
   one value for every language.
 
+- **Store review account**: `play-review@mygiftlockers.com` signs in with a fixed 6-digit code (no email sent; the app
+  sends `Mgl-review-<code>` as its Cognito password, see `REVIEW_EMAIL` in apps/mobile/src/lib/auth.ts). Set or
+  change the code with `scripts/set-review-code.sh` (run by the owner; never commit the code). Demo data only.
+
 ## Backend
 
 - AWS Amplify Gen 2 in `amplify/`; deployed by Amplify Hosting via `amplify.yml` (backend + site).

@@ -85,6 +85,16 @@ const lang = () => ({ locale: currentLocale() });
 let pendingSignUp: string | null = null;
 
 /**
+ * App-store review account. Store reviewers can't receive our emailed codes, so this one address
+ * signs in with a fixed 6-digit code instead: the app sends it as the account's Cognito password
+ * (prefixed to meet the password policy). No email is sent for it. The account holds demo data
+ * only; set its code with scripts/set-review-code.sh (never commit the code).
+ */
+export const REVIEW_EMAIL = "play-review@mygiftlockers.com";
+const reviewPassword = (code: string) => `Mgl-review-${code}`;
+let pendingReview: string | null = null;
+
+/**
  * Step 1: signs up new users or signs in existing ones; Cognito emails a code either way.
  * Sign-up goes first because the pool hides unknown users at sign-in (see web lib/auth.ts).
  */
@@ -96,6 +106,11 @@ export async function startEmailSignIn(email: string): Promise<EmailStep> {
   }
   const a = await auth();
   pendingSignUp = null;
+  pendingReview = null;
+  if (username === REVIEW_EMAIL) {
+    pendingReview = username;
+    return "code-sent";
+  }
   try {
     const res = await a.signUp({ username, options: { userAttributes: { email: username }, autoSignIn: { authFlowType: "USER_AUTH" }, clientMetadata: lang() } });
     if (res.isSignUpComplete) return "signed-in";
@@ -119,7 +134,15 @@ export async function startEmailSignIn(email: string): Promise<EmailStep> {
 export async function confirmEmailCode(code: string): Promise<void> {
   const a = await auth();
   const c = code.trim();
-  if (pendingSignUp) {
+  if (pendingReview) {
+    const res = await a
+      .signIn({ username: pendingReview, password: reviewPassword(c), options: { authFlowType: "USER_AUTH", preferredChallenge: "PASSWORD_SRP" } })
+      .catch((e) => {
+        throw errName(e) === "NotAuthorizedException" ? new Error(currentTr()("errors.badCode")) : e;
+      });
+    if (!res.isSignedIn) throw new Error(currentTr()("errors.badCode"));
+    pendingReview = null;
+  } else if (pendingSignUp) {
     const username = pendingSignUp;
     await a.confirmSignUp({ username, confirmationCode: c });
     pendingSignUp = null;
