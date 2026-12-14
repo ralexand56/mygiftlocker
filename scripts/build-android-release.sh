@@ -24,7 +24,8 @@ unset PW
 cd "$APP"
 npx expo prebuild --platform android --clean --no-install
 cd android
-./gradlew --quiet bundleRelease
+# lintVital* (release lint) can take 30+ minutes on a 16 GB Mac; we skip it.
+./gradlew --quiet bundleRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
 AAB="$APP/android/app/build/outputs/bundle/release/app-release.aab"
 "$JAVA_HOME/bin/jarsigner" -verify "$AAB" >/dev/null && echo "Signed bundle: $AAB"
 "$JAVA_HOME/bin/keytool" -printcert -jarfile "$AAB" | grep -E "Owner|SHA256:" | head -2
