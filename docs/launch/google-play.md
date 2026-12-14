@@ -60,8 +60,12 @@ Assets in `docs/launch/google-play/` (demo data only):
 
 - **Privacy policy:** https://www.mygiftlockers.com/privacy
 - **Ads:** No, the app contains no ads. (Affiliate store links are not ads under Play's definition.)
-- **App access:** All functionality needs sign-in. Give reviewers instructions, no password needed:
-  > Sign in with "Continue with Google" (any Google account), or "Continue with email" with any address you can read: a one-time code is emailed. There are no passwords. To see a full locker: tap "Invite someone", copy the link, open it in a browser, fill in sizes, and the person appears in the locker. AI gift ideas: open a person → "Find the perfect gift". Account deletion: profile icon (top right) → Settings → Delete account.
+- **Sign in details (App access):** Yes, restricted. Name "Review account", username `play-review@mygiftlockers.com`,
+  password empty; the owner types the 6-digit code into the form (it's never stored in the repo). Other info:
+  > Tap "Sign in", then "Continue with email" and enter play-review@mygiftlockers.com. No email is sent for this account: when asked for the 6-digit code, enter: [code]. To see the main features: tap "Add someone yourself" or "Invite someone", open a person, then "Find the perfect gift" for AI gift ideas. Account deletion: profile icon (top right) → Settings → Delete account.
+
+  The account holds the demo people (Maya, James, Lily), added 2026-12-14. Set or change the code with
+  `scripts/set-review-code.sh`.
 - **Content rating (IARC questionnaire):** category "All other app types". Answer No to violence, sexuality,
   language, controlled substances, gambling. Users can't interact or share content with strangers (invites go
   only to people you send a link to); no location sharing; no digital purchases. Expected: Everyone / PEGI 3.
