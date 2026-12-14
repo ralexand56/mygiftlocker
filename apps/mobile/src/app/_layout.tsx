@@ -3,13 +3,14 @@ import "@/lib/amplify";
 import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces";
 import { Nunito_400Regular, Nunito_700Bold, Nunito_800ExtraBold } from "@expo-google-fonts/nunito";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
+import { Icon } from "@/components/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadLocale, useT } from "@/lib/i18n";
-import { colors, fonts } from "@/lib/theme";
+import { colors, fonts, shadow } from "@/lib/theme";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Fraunces_600SemiBold, Nunito_400Regular, Nunito_700Bold, Nunito_800ExtraBold });
@@ -37,12 +38,23 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: t("locker.title"), headerShown: false }} />
-        <Stack.Screen name="person/[id]" options={{ title: "", headerTransparent: true, headerStyle: { backgroundColor: "transparent" } }} />
+        <Stack.Screen
+          name="person/[id]"
+          options={{
+            title: "",
+            headerTransparent: true,
+            headerStyle: { backgroundColor: "transparent" },
+            // iOS draws its own round glass back button; Android's bare arrow would float over the
+            // text when scrolling, so it gets a round white button like iOS.
+            ...(Platform.OS === "android" && { headerBackVisible: false, headerLeft: () => <RoundBack /> }),
+          }}
+        />
         <Stack.Screen name="person/edit" options={{ title: t("common.edit"), presentation: "modal" }} />
         <Stack.Screen name="person/new" options={{ title: t("addPerson.title"), presentation: "modal" }} />
         <Stack.Screen name="me" options={{ title: t("myProfile.title"), presentation: "modal" }} />
         <Stack.Screen name="settings" options={{ title: t("app.settings.title") }} />
         <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: "modal" }} />
+        <Stack.Screen name="auth" options={{ headerShown: false, animation: "fade" }} />
         <Stack.Screen name="join/[token]" options={{ headerShown: false, presentation: "fullScreenModal" }} />
         <Stack.Screen name="gifts/[id]" options={{ title: t("gifts.eyebrow"), presentation: "modal" }} />
         <Stack.Screen name="invite" options={{ title: t("inviteBuilder.title"), presentation: "modal" }} />
@@ -52,5 +64,20 @@ export default function RootLayout() {
         <Stack.Screen name="exchange/[id]" options={{ title: "" }} />
       </Stack>
     </View>
+  );
+}
+
+function RoundBack() {
+  const t = useT();
+  return (
+    <Pressable
+      onPress={() => router.back()}
+      accessibilityRole="button"
+      accessibilityLabel={t("common.back")}
+      hitSlop={8}
+      style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.92)", alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 }, shadow]}
+    >
+      <Icon name="chevron.left" size={20} color={colors.ink} />
+    </Pressable>
   );
 }

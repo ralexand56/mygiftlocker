@@ -1,11 +1,12 @@
 import { useHeaderHeight } from "@react-navigation/elements";
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import { useEffect } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PersonDetail } from "@/components/PersonDetail";
 import { styles } from "@/components/ui";
 import { useT } from "@/lib/i18n";
+import { colors } from "@/lib/theme";
 import { useLayout } from "@/lib/layout";
 import { usePerson } from "@/lib/store";
 
@@ -22,10 +23,19 @@ export default function PersonScreen() {
     if (split && id) router.dismissTo({ pathname: "/", params: { id } });
   }, [split, id]);
 
+  // Android has no blur behind the status bar (iOS adds one), so once the page scrolls a solid
+  // strip keeps the text from running under the clock.
+  const [scrolled, setScrolled] = useState(false);
+  const android = Platform.OS === "android";
   return (
     <>
       <Stack.Screen options={{ title: "" }} />
-      <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}
+        scrollEventThrottle={32}
+        onScroll={android ? (e) => setScrolled(e.nativeEvent.contentOffset.y > 24) : undefined}
+      >
         {p ? (
           <PersonDetail person={p} paneWidth={Math.min(width, 640)} topInset={headerHeight} onRemoved={() => router.back()} />
         ) : (
@@ -34,6 +44,7 @@ export default function PersonScreen() {
           </View>
         )}
       </ScrollView>
+      {android && scrolled && <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top, backgroundColor: colors.cream }} />}
     </>
   );
 }

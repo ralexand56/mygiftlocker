@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, View, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlyingBackdrop } from "@/components/FlyingBackdrop";
 import { Button, ErrorText, Icon, Input, styles } from "@/components/ui";
@@ -60,7 +60,8 @@ export default function SignInScreen() {
               onPress={() => attempt("apple", signInWithApple)}
               style={{ marginTop: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#000", borderRadius: 999, paddingVertical: 14, opacity: busy && busy !== "apple" ? 0.5 : 1 }}
             >
-              {busy === "apple" ? <ActivityIndicator color="#fff" /> : <Icon name="apple.logo" size={18} color="#fff" />}
+              {/* Android has no Apple logo glyph, so the button is text-only there. */}
+              {busy === "apple" ? <ActivityIndicator color="#fff" /> : Platform.OS === "ios" ? <Icon name="apple.logo" size={18} color="#fff" /> : null}
               <Text style={{ fontFamily: fonts.black, fontSize: 16, color: "#fff" }}>{t("apple")}</Text>
             </Pressable>
             <Button title={t("google")} variant="soft" icon="globe" busy={busy === "google"} onPress={() => attempt("google", signInWithGoogle)} />
