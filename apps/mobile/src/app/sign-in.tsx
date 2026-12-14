@@ -24,7 +24,8 @@ export default function SignInScreen() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user) router.back();
+    // The sign-in screen may be the only one on the stack (e.g. after sign-out), so going "back" can fail.
+    if (user) (router.canGoBack() ? router.back() : router.replace("/"));
   }, [user]);
 
   const attempt = async (which: "apple" | "google" | "email" | "code", fn: () => Promise<void>) => {
