@@ -15,6 +15,12 @@ Assets in `docs/launch/google-play/` (demo data only):
 ## Status
 - 2026-12-14: app created in Play Console (package `com.mygiftlocker.app`, free). Default store listing saved as a
   draft (text, icon, feature graphic, 4 screenshots); category Lifestyle; contact hello@ + website.
+- 2026-12-14: all App content forms done; store listing saved (AI asset declaration: don't label). Closed testing
+  (Alpha) release 1 (1.1.0, versionCode 1) uploaded, all 178 countries, testers = Google Group
+  `mygiftlockers-testers@googlegroups.com` (anyone can join; only the owner posts or sees members), feedback to hello@.
+  16 changes sent for review. Tester links: https://groups.google.com/g/mygiftlockers-testers, then
+  https://play.google.com/apps/testing/com.mygiftlocker.app (works once approved). Production access needs 12+ testers
+  opted in for 14 days.
 
 ## Main store listing
 
