@@ -1,0 +1,92 @@
+# Google Play listing (Android 1.1)
+
+Package `com.mygiftlocker.app` (same as iOS bundle id). Developer account: personal ("Yourself"), trader (EU DSA),
+same as the App Store. Personal accounts must run a **closed test with at least 12 testers opted in for 14 days**
+before production access.
+
+Assets in `docs/launch/google-play/` (demo data only):
+
+| File | Use | Size |
+|---|---|---|
+| `icon-512.png` | App icon | 512×512 PNG, no alpha |
+| `feature-graphic.jpg` | Feature graphic | 1024×500 JPEG |
+| `phone-1-locker.png` … `phone-4-invite.png` | Phone screenshots | 1080×2160 (2:1, the tallest Play allows) |
+
+## Main store listing
+
+| Field | Value |
+|---|---|
+| App name (≤30) | My Gift Lockers |
+| Short description (≤80) | Keep everyone's sizes, birthdays and gift ideas in one place. (61) |
+| App category | Lifestyle |
+| Tags | Lifestyle, Shopping |
+| Price | Free (no in-app purchases, no ads) |
+| Contact email | hello@mygiftlockers.com |
+| Website | https://www.mygiftlockers.com |
+| Privacy policy | https://www.mygiftlockers.com/privacy |
+
+**Full description (≤4000)**
+> Never guess a gift size again.
+>
+> My Gift Lockers keeps everything you need to buy someone a gift: their clothing, shoe and ring sizes, birthdays and anniversaries, favorite things, things to avoid and wish lists.
+>
+> INVITE THEM TO FILL IT IN
+> Send a link and people add their own sizes in a quick, playful form. They choose what you see, and their answers land right in your locker.
+>
+> GIFT IDEAS MADE FOR THEM
+> Get AI gift ideas for each person, based on what they love, their sizes and even what to avoid. Ask for "under $50" or "something for her garden" and shop in one tap.
+>
+> NEVER MISS A DATE
+> Reminder emails a week before birthdays and anniversaries, and three weeks before holidays, with their sizes right there. Lock in each gift once it's bought.
+>
+> SIZES THAT TRAVEL
+> Sizes convert between the US, UK, EU, Japan, Brazil, Mexico and Colombia, so a gift ordered for someone abroad still fits.
+>
+> MADE FOR FAMILIES
+> Keep growing kids' sizes current, with a nudge when they may be outgrown. Add private notes and photos (only you see them).
+>
+> OUR PICKS
+> A small shelf of gifts we've given, used and would buy again.
+>
+> Works with mygiftlockers.com, in English, Spanish, French, Portuguese and Russian. Free.
+>
+> Gift ideas and picks may include affiliate store links; we may earn a commission.
+
+## App content (Policy → App content)
+
+- **Privacy policy:** https://www.mygiftlockers.com/privacy
+- **Ads:** No, the app contains no ads. (Affiliate store links are not ads under Play's definition.)
+- **App access:** All functionality needs sign-in. Give reviewers instructions, no password needed:
+  > Sign in with "Continue with Google" (any Google account), or "Continue with email" with any address you can read: a one-time code is emailed. There are no passwords. To see a full locker: tap "Invite someone", copy the link, open it in a browser, fill in sizes, and the person appears in the locker. AI gift ideas: open a person → "Find the perfect gift". Account deletion: profile icon (top right) → Settings → Delete account.
+- **Content rating (IARC questionnaire):** category "All other app types". Answer No to violence, sexuality,
+  language, controlled substances, gambling. Users can't interact or share content with strangers (invites go
+  only to people you send a link to); no location sharing; no digital purchases. Expected: Everyone / PEGI 3.
+- **Target audience:** 18 and over (the app is for adults shopping for others; kids' sizes are entered by parents).
+  Not designed for children; no appeal to children declared.
+- **News app:** No. **Government app:** No. **Financial features:** None. **Health:** None.
+- **Data deletion:** users can delete their account in the app (Settings → Delete account) and on the website.
+  Deletion URL: https://www.mygiftlockers.com/privacy (section "Keeping and deleting your data").
+
+## Data safety
+
+Data is encrypted in transit: **Yes**. Users can request deletion: **Yes**. No data shared with third parties
+(AWS hosting and the AI gift-idea provider are service providers, which Play doesn't count as sharing).
+Nothing is collected for advertising or tracking. All collected for **App functionality** (account management for
+email), none optional unless noted.
+
+| Data type | Collected | Optional | Purpose |
+|---|---|---|---|
+| Personal info → Name | Yes | No | App functionality, Account management |
+| Personal info → Email address | Yes | No | App functionality, Account management |
+| Personal info → Address | Yes | Yes (shipping address) | App functionality |
+| Photos and videos → Photos | Yes | Yes (private photos of people) | App functionality |
+| App activity → Other user-generated content (sizes, dates, notes, wish lists) | Yes | No | App functionality |
+| App info and performance | No | | |
+| Location, Contacts, Financial, Health, Messages, Device IDs | No | | |
+
+## Release
+
+- Signing: Play App Signing (Google holds the app signing key). We keep an **upload key** (create when ready;
+  back it up outside the repo; never commit it).
+- Build: `.aab` from `apps/mobile` (`versionCode` must increase every upload).
+- Track: **Closed testing** first (12+ testers, 14 days), then apply for production access.
