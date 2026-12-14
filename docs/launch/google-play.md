@@ -10,7 +10,11 @@ Assets in `docs/launch/google-play/` (demo data only):
 |---|---|---|
 | `icon-512.png` | App icon | 512×512 PNG, no alpha |
 | `feature-graphic.jpg` | Feature graphic | 1024×500 JPEG |
-| `phone-1-locker.png` … `phone-4-invite.png` | Phone screenshots | 1080×2160 (2:1, the tallest Play allows) |
+| `phone-1-locker.png` … `phone-4-invite.png` | Phone screenshots | 1215×2160 (9:16, as Play requires): 1080×2160 captures padded with cream sides |
+
+## Status
+- 2026-12-14: app created in Play Console (package `com.mygiftlocker.app`, free). Default store listing saved as a
+  draft (text, icon, feature graphic, 4 screenshots); category Lifestyle; contact hello@ + website.
 
 ## Main store listing
 
