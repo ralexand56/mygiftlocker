@@ -67,5 +67,7 @@ No tracking, no third-party advertising, no analytics SDK.
 - 2026-12-11: still Waiting for Review after 14 days; expedited review requested and accepted.
 - 2026-12-11 2:24 PM: build 6 **approved** for distribution ("Welcome to the App Store" email).
 - Next: build 7 adds connect by email, the request inbox, profile gap nudges and Our Picks.
+- 2026-12-15: 1.1.1 (build 8) uploaded: sign-in screen fix and the "too many codes" message. 1.1.0 was approved, so
+  its train is closed; every new upload needs a higher version as well as a higher build number.
 - EU Digital Services Act: trader (contact details verified in App Store Connect; email shown is hello@).
 - Age rating 4+; App Privacy published (7 types, app functionality, linked, no tracking); content rights: yes (Unsplash).
