@@ -204,7 +204,8 @@
     "email": "Continuer avec un e-mail",
     "demo": "Mode démo : aucun compte n’est créé tant que le backend Amplify n’est pas connecté.",
     "signingIn": "Connexion en cours…",
-    "apple": "Continuer avec Apple"
+    "apple": "Continuer avec Apple",
+    "tooManyCodes": "Trop de codes envoyés à cette adresse. Attendez une heure, puis réessayez."
   },
   "reminders": {
     "missingCode": "Ce lien n’a pas de code. Utilisez le lien d’un e-mail de rappel.",

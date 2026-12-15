@@ -448,7 +448,7 @@ const schema = a
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(exchangeApi)),
   })
-  .authorization((allow) => [allow.resource(exchangeApi), allow.resource(eventReminders), allow.resource(authMessage).to(["query"]), allow.resource(giftIdeas)]);
+  .authorization((allow) => [allow.resource(exchangeApi), allow.resource(eventReminders), allow.resource(authMessage).to(["query", "mutate"]), allow.resource(giftIdeas)]);
 
 export type Schema = ClientSchema<typeof schema>;
 

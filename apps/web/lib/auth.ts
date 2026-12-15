@@ -98,6 +98,9 @@ export type EmailStep = "code-sent" | "signed-in";
 
 const errName = (e: unknown) => (e as { name?: string }).name;
 
+/** The email trigger refused to send: this address got too many codes (amplify/functions/auth-message). */
+export const isTooManyCodes = (e: unknown) => String((e as { message?: unknown })?.message ?? "").includes("TOO_MANY_CODES");
+
 /**
  * Step 1 of passwordless sign-in. Signs up new users or signs in existing ones;
  * either way Cognito emails a one-time code.

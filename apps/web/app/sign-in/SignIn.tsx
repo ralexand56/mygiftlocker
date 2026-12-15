@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { FlyingBackdrop } from "@/components/FlyingBackdrop";
 import { LogoMark } from "@/components/Logo";
 import { Button, Input } from "@/components/ui";
-import { authMode, confirmEmailCode, signInWithApple, signInWithGoogle, startEmailSignIn, useUser } from "@/lib/auth";
+import { authMode, confirmEmailCode, isTooManyCodes, signInWithApple, signInWithGoogle, startEmailSignIn, useUser } from "@/lib/auth";
 import { useTranslations } from "next-intl";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { TourButton } from "@/components/TourVideo";
@@ -42,7 +42,7 @@ export function SignIn() {
     } catch (e) {
       // A session already exists in this browser: treat it as signed in.
       if (e instanceof Error && e.name === "UserAlreadyAuthenticatedException") return done();
-      setError(e instanceof Error ? e.message : t("somethingWrong"));
+      setError(isTooManyCodes(e) ? t("tooManyCodes") : e instanceof Error ? e.message : t("somethingWrong"));
     } finally {
       setBusy(false);
     }

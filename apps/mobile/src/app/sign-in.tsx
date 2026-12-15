@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlyingBackdrop } from "@/components/FlyingBackdrop";
 import { Button, ErrorText, Icon, Input, styles } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
-import { confirmEmailCode, signInWithApple, signInWithGoogle, startEmailSignIn, useUser } from "@/lib/auth";
+import { confirmEmailCode, isTooManyCodes, signInWithApple, signInWithGoogle, startEmailSignIn, useUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
 import { colors, fonts, shadow } from "@/lib/theme";
@@ -36,7 +36,8 @@ export default function SignInScreen() {
     } catch (e) {
       const name = (e as { name?: string }).name;
       // Closing the Google sheet isn't an error.
-      if (name !== "UserCancelledException" && name !== "OAuthSignInException") setError(e instanceof Error ? e.message : t("somethingWrong"));
+      if (isTooManyCodes(e)) setError(t("tooManyCodes"));
+      else if (name !== "UserCancelledException" && name !== "OAuthSignInException") setError(e instanceof Error ? e.message : t("somethingWrong"));
       else if (name === "OAuthSignInException") setError(t("somethingWrong"));
     } finally {
       setBusy(null);
