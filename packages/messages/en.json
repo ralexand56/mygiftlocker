@@ -223,6 +223,20 @@
     "openLocker": "Open my locker",
     "errorTitle": "Link not recognized"
   },
+  "phoneReminders": {
+    "promptTitle": "Get a reminder on this phone?",
+    "promptBody": "We’ll remind you a week before and the day before each birthday, with time to shop.",
+    "yes": "Remind me",
+    "notNow": "Not now",
+    "title": "Reminders on this phone",
+    "on": "You’ll get a notification before birthdays, anniversaries and the holidays you shop for. Anything marked bought is skipped.",
+    "off": "Get a notification before each date, even when you’re offline.",
+    "denied": "Notifications are turned off for My Gift Lockers. Turn them on in your phone’s settings.",
+    "openSettings": "Open settings",
+    "switchLabel": "Reminders on this phone",
+    "failed": "Couldn’t set up reminders. Try again.",
+    "channel": "Birthday and holiday reminders"
+  },
   "myProfile": {
     "title": "My profile",
     "signInBody": "Sign in to add your own sizes and wishes.",

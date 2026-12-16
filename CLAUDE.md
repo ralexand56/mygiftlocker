@@ -74,6 +74,10 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
   Invite with `targetProfileId` and no `purpose`. The first answer fills in that card (`fillCard` in exchange-api); later
   answers on the same link add a new card, never overwrite. One person at a time and sent by the owner: App Store rule
   5.1.2 bans messaging contacts in bulk, so don't add "ask everyone".
+- **Reminders on the phone** (app only): local notifications, no push server or keys (`enableRemoteNotifications: false`).
+  `planPhoneReminders` in `@mgl/core` uses the email lead times; `lib/reminders.ts` replaces the whole plan whenever the
+  locker loads or changes (max 60: iOS allows 64). On/off is per phone. They show on locked screens: never add sizes,
+  wishes or notes to them.
 - **Connect by email**: `sendConnectRequest` emails a connect link (SES, capped 20/day per sender via `SendUsage`) and
   stores `toEmail` on the Invite; `myConnectRequests` lists pending ones for the caller's Cognito email (in-app inbox);
   `declineConnectRequest` sets status `declined`. Never reveal whether an address has an account.

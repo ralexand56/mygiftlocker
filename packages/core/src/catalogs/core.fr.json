@@ -300,7 +300,9 @@
     "why": "Vous recevez cet e-mail car vous gardez les dates de vos proches dans My Gift Lockers.",
     "stopText": "Ne plus recevoir ces rappels : {url}",
     "stop": "Ne plus recevoir ces rappels",
-    "teams": "Équipes : {v}"
+    "teams": "Équipes : {v}",
+    "phoneTap": "Touchez pour voir ses tailles, ses souhaits et des idées cadeaux.",
+    "phoneHoliday": "Cadeaux à prévoir pour {names}."
   },
   "authEmail": {
     "subject": "Votre code My Gift Lockers",

@@ -10,6 +10,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } 
 import Animated, { FadeIn, FadeInDown, interpolate, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LockerCalendar, PersonCard, PersonRow, SelfCard } from "@/components/LockerParts";
+import { ReminderPrompt } from "@/components/PhoneReminders";
 import { PersonDetail } from "@/components/PersonDetail";
 import { Button, Chips, Icon, Input, Rich, styles, tap } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
@@ -103,6 +104,7 @@ export default function LockerScreen() {
         {!backendEnabled && <Button title={tr("common.giftExchange")} variant="ghost" onPress={() => router.push("/exchange")} />}
       </View>
       <ConnectRequests sub={user?.sub} />
+      <ReminderPrompt />
       {error && <Text style={{ fontFamily: fonts.bold, color: colors.roseDeep }}>{tr("common.somethingWrong")}</Text>}
       {loading ? (
         <ActivityIndicator style={{ marginTop: 40 }} color={colors.rose} />

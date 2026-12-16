@@ -300,7 +300,9 @@
     "why": "You're getting this because you keep people's dates in My Gift Lockers.",
     "stopText": "Stop these reminders: {url}",
     "stop": "Stop these reminders",
-    "teams": "Teams: {v}"
+    "teams": "Teams: {v}",
+    "phoneTap": "Tap for their sizes, wishes and gift ideas.",
+    "phoneHoliday": "You’re shopping for {names}."
   },
   "authEmail": {
     "subject": "Your My Gift Lockers code",

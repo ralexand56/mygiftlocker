@@ -223,6 +223,20 @@
     "openLocker": "Abrir meu armário",
     "errorTitle": "Link não reconhecido"
   },
+  "phoneReminders": {
+    "promptTitle": "Receber lembretes neste celular?",
+    "promptBody": "Avisaremos uma semana antes e um dia antes de cada aniversário, com tempo para comprar.",
+    "yes": "Quero lembretes",
+    "notNow": "Agora não",
+    "title": "Lembretes neste celular",
+    "on": "Você receberá uma notificação antes de aniversários, bodas e das datas festivas para as quais compra. O que já foi marcado como comprado é ignorado.",
+    "off": "Receba uma notificação antes de cada data, mesmo sem internet.",
+    "denied": "As notificações do My Gift Lockers estão desativadas. Ative nos ajustes do celular.",
+    "openSettings": "Abrir ajustes",
+    "switchLabel": "Lembretes neste celular",
+    "failed": "Não foi possível ativar os lembretes. Tente de novo.",
+    "channel": "Lembretes de aniversários e datas festivas"
+  },
   "myProfile": {
     "title": "Meu perfil",
     "signInBody": "Entre para adicionar seus próprios tamanhos e desejos.",

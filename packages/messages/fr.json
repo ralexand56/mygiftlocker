@@ -223,6 +223,20 @@
     "openLocker": "Ouvrir mon casier",
     "errorTitle": "Lien non reconnu"
   },
+  "phoneReminders": {
+    "promptTitle": "Recevoir des rappels sur ce téléphone ?",
+    "promptBody": "Nous vous préviendrons une semaine avant et la veille de chaque anniversaire, avec le temps de trouver un cadeau.",
+    "yes": "Me le rappeler",
+    "notNow": "Pas maintenant",
+    "title": "Rappels sur ce téléphone",
+    "on": "Vous recevrez une notification avant les anniversaires et les fêtes pour lesquelles vous offrez des cadeaux. Ce qui est déjà acheté est ignoré.",
+    "off": "Recevez une notification avant chaque date, même hors ligne.",
+    "denied": "Les notifications de My Gift Lockers sont désactivées. Activez-les dans les réglages du téléphone.",
+    "openSettings": "Ouvrir les réglages",
+    "switchLabel": "Rappels sur ce téléphone",
+    "failed": "Impossible d’activer les rappels. Réessayez.",
+    "channel": "Rappels d’anniversaires et de fêtes"
+  },
   "myProfile": {
     "title": "Mon profil",
     "signInBody": "Connectez-vous pour ajouter vos propres tailles et souhaits.",

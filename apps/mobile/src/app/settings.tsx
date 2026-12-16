@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import { Linking, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Card, Chips, ErrorText, Field, Input, SectionTitle, styles } from "@/components/ui";
+import { PhoneReminderSettings } from "@/components/PhoneReminders";
 import { backendEnabled } from "@/lib/amplify";
 import { reloadUser, saveDisplayName, signOut, useUser } from "@/lib/auth";
 import { chooseLocale, useLocale, useT } from "@/lib/i18n";
+import { clearReminders } from "@/lib/reminders";
 import { loadLocker } from "@/lib/store";
 import { colors } from "@/lib/theme";
 
@@ -70,6 +72,7 @@ export default function SettingsScreen() {
                 title={tc("signOut")}
                 onPress={async () => {
                   await signOut();
+                  await clearReminders(); // this phone shouldn't show the last account's dates
                   router.dismissAll();
                 }}
               />
@@ -80,6 +83,7 @@ export default function SettingsScreen() {
         )}
 
         {user && backendEnabled && <Reminders sub={user.sub} />}
+        {(user || !backendEnabled) && <PhoneReminderSettings />}
 
         {user && backendEnabled && <DeleteAccount />}
 
@@ -134,6 +138,7 @@ function DeleteAccount() {
                 setError(null);
                 try {
                   await deleteMyAccount();
+                  await clearReminders();
                   await reloadUser();
                   await loadLocker(null);
                   router.dismissAll();
@@ -173,6 +178,7 @@ function Reminders({ sub }: { sub: string }) {
           value={on ?? true}
           disabled={on === null}
           trackColor={{ true: colors.rose }}
+          thumbColor={colors.white}
           accessibilityLabel={on === false ? t("turnOn") : t("stop")}
           onValueChange={async (next) => {
             setOn(next);

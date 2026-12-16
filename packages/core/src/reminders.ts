@@ -177,3 +177,57 @@ export function buildReminderEmail(opts: { ownerName?: string; reminders: DueRem
 
   return { subject: subjectFor(blocks, t), text, html };
 }
+
+/** A reminder the phone shows by itself (no server), at `at` local time. */
+export interface PhoneReminder {
+  /** Stable per occasion and lead time. */
+  id: string;
+  at: Date;
+  title: string;
+  body: string;
+  /** Whose card to open; absent when a holiday covers several people. */
+  personId?: string;
+}
+
+/** iOS keeps at most 64 waiting notifications per app; the rest are planned on a later visit. */
+export const MAX_PHONE_REMINDERS = 60;
+const PHONE_REMINDER_HOUR = 9;
+
+/**
+ * The phone's reminders from now on, soonest first: same lead times as the emails, and occasions
+ * already marked gifted are skipped. They can show on a locked screen, so they never include
+ * sizes, wishes or the owner's private notes.
+ */
+export function planPhoneReminders(people: Person[], now = new Date(), t: Tr = defaultT, max = MAX_PHONE_REMINDERS): PhoneReminder[] {
+  const byId = new Map(people.map((p) => [p.id, p]));
+  const at = (date: Date, lead: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - lead, PHONE_REMINDER_HOUR);
+  const out: PhoneReminder[] = [];
+  const holidays = new Map<string, { e: UpcomingEvent; lead: number; people: Person[] }>();
+  for (const e of upcomingEvents(people, now)) {
+    const person = byId.get(e.personId)!;
+    if (isGifted(person, e)) continue;
+    for (const lead of leadDays(e.kind)) {
+      if (at(e.date, lead) <= now) continue;
+      if (e.holidayId) {
+        const key = `${e.holidayId}:${lead}`;
+        const h = holidays.get(key) ?? { e, lead, people: [] };
+        h.people.push(person);
+        holidays.set(key, h);
+        continue;
+      }
+      const r: DueReminder = { ...e, days: lead, person };
+      out.push({ id: `${e.personId}:${e.kind}:${e.label}:${lead}`, at: at(e.date, lead), title: `${emojiFor(r)} ${personalHeadline(r, t)}`, body: t("email.phoneTap"), personId: e.personId });
+    }
+  }
+  for (const [key, { e, lead, people: who }] of holidays) {
+    const title = t("email.holiday", { holiday: eventLabel(e, t), when: when(lead, e.date, t) });
+    out.push({
+      id: `holiday:${key}`,
+      at: at(e.date, lead),
+      title: `${holiday(e.holidayId!).emoji} ${title}`,
+      body: t("email.phoneHoliday", { names: listNames(who, t) }),
+      personId: who.length === 1 ? who[0]!.id : undefined,
+    });
+  }
+  return out.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, max);
+}

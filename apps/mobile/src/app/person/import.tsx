@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { FlatList, Linking, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AskButton } from "@/components/AskDetails";
+import { ReminderPrompt } from "@/components/PhoneReminders";
 import { Sheet } from "@/components/Sheet";
 import { Avatar, Button, Chip, ErrorText, Icon, Input, styles, tap } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
@@ -161,6 +162,9 @@ export default function ImportBirthdaysScreen() {
           ))}
         </View>
         <Text style={[styles.body, { fontSize: 14, textAlign: "center", marginTop: 16 }]}>{ta("again")}</Text>
+        <View style={{ marginTop: 20 }}>
+          <ReminderPrompt />
+        </View>
       </Sheet>
     );
   }

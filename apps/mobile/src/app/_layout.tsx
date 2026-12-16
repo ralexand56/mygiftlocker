@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ReminderSync } from "@/components/PhoneReminders";
 import { loadLocale, useT } from "@/lib/i18n";
 import { colors, fonts, shadow } from "@/lib/theme";
 
@@ -64,6 +65,7 @@ export default function RootLayout() {
         <Stack.Screen name="exchange/index" options={{ title: t("common.giftExchange") }} />
         <Stack.Screen name="exchange/[id]" options={{ title: "" }} />
       </Stack>
+      <ReminderSync />
     </View>
   );
 }

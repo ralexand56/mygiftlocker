@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReminderEmail, dateKey, dueReminders, todayInTimeZone, type Person } from "./index";
+import { buildReminderEmail, dateKey, dueReminders, planPhoneReminders, todayInTimeZone, withGifted, type Person } from "./index";
 
 const person = (id: string, name: string, extra: Partial<Person> = {}): Person => ({
   id,
@@ -54,5 +54,41 @@ describe("reminders", () => {
     expect(email.text).toContain("James's anniversary is tomorrow");
     expect(email.text).toContain("Otto: Graduation is tomorrow");
     expect(email.text.startsWith("Hi,")).toBe(true);
+  });
+});
+
+describe("phone reminders", () => {
+  const at8 = new Date(2026, 10, 24, 8);
+  const brief = (people: Person[], now = at8) => planPhoneReminders(people, now).map((r) => `${r.id} ${dateKey(r.at)} ${r.at.getHours()}`);
+
+  it("plans a week and a day ahead at 9, skipping times already past", () => {
+    expect(brief([maya])).toEqual(["m:birthday:Birthday:7 2026-11-24 9", "m:birthday:Birthday:1 2026-11-30 9"]);
+    expect(brief([maya], new Date(2026, 10, 24, 10))).toEqual(["m:birthday:Birthday:1 2026-11-30 9"]);
+  });
+
+  it("names the day but leaves out private details", () => {
+    const [week, day] = planPhoneReminders([{ ...maya, ownerNote: "secret" }], at8);
+    expect(week!.title).toBe("🎂 Maya's birthday is in a week, on Tuesday, Dec 1 · turning 35");
+    expect(day!.title).toBe("🎂 Maya's birthday is tomorrow · turning 35");
+    expect(JSON.stringify([week, day])).not.toMatch(/secret|Pottery|Scented/);
+  });
+
+  it("skips occasions already marked gifted", () => {
+    const e = { kind: "birthday", label: "Birthday", date: new Date(2026, 11, 1) } as const;
+    expect(brief([{ ...maya, gifted: withGifted(maya, e, true, TODAY) }])).toEqual([]);
+  });
+
+  it("groups a holiday into one reminder per lead time", () => {
+    const plan = planPhoneReminders([person("a", "Ana Ruiz", { holidays: ["christmas"] }), person("b", "Bo Li", { holidays: ["christmas"] })], at8);
+    expect(plan.map((r) => r.id)).toEqual(["holiday:christmas:21", "holiday:christmas:7"]);
+    expect(plan[0]!.body).toContain("Ana and Bo");
+    expect(plan[0]!.personId).toBeUndefined();
+  });
+
+  it("keeps the soonest when there are more than the phone allows", () => {
+    const many = Array.from({ length: 80 }, (_, i) => person(`p${i}`, `P${i}`, { birthday: { month: (i % 12) + 1, day: (i % 28) + 1 } }));
+    const plan = planPhoneReminders(many, at8);
+    expect(plan).toHaveLength(60);
+    expect(plan.every((r, i) => !i || r.at >= plan[i - 1]!.at)).toBe(true);
   });
 });

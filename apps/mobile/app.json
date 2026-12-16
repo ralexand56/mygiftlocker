@@ -10,7 +10,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.mygiftlocker.app",
       "appleTeamId": "K8F4DVG4VD",
-      "buildNumber": "8",
+      "buildNumber": "9",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -46,6 +46,14 @@
         "expo-contacts",
         {
           "contactsPermission": "Find birthdays saved in your contacts so you can choose who to add to your locker. Only the people you pick are saved."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#E9779F",
+          "enableRemoteNotifications": false
         }
       ],
       "expo-image",

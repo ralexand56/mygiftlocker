@@ -223,6 +223,20 @@
     "openLocker": "Abrir mi casillero",
     "errorTitle": "Enlace no reconocido"
   },
+  "phoneReminders": {
+    "promptTitle": "¿Quieres recordatorios en este teléfono?",
+    "promptBody": "Te avisaremos una semana antes y el día antes de cada cumpleaños, con tiempo para comprar.",
+    "yes": "Recordarme",
+    "notNow": "Ahora no",
+    "title": "Recordatorios en este teléfono",
+    "on": "Recibirás una notificación antes de los cumpleaños, los aniversarios y las fiestas para las que compras. Se omite lo que ya marcaste como comprado.",
+    "off": "Recibe una notificación antes de cada fecha, incluso sin conexión.",
+    "denied": "Las notificaciones de My Gift Lockers están desactivadas. Actívalas en los ajustes del teléfono.",
+    "openSettings": "Abrir ajustes",
+    "switchLabel": "Recordatorios en este teléfono",
+    "failed": "No se pudieron activar los recordatorios. Inténtalo de nuevo.",
+    "channel": "Recordatorios de cumpleaños y fiestas"
+  },
   "myProfile": {
     "title": "Mi perfil",
     "signInBody": "Inicia sesión para agregar tus propias tallas y deseos.",

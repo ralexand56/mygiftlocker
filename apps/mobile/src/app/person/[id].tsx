@@ -1,19 +1,22 @@
 import { useHeaderHeight } from "@react-navigation/elements";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Platform, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PersonDetail } from "@/components/PersonDetail";
 import { styles } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { colors } from "@/lib/theme";
 import { useLayout } from "@/lib/layout";
-import { usePerson } from "@/lib/store";
+import { useUser } from "@/lib/auth";
+import { useLocker, usePerson } from "@/lib/store";
 
 /** A person, full screen. When the window becomes wide (Duo unfolded), hand over to the two-pane locker. */
 export default function PersonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const p = usePerson(id);
+  const user = useUser();
+  const loading = useLocker().people === undefined && user !== null;
   const { split, width } = useLayout();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
@@ -38,8 +41,10 @@ export default function PersonScreen() {
       >
         {p ? (
           <PersonDetail person={p} paneWidth={Math.min(width, 640)} topInset={headerHeight} onRemoved={() => router.back()} />
+        ) : loading ? (
+          <ActivityIndicator style={{ marginTop: headerHeight + 60 }} color={colors.rose} />
         ) : (
-          <View style={{ padding: 30 }}>
+          <View style={{ padding: 30, paddingTop: headerHeight + 30 }}>
             <Text style={styles.body}>{t("notFound")}</Text>
           </View>
         )}
