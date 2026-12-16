@@ -41,6 +41,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { Baby, Check, Trash2, ImagePlus, Sparkles, Wallet, CalendarHeart, Copy, ExternalLink, Gift, Link2, Lock, MessageCircle, Share2, Unlink, MapPin, Pencil, Plus, Ruler, Search, UserPlus, UserRound, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Avatar, Button, ChipGroup, inputCls } from "@/components/ui";
+import { AskDetails } from "./AskDetails";
 import { EventIcon } from "./EventIcon";
 import { HolidayLists } from "./HolidayLists";
 import { authMode, useUser } from "@/lib/auth";
@@ -631,6 +632,7 @@ function PersonDetail({
         >
           <Pencil className="h-3.5 w-3.5" /> {t("edit")}
         </a>
+        {connectionsEnabled && <AskDetails key={p.id} person={p} />}
         {connectionsEnabled && p.kind === "adult" && <ConnectionPanel person={p} onChanged={onConnectionChanged} />}
       </div>
 

@@ -98,7 +98,8 @@ email), none optional unless noted.
 | Photos and videos → Photos | Yes | Yes (private photos of people) | App functionality |
 | App activity → Other user-generated content (sizes, dates, notes, wish lists) | Yes | No | App functionality |
 | App info and performance | No | | |
-| Location, Contacts, Financial, Health, Messages, Device IDs | No | | |
+| Contacts (from the build with "Import birthdays") | Yes | Yes (only the people the user picks) | App functionality |
+| Location, Financial, Health, Messages, Device IDs | No | | |
 
 ## Release
 

@@ -122,7 +122,8 @@
         "technical": "<strong>Datos técnicos.</strong> Nuestro proveedor de hosting guarda registros estándar del servidor (como la dirección IP, el tipo de navegador y la hora de la solicitud) para operar y proteger el servicio. Recordamos tu idioma en una cookie. No usamos rastreadores de publicidad ni de analítica.",
         "photos": "<strong>Fotos e ideas de regalo.</strong> Las fotos que agregas a una tarjeta (hasta 5, solo adultos) y los datos de la tarjeta, incluidas tus notas privadas, se usan para sugerir regalos. Se guardan de forma privada en tu cuenta.",
         "payments": "<strong>Usuarios de apps de pago.</strong> Si alguien agrega dónde recibe regalos en dinero (por ejemplo, su usuario de Venmo o el correo de Zelle), se guarda en su tarjeta. Solo lo ven las personas con quienes decide compartirlo; nunca se muestra en intercambios de regalos ni se usa para ideas de regalo.",
-        "connectRequests": "<strong>Solicitudes de conexión.</strong> Si pides conectar con alguien por correo, guardamos esa dirección con la solicitud y le enviamos un solo correo al respecto. Si ya tiene cuenta, la solicitud también aparece al iniciar sesión. Nunca te decimos si una dirección tiene cuenta."
+        "connectRequests": "<strong>Solicitudes de conexión.</strong> Si pides conectar con alguien por correo, guardamos esa dirección con la solicitud y le enviamos un solo correo al respecto. Si ya tiene cuenta, la solicitud también aparece al iniciar sesión. Nunca te decimos si una dirección tiene cuenta.",
+        "contacts": "<strong>Contactos, si importas cumpleaños.</strong> En nuestras apps puedes importar cumpleaños desde los contactos de tu teléfono. La app lee los nombres y cumpleaños en tu teléfono y te los muestra; solo se guardan en tu casillero las personas que elijas (nombre, cumpleaños y si es menor de edad). El resto de tus contactos nunca sale de tu teléfono."
       }
     },
     "use": {
@@ -1032,6 +1033,48 @@
     "twoWays": "Dos formas de agregar a alguien: envía una invitación para que complete sus propias tallas, o agrégala tú con lo que ya sabes.",
     "orAdd": "¿Ya conoces sus tallas? Agrégala tú",
     "orInvite": "¿Prefieres que lo complete esa persona? Envía una invitación"
+  },
+  "importBirthdays": {
+    "entry": "Desde tus contactos",
+    "entryBody": "Trae los cumpleaños guardados en este teléfono",
+    "title": "Importar cumpleaños",
+    "intro": "Encuentra los cumpleaños que ya tienes en tus contactos y elige a quién agregar.",
+    "private": "Revisamos tus contactos solo en este teléfono. En tu casillero se guardan únicamente las personas que elijas: su nombre, su cumpleaños y si es menor de edad.",
+    "start": "Continuar",
+    "reading": "Buscando cumpleaños…",
+    "deniedTitle": "El acceso a contactos está desactivado",
+    "deniedBody": "Para importar cumpleaños, permite el acceso a los contactos para My Gift Lockers en los ajustes del teléfono. También puedes agregar personas tú mismo.",
+    "openSettings": "Abrir ajustes",
+    "emptyTitle": "No encontramos cumpleaños",
+    "emptyBody": "Ninguno de los contactos que podemos ver tiene un cumpleaños guardado. Agrégalos en tu app de contactos e inténtalo de nuevo, o agrega personas tú mismo.",
+    "limited": "Compartiste solo algunos de tus contactos.",
+    "chooseMore": "Compartir más contactos",
+    "search": "Buscar contactos",
+    "selectAll": "Seleccionar todo",
+    "clear": "Borrar",
+    "missing": "Está en tu casillero; se agregará su cumpleaños",
+    "done": "Ya está en tu casillero",
+    "child": "Niño/a",
+    "childHint": "Marca «Niño/a» para los niños a quienes les compras.",
+    "save": "{count, plural, =0 {Elige a quién agregar} one {Importar # cumpleaños} other {Importar # cumpleaños}}",
+    "saving": "Importando…",
+    "partial": "{count, plural, one {No se pudo importar # cumpleaños. Sigue seleccionado; inténtalo de nuevo.} other {No se pudieron importar # cumpleaños. Siguen seleccionados; inténtalo de nuevo.}}",
+    "failed": "No se pudieron leer tus contactos. Inténtalo de nuevo.",
+    "retry": "Intentar de nuevo"
+  },
+  "askDetails": {
+    "title": "¿Quieres las tallas y los deseos de {name}?",
+    "body": "Envía un enlace que puede completar sin tener una cuenta. Sus respuestas llegan a esta ficha.",
+    "button": "Pedir tallas y deseos",
+    "creating": "Creando enlace…",
+    "failed": "No se pudo crear el enlace. Inténtalo de nuevo.",
+    "listTitle": "¿Quieres también sus tallas y deseos?",
+    "listBody": "Pídeselos a quien quieras. Tú envías cada mensaje, y no necesitan una cuenta.",
+    "ask": "Pedir",
+    "asked": "Pedido",
+    "done": "Listo",
+    "sendTo": "Envía este enlace a {name}",
+    "again": "Puedes pedírselos más tarde desde su ficha."
   },
   "connectRequests": {
     "title": "Solicitudes de conexión",

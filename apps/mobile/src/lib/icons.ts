@@ -37,6 +37,7 @@ export const MATERIAL: Record<string, AndroidSymbol> = {
   pencil: "edit",
   person: "person",
   "person.badge.plus": "person_add",
+  "person.crop.rectangle.stack": "contacts",
   "person.crop.circle": "account_circle",
   "person.crop.circle.badge.checkmark": "how_to_reg",
   "photo.badge.plus": "add_photo_alternate",

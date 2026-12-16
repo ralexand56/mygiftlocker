@@ -20,3 +20,5 @@ export * from "./giftIdeas";
 export * from "./payments";
 export * from "./picks";
 export * from "./connectEmail";
+export * from "./contacts";
+export * from "./askDetails";

@@ -183,7 +183,8 @@
       "inviteBody": "{hi} {from} quiere acertar con tus regalos. Agrega tus tallas y tus cosas favoritas a su Gift Locker (toma 2 minutos): {url}",
       "inviteSubject": "{from} te invitó a My Gift Lockers 🎁",
       "exchangeJoin": "Te invitaron a «{exchange}» 🎁 Únete y agrega tus deseos principales en My Gift Lockers: {url}",
-      "exchangeReveal": "¡Hola, {name}! Ya se sortearon los nombres de «{exchange}» 🎁 Abre tu enlace privado para ver a quién le regalas (¡no se lo digas a nadie!): {url}"
+      "exchangeReveal": "¡Hola, {name}! Ya se sortearon los nombres de «{exchange}» 🎁 Abre tu enlace privado para ver a quién le regalas (¡no se lo digas a nadie!): {url}",
+      "askDetails": "{hi} Estoy organizando cumpleaños e ideas de regalos, y quiero acertar con los tuyos 🎁 ¿Puedes agregar tus tallas y algunos deseos? Toma 2 minutos y no necesitas una cuenta: {url}"
     },
     "draw": {
       "duplicate": "Hay participantes duplicados",

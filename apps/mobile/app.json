@@ -24,7 +24,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.mygiftlocker.app",
-      "versionCode": 1
+      "versionCode": 1,
+      "blockedPermissions": ["android.permission.WRITE_CONTACTS"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -39,6 +40,12 @@
           "photosPermission": "Add photos of the people you shop for, so gift ideas match their style. Only you see them.",
           "cameraPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Find birthdays saved in your contacts so you can choose who to add to your locker. Only the people you pick are saved."
         }
       ],
       "expo-image",

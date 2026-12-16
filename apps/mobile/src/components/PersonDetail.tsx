@@ -38,6 +38,7 @@ import { useLayout } from "@/lib/layout";
 import { removePerson, saveOwner } from "@/lib/store";
 import { colors, fonts } from "@/lib/theme";
 import { GiftLock } from "./GiftLock";
+import { AskDetails } from "./AskDetails";
 import { PersonPhotos } from "./PersonPhotos";
 import { backendEnabled, photosEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
@@ -110,6 +111,8 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
             <Text style={[styles.body, { color: colors.ink, flex: 1, fontSize: 14 }]}>{t("stale")}</Text>
           </View>
         )}
+
+        <AskDetails key={p.id} person={p} />
 
         {shown.length > 0 && (
           <Animated.View entering={enter(0)}>

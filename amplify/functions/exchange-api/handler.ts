@@ -17,6 +17,7 @@ import {
   cleanShared,
   cleanShares,
   sharesFromAsk,
+  mergeAnswers,
   syncedFields,
   type ConnectionShares,
   type Person,
@@ -317,20 +318,32 @@ async function submitInvite(inviteId: string, profile: unknown, kids: unknown) {
   if (!name) throw serverError("addName");
 
   const json = (v: unknown) => (v === undefined || v === null ? undefined : JSON.stringify(v).slice(0, 20_000));
-  const { data: created } = await client.models.Profile.create({
-    ownerSub: inv.ownerSub,
-    name,
-    kind: "adult",
-    color: pastelFor(name),
-    sizes: json(p.sizes),
-    address: json(cleanAddress(p.address)), // trimmed, per-country checks; dropped if unusable
+  const answers = {
+    sizes: p.sizes as Person["sizes"] | undefined,
+    address: cleanAddress(p.address), // trimmed, per-country checks; dropped if unusable
     // Only when the invite asked for them.
-    payments: (parseJson(inv.ask) as { payments?: boolean } | undefined)?.payments ? json(cleanPayments(p.payments)) : undefined,
+    payments: (parseJson(inv.ask) as { payments?: boolean } | undefined)?.payments ? cleanPayments(p.payments) : undefined,
     birthday: date(p.birthday),
     anniversary: date(p.anniversary),
-    favorites: json(cleanFavorites(p.favorites)),
-    fromInviteId: inv.id,
-  });
+    favorites: cleanFavorites(p.favorites) as Person["favorites"],
+  };
+  let profileId = await fillCard(inv, answers);
+  if (!profileId) {
+    const { data: created } = await client.models.Profile.create({
+      ownerSub: inv.ownerSub,
+      name,
+      kind: "adult",
+      color: pastelFor(name),
+      sizes: json(answers.sizes),
+      address: json(answers.address),
+      payments: json(answers.payments),
+      birthday: answers.birthday,
+      anniversary: answers.anniversary,
+      favorites: json(answers.favorites),
+      fromInviteId: inv.id,
+    });
+    profileId = created?.id;
+  }
 
   if (Array.isArray(kids)) {
     for (const k of kids.slice(0, 10) as Record<string, unknown>[]) {
@@ -351,8 +364,44 @@ async function submitInvite(inviteId: string, profile: unknown, kids: unknown) {
   }
   // Only the person who answered gets this, so only they can later link their own profile to the card.
   const claimToken = randomBytes(24).toString("base64url");
-  await client.models.Invite.update({ id: inv.id, status: "accepted", acceptedProfileId: created?.id, claimToken });
+  await client.models.Invite.update({ id: inv.id, status: "accepted", acceptedProfileId: profileId, claimToken });
   return { ok: true, claimToken };
+}
+
+/**
+ * "Ask for sizes and wishes" invites name a card that's already in the sender's locker: the first
+ * answer fills it in. Returns undefined when a new card should be made instead: no such card, or
+ * the link was already answered (it may have been forwarded, so a later answer never overwrites).
+ * The sender writes the invite row themselves, so the card's owner is checked here.
+ */
+async function fillCard(inv: Schema["Invite"]["type"], answers: Parameters<typeof mergeAnswers>[1]): Promise<string | undefined> {
+  if (!inv.targetProfileId || !inv.ownerSub || inv.status !== "pending") return undefined;
+  const { data: card } = await client.models.Profile.get({ id: inv.targetProfileId });
+  if (!card || card.ownerSub !== inv.ownerSub || card.kind !== "adult" || (card.connectionId && !card.connectionEnded)) return undefined;
+  const day = (d: { month: number; day: number; year?: number | null } | null | undefined) => (d ? { month: d.month, day: d.day, year: d.year ?? undefined } : undefined);
+  const f = mergeAnswers(
+    {
+      sizes: (parseJson(card.sizes) ?? {}) as Person["sizes"],
+      favorites: (parseJson(card.favorites) ?? undefined) as Person["favorites"],
+      payments: cleanPayments(parseJson(card.payments)),
+      birthday: day(card.birthday),
+      anniversary: day(card.anniversary),
+    },
+    answers,
+  );
+  const json = (v: unknown) => JSON.stringify(v).slice(0, 20_000);
+  const { errors } = await client.models.Profile.update({
+    id: card.id,
+    fromInviteId: inv.id,
+    ...(f.sizes && { sizes: json(f.sizes) }),
+    ...(f.favorites && { favorites: json(f.favorites) }),
+    ...(f.address && { address: json(f.address) }),
+    ...(f.payments && { payments: json(f.payments) }),
+    ...(f.birthday && { birthday: f.birthday }),
+    ...(f.anniversary && { anniversary: f.anniversary }),
+  });
+  if (errors?.length) throw new Error(errors[0]!.message);
+  return card.id;
 }
 
 // ---- connections -------------------------------------------------------------

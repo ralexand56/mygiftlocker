@@ -97,6 +97,7 @@ const schema = a
         acceptedProfileId: a.id(),
         /** "connect": asks the person on an existing card (targetProfileId) to link their own profile. */
         purpose: a.string(),
+        /** The card this is about. Without a purpose: their answers fill it in instead of adding a new card. */
         targetProfileId: a.id(),
         /** One-time secret returned only to whoever answered; required to connect that card. */
         claimToken: a.string(),

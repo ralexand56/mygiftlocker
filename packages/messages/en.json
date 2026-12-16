@@ -122,7 +122,8 @@
         "technical": "<strong>Technical data.</strong> Our hosting provider keeps standard server logs (such as IP address, browser type and request time) to run and secure the service. We remember your language choice in a cookie. We don’t use advertising or analytics trackers.",
         "photos": "<strong>Photos and gift ideas.</strong> Photos you add to a card (up to 5, adults only) and the card’s details, including your private notes, are used to suggest gifts. They’re stored privately in your account.",
         "payments": "<strong>Payment app handles.</strong> If someone adds where they take money gifts (for example a Venmo username or a Zelle email), it’s stored on their card. People only see it when that person chooses to share it; it’s never shown in gift exchanges or used for gift ideas.",
-        "connectRequests": "<strong>Connection requests.</strong> If you ask to connect with someone by email, we store that address with the request and send them one email about it. If they already have an account, the request also appears when they sign in. We never tell you whether an address has an account."
+        "connectRequests": "<strong>Connection requests.</strong> If you ask to connect with someone by email, we store that address with the request and send them one email about it. If they already have an account, the request also appears when they sign in. We never tell you whether an address has an account.",
+        "contacts": "<strong>Contacts, if you import birthdays.</strong> In our apps you can choose to import birthdays from your phone’s contacts. The app reads names and birthdays on your phone and shows them to you; only the people you pick are saved to your locker (name, birthday, and whether they’re a child). The rest of your contacts never leave your phone."
       }
     },
     "use": {
@@ -1032,6 +1033,48 @@
     "twoWays": "Two ways to add someone: send an invite and they fill in their own sizes, or add them yourself with what you already know.",
     "orAdd": "Know their sizes already? Add them yourself",
     "orInvite": "Rather they fill it in? Send an invite instead"
+  },
+  "importBirthdays": {
+    "entry": "From your contacts",
+    "entryBody": "Bring in birthdays saved on this phone",
+    "title": "Import birthdays",
+    "intro": "Find birthdays already saved in your contacts, then pick who to add.",
+    "private": "We look through your contacts on this phone only. Just the people you pick are saved to your locker: their name, birthday, and whether they’re a child.",
+    "start": "Continue",
+    "reading": "Looking for birthdays…",
+    "deniedTitle": "Contacts are turned off",
+    "deniedBody": "To import birthdays, allow contacts for My Gift Lockers in your phone’s settings. You can still add people yourself.",
+    "openSettings": "Open settings",
+    "emptyTitle": "No birthdays found",
+    "emptyBody": "None of the contacts we can see have a birthday saved. Add birthdays in your contacts app and try again, or add people yourself.",
+    "limited": "You’ve shared only some of your contacts.",
+    "chooseMore": "Share more contacts",
+    "search": "Search contacts",
+    "selectAll": "Select all",
+    "clear": "Clear",
+    "missing": "In your locker; adds their birthday",
+    "done": "Already in your locker",
+    "child": "Child",
+    "childHint": "Tap “Child” for kids you shop for.",
+    "save": "{count, plural, =0 {Pick who to add} one {Import # birthday} other {Import # birthdays}}",
+    "saving": "Importing…",
+    "partial": "{count, plural, one {# birthday couldn’t be imported. It’s still selected; try again.} other {# birthdays couldn’t be imported. They’re still selected; try again.}}",
+    "failed": "Couldn’t read your contacts. Try again.",
+    "retry": "Try again"
+  },
+  "askDetails": {
+    "title": "Want {name}’s sizes and wishes?",
+    "body": "Send a link they can fill in without an account. Their answers land on this card.",
+    "button": "Ask for sizes and wishes",
+    "creating": "Creating link…",
+    "failed": "Couldn’t create the link. Try again.",
+    "listTitle": "Want their sizes and wishes too?",
+    "listBody": "Ask anyone you like. You send each message yourself, and they don’t need an account.",
+    "ask": "Ask",
+    "asked": "Asked",
+    "done": "Done",
+    "sendTo": "Send {name} this link",
+    "again": "You can always ask later from their card."
   },
   "connectRequests": {
     "title": "Connection requests",

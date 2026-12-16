@@ -4,7 +4,7 @@
  */
 import { newId, pastelFor, type Person } from "@mgl/core";
 import { Stack, router } from "expo-router";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Pressable, Text, View } from "react-native";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
 import { Sheet } from "@/components/Sheet";
@@ -16,6 +16,7 @@ import { colors, shadow } from "@/lib/theme";
 
 export default function NewPersonScreen() {
   const t = useT("addPerson");
+  const ti = useT("importBirthdays");
   const user = useUser();
   const [kind, setKind] = useState<Person["kind"] | null>(null);
   const [value, setValue] = useState<FormValue>({ name: "", kind: "adult", sizes: {} });
@@ -69,28 +70,38 @@ export default function NewPersonScreen() {
         {!kind ? (
           <View style={{ gap: 12 }}>
             <Text style={[styles.label, { marginTop: 0 }]}>{t("who")}</Text>
-            {(
-              [
-                ["adult", "person", colors.blush, t("adult"), t("adultBody")],
-                ["child", "figure.child", colors.mint, t("child"), t("childBody")],
-              ] as const
-            ).map(([k, icon, tint, label, body]) => (
-              <Pressable key={k} accessibilityRole="button" onPress={() => choose(k)} style={[{ flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: "#FFFDFB", borderRadius: 22, padding: 16 }, shadow, { shadowOpacity: 0.06 }]}>
-                <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: tint, alignItems: "center", justifyContent: "center" }}>
-                  <Icon name={icon} size={20} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.h3}>{label}</Text>
-                  <Text style={[styles.body, { fontSize: 14 }]}>{body}</Text>
-                </View>
-                <Icon name="chevron.right" size={14} color={colors.inkSoft} />
-              </Pressable>
-            ))}
+            <Option icon="person" tint={colors.blush} label={t("adult")} body={t("adultBody")} onPress={() => choose("adult")} />
+            <Option icon="figure.child" tint={colors.mint} label={t("child")} body={t("childBody")} onPress={() => choose("child")} />
+            <Option
+              icon="person.crop.rectangle.stack"
+              tint={colors.sky}
+              label={ti("entry")}
+              body={ti("entryBody")}
+              onPress={() => {
+                tap();
+                router.replace("/person/import");
+              }}
+            />
           </View>
         ) : (
           <PersonForm value={value} onChange={setValue} />
         )}
       </Sheet>
     </>
+  );
+}
+
+function Option({ icon, tint, label, body, onPress }: { icon: ComponentProps<typeof Icon>["name"]; tint: string; label: string; body: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={[{ flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: "#FFFDFB", borderRadius: 22, padding: 16 }, shadow, { shadowOpacity: 0.06 }]}>
+      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: tint, alignItems: "center", justifyContent: "center" }}>
+        <Icon name={icon} size={20} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.h3}>{label}</Text>
+        <Text style={[styles.body, { fontSize: 14 }]}>{body}</Text>
+      </View>
+      <Icon name="chevron.right" size={14} color={colors.inkSoft} />
+    </Pressable>
   );
 }

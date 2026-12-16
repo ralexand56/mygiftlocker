@@ -5,8 +5,11 @@
 import type { InvitePayload, Person, PublicInvite } from "@mgl/core";
 import { api, t, unwrap } from "./client";
 
-/** Creates the invite row and returns its id (the /join/<id> path segment). */
-export async function createInvite(ownerSub: string, payload: InvitePayload): Promise<string> {
+/**
+ * Creates the invite row and returns its id (the /join/<id> path segment).
+ * `cardId`: someone already in the locker; their answers fill in that card.
+ */
+export async function createInvite(ownerSub: string, payload: InvitePayload, cardId?: string): Promise<string> {
   const { data, errors } = await api().models.Invite.create({
     ownerSub,
     fromName: payload.from.name,
@@ -14,6 +17,7 @@ export async function createInvite(ownerSub: string, payload: InvitePayload): Pr
     ask: JSON.stringify(payload.ask),
     note: payload.note,
     status: "pending",
+    targetProfileId: cardId,
   });
   if (!data) throw new Error(errors?.[0]?.message ?? t("errors.createInvite"));
   return data.id;

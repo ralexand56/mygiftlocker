@@ -183,7 +183,8 @@
       "inviteBody": "{hi} {from} wants to get your gifts just right. Add your sizes & favorite things to their Gift Locker (takes 2 min): {url}",
       "inviteSubject": "{from} invited you to My Gift Lockers 🎁",
       "exchangeJoin": "You're invited to \"{exchange}\" 🎁 Join and add your top wishes on My Gift Lockers: {url}",
-      "exchangeReveal": "Hi {name}! Names are drawn for \"{exchange}\" 🎁 Tap your private link to see who you're gifting (keep it to yourself!): {url}"
+      "exchangeReveal": "Hi {name}! Names are drawn for \"{exchange}\" 🎁 Tap your private link to see who you're gifting (keep it to yourself!): {url}",
+      "askDetails": "{hi} I'm keeping track of birthdays and gift ideas, and I want to get yours right 🎁 Can you add your sizes and a few wishes? It takes 2 minutes, no account needed: {url}"
     },
     "draw": {
       "duplicate": "Duplicate participants",

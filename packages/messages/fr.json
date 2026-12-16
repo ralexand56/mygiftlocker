@@ -122,7 +122,8 @@
         "technical": "<strong>Données techniques.</strong> Notre hébergeur conserve des journaux serveur standard (adresse IP, type de navigateur, heure de la requête, par exemple) pour faire fonctionner et sécuriser le service. Nous mémorisons votre choix de langue dans un cookie. Nous n’utilisons aucun traceur publicitaire ou d’analyse.",
         "photos": "<strong>Photos et idées cadeaux.</strong> Les photos que vous ajoutez à une fiche (jusqu’à 5, adultes uniquement) et les informations de la fiche, y compris vos notes privées, servent à suggérer des cadeaux. Elles sont stockées de façon privée dans votre compte.",
         "payments": "<strong>Identifiants d’applis de paiement.</strong> Si quelqu’un indique où recevoir des cadeaux en argent (par exemple son nom Venmo ou son e-mail Zelle), c’est enregistré sur sa fiche. Seules les personnes avec qui il choisit de le partager le voient ; ce n’est jamais affiché dans les échanges de cadeaux ni utilisé pour les idées cadeaux.",
-        "connectRequests": "<strong>Demandes de connexion.</strong> Si vous demandez à vous connecter avec quelqu’un par e-mail, nous conservons cette adresse avec la demande et lui envoyons un seul e-mail à ce sujet. S’il ou elle a déjà un compte, la demande apparaît aussi à la connexion. Nous ne vous disons jamais si une adresse a un compte."
+        "connectRequests": "<strong>Demandes de connexion.</strong> Si vous demandez à vous connecter avec quelqu’un par e-mail, nous conservons cette adresse avec la demande et lui envoyons un seul e-mail à ce sujet. S’il ou elle a déjà un compte, la demande apparaît aussi à la connexion. Nous ne vous disons jamais si une adresse a un compte.",
+        "contacts": "<strong>Contacts, si vous importez des anniversaires.</strong> Dans nos apps, vous pouvez importer des anniversaires depuis les contacts de votre téléphone. L’app lit les noms et les anniversaires sur votre téléphone et vous les montre ; seules les personnes que vous choisissez sont enregistrées dans votre casier (nom, anniversaire et s’il s’agit d’un enfant). Vos autres contacts ne quittent jamais votre téléphone."
       }
     },
     "use": {
@@ -1032,6 +1033,48 @@
     "twoWays": "Deux façons d'ajouter quelqu'un : envoyez une invitation pour qu'il indique ses propres tailles, ou ajoutez-le vous-même avec ce que vous savez déjà.",
     "orAdd": "Vous connaissez déjà ses tailles ? Ajoutez-le vous-même",
     "orInvite": "Vous préférez qu'il remplisse lui-même ? Envoyez une invitation"
+  },
+  "importBirthdays": {
+    "entry": "Depuis vos contacts",
+    "entryBody": "Récupérez les anniversaires enregistrés sur ce téléphone",
+    "title": "Importer des anniversaires",
+    "intro": "Retrouvez les anniversaires déjà enregistrés dans vos contacts, puis choisissez qui ajouter.",
+    "private": "Nous parcourons vos contacts uniquement sur ce téléphone. Seules les personnes que vous choisissez sont enregistrées dans votre casier : leur nom, leur anniversaire et s’il s’agit d’un enfant.",
+    "start": "Continuer",
+    "reading": "Recherche d’anniversaires…",
+    "deniedTitle": "L’accès aux contacts est désactivé",
+    "deniedBody": "Pour importer des anniversaires, autorisez l’accès aux contacts pour My Gift Lockers dans les réglages du téléphone. Vous pouvez aussi ajouter des personnes vous-même.",
+    "openSettings": "Ouvrir les réglages",
+    "emptyTitle": "Aucun anniversaire trouvé",
+    "emptyBody": "Aucun des contacts visibles n’a d’anniversaire enregistré. Ajoutez-en dans votre app de contacts et réessayez, ou ajoutez des personnes vous-même.",
+    "limited": "Vous n’avez partagé qu’une partie de vos contacts.",
+    "chooseMore": "Partager plus de contacts",
+    "search": "Rechercher un contact",
+    "selectAll": "Tout sélectionner",
+    "clear": "Effacer",
+    "missing": "Dans votre casier ; son anniversaire sera ajouté",
+    "done": "Déjà dans votre casier",
+    "child": "Enfant",
+    "childHint": "Cochez « Enfant » pour les enfants à qui vous offrez des cadeaux.",
+    "save": "{count, plural, =0 {Choisissez qui ajouter} one {Importer # anniversaire} other {Importer # anniversaires}}",
+    "saving": "Importation…",
+    "partial": "{count, plural, one {# anniversaire n’a pas pu être importé. Il reste sélectionné ; réessayez.} other {# anniversaires n’ont pas pu être importés. Ils restent sélectionnés ; réessayez.}}",
+    "failed": "Impossible de lire vos contacts. Réessayez.",
+    "retry": "Réessayer"
+  },
+  "askDetails": {
+    "title": "Envie de connaître les tailles et les souhaits de {name} ?",
+    "body": "Envoyez un lien à remplir sans créer de compte. Les réponses arrivent sur cette fiche.",
+    "button": "Demander tailles et souhaits",
+    "creating": "Création du lien…",
+    "failed": "Impossible de créer le lien. Réessayez.",
+    "listTitle": "Voulez-vous aussi leurs tailles et leurs souhaits ?",
+    "listBody": "Demandez à qui vous voulez. Vous envoyez chaque message vous-même, et aucun compte n’est nécessaire.",
+    "ask": "Demander",
+    "asked": "Demandé",
+    "done": "Terminé",
+    "sendTo": "Envoyez ce lien à {name}",
+    "again": "Vous pourrez toujours demander plus tard depuis leur fiche."
   },
   "connectRequests": {
     "title": "Demandes de connexion",

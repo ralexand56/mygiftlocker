@@ -67,6 +67,13 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
   (web `components/picks/Picks.tsx`, app `components/Picks.tsx`), the `/picks` page / `app/picks.tsx`, and
   "Picks for <name>" on person cards (`picksFor` matches tags to their favorites; picks tagged "kids"/"children"/"baby" show only on children's cards). Links get affiliate tags at display
   time (`pickShopUrl`). Photos: upload to storage `picks/` (public read) or an https URL; never copy Amazon's photos.
+- **Import birthdays** (app only): `app/person/import.tsx`, `lib/contacts.ts`, matching in `@mgl/core` contacts.ts. Contacts
+  are read and matched on the phone; only picked people are saved. Read-only: `WRITE_CONTACTS` is blocked in app.json.
+  Uses `expo-contacts/legacy` because the new API fails the whole list on one malformed Android date.
+- **Ask for sizes and wishes** (`@mgl/core` askDetails.ts; `AskDetails.tsx` in web and app; step after the import): an
+  Invite with `targetProfileId` and no `purpose`. The first answer fills in that card (`fillCard` in exchange-api); later
+  answers on the same link add a new card, never overwrite. One person at a time and sent by the owner: App Store rule
+  5.1.2 bans messaging contacts in bulk, so don't add "ask everyone".
 - **Connect by email**: `sendConnectRequest` emails a connect link (SES, capped 20/day per sender via `SendUsage`) and
   stores `toEmail` on the Invite; `myConnectRequests` lists pending ones for the caller's Cognito email (in-app inbox);
   `declineConnectRequest` sets status `declined`. Never reveal whether an address has an account.

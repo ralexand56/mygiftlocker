@@ -4,7 +4,7 @@
  *
  * Exchanges are still demo data here; Secret Santa moves to the backend in a later phase.
  */
-import { DEMO_EXCHANGES, DEMO_ME, DEMO_PEOPLE, cleanGiftIdeas, decodeInvite, encodeInvite, type AffiliateConfig, type GiftIdea, type Locale, type Exchange, type InvitePayload, type Person, type PublicInvite, type WishItem } from "@mgl/core";
+import { askSections, newId, DEMO_EXCHANGES, DEMO_ME, DEMO_PEOPLE, cleanGiftIdeas, decodeInvite, encodeInvite, type AffiliateConfig, type GiftIdea, type Locale, type Exchange, type InvitePayload, type Person, type PublicInvite, type WishItem } from "@mgl/core";
 import {
   addLockerPerson,
   addPersonPhoto,
@@ -139,9 +139,26 @@ export function setWishlist(exchangeId: string, participantId: string, wishlist:
 // ---- Invites ----
 
 /** Creates an invite and returns its public link (www.mygiftlockers.com/join/…). */
-export async function makeInvite(ownerSub: string | undefined, payload: InvitePayload): Promise<string> {
-  const segment = backendEnabled && ownerSub ? await createInvite(ownerSub, payload) : encodeInvite(payload);
+export async function makeInvite(ownerSub: string | undefined, payload: InvitePayload, cardId?: string): Promise<string> {
+  const segment = backendEnabled && ownerSub ? await createInvite(ownerSub, payload, cardId) : encodeInvite(payload);
   return inviteUrl(segment);
+}
+
+/** One link per card while the app is open, so asking twice doesn't leave spare invites around. */
+const askLinks = new Map<string, string>();
+
+/** A link asking someone already in the locker for their sizes and wishes; answers fill in their card. */
+export async function askLink(user: { sub: string; name: string } | null | undefined, p: Person): Promise<string> {
+  const key = `${user?.sub ?? "demo"}:${p.id}`;
+  const known = askLinks.get(key);
+  if (known) return known;
+  const url = await makeInvite(
+    user?.sub,
+    { v: 1, id: newId("inv_"), from: { name: user?.name ?? DEMO_ME.name }, to: { name: p.name }, ask: askSections(p), createdAt: new Date().toISOString() },
+    p.id,
+  );
+  askLinks.set(key, url);
+  return url;
 }
 
 /** Loads the invite behind a /join/<segment> link: a backend id, or an encoded demo invite. */

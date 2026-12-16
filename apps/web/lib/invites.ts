@@ -23,8 +23,8 @@ import { patchPerson, readDB, removePerson, saveInvite, upsertPerson } from "./s
 import { endConnection } from "./connections";
 import { currentTr } from "./i18n-current";
 
-/** Returns the path segment for /join/<segment>. */
-export async function createInvite(payload: InvitePayload, ownerSub?: string): Promise<string> {
+/** Returns the path segment for /join/<segment>. `cardId`: their answers fill in that card. */
+export async function createInvite(payload: InvitePayload, ownerSub?: string, cardId?: string): Promise<string> {
   if (!backendEnabled) {
     saveInvite(payload);
     return encodeInvite(payload);
@@ -37,6 +37,7 @@ export async function createInvite(payload: InvitePayload, ownerSub?: string): P
     ask: JSON.stringify(payload.ask),
     note: payload.note,
     status: "pending",
+    targetProfileId: cardId,
   });
   if (!data) throw new Error(errors?.[0]?.message ?? currentTr()("errors.createInvite"));
   return data.id;

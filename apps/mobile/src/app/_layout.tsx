@@ -51,6 +51,7 @@ export default function RootLayout() {
         />
         <Stack.Screen name="person/edit" options={{ title: t("common.edit"), presentation: "modal" }} />
         <Stack.Screen name="person/new" options={{ title: t("addPerson.title"), presentation: "modal" }} />
+        <Stack.Screen name="person/import" options={{ title: t("importBirthdays.title"), presentation: "modal" }} />
         <Stack.Screen name="me" options={{ title: t("myProfile.title"), presentation: "modal" }} />
         <Stack.Screen name="settings" options={{ title: t("app.settings.title") }} />
         <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: "modal" }} />
