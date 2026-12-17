@@ -21,6 +21,8 @@ Assets in `docs/launch/google-play/` (demo data only):
   16 changes sent for review. Tester links: https://groups.google.com/g/mygiftlockers-testers, then
   https://play.google.com/apps/testing/com.mygiftlocker.app (works once approved). Production access needs 12+ testers
   opted in for 14 days.
+- 2026-12-17: 1.1.1 (versionCode 2) uploaded to Closed testing (Alpha) and submitted with the Data safety change
+  (Contacts added). It goes to testers automatically once approved (managed publishing is off).
 
 ## Main store listing
 
@@ -100,6 +102,14 @@ email), none optional unless noted.
 | App info and performance | No | | |
 | Contacts (from the build with "Import birthdays") | Yes | Yes (only the people the user picks) | App functionality |
 | Location, Financial, Health, Messages, Device IDs | No | | |
+
+Timing (checked 2026-12-16): one form covers every version now distributed, closed testing included, so add Contacts
+with versionCode 2 (unlike Apple, where it waits for release).
+
+**READ_CONTACTS policy:** mandatory January 27, 2027 for apps targeting Android 17 (API 37+); we target 36. Before
+raising the target: switch to the Android Contact Picker if it can return birthdays, or submit the Play Console
+declaration ("Contact Management" names contacts' birthdays as an example). Play may ask for the declaration sooner.
+https://support.google.com/googleplay/android-developer/answer/16935362
 
 ## Release
 

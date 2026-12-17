@@ -55,8 +55,10 @@ Data linked to the user, not used for tracking. Purpose for all: App Functionali
 - Contact Info: Email Address, Name
 - User Content: Photos (optional, private), Other User Content (sizes, dates, notes, wish lists)
 - Contact Info: Physical Address (optional shipping address)
-- Contacts (from the build with "Import birthdays"): name and birthday of the contacts the user picks. Add this in
-  App Store Connect before submitting that build.
+- Contacts (from the build with "Import birthdays"): name and birthday of the contacts the user picks. App
+  Functionality, linked, no tracking. Apple wants the answers to match the version on sale, and changes go public at
+  once, so publish this when 1.1.1 is released (choose manual release), not before.
+- Contact Info: Other User Contact Info
 - Identifiers: User ID
 No tracking, no third-party advertising, no analytics SDK.
 
