@@ -15,7 +15,7 @@ import { deletePick, isPicksAdmin, listAllPicks, loadPicksName, savePick, savePi
 
 type Draft = Omit<Partial<GiftPick>, "tags"> & { tags: string; priceText: string };
 
-const empty: Draft = { title: "", url: "", brand: "", priceText: "", currency: "USD", image: "", note: "", tags: "", badge: "", featured: false, active: true };
+const empty: Draft = { title: "", url: "", brand: "", priceText: "", currency: "USD", image: "", note: "", tags: "", badge: "", featured: true, active: true };
 const toDraft = (p: GiftPick): Draft => ({ ...p, tags: p.tags.join(", "), priceText: p.price === undefined ? "" : String(p.price) });
 const fromDraft = (d: Draft): Partial<GiftPick> => ({
   ...d,
