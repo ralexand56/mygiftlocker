@@ -37,7 +37,7 @@ import { useIntlTag, useT, useTr } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
 import { removePerson, saveOwner } from "@/lib/store";
 import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
-import { ClayShapes } from "./ClayArt";
+import { ClayFace, ClayShapes } from "./ClayArt";
 import { GiftLock } from "./GiftLock";
 import { AskDetails } from "./AskDetails";
 import { PersonPhotos } from "./PersonPhotos";
@@ -95,7 +95,8 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
         }}
       >
         <ClayShapes variant="sage" />
-        <View style={[shadow, clayEdge, { borderRadius: 80, padding: 5, backgroundColor: colors.surface }]}>
+        <View style={[shadow, clayEdge, { borderRadius: 80, borderCurve: "continuous", padding: 5, backgroundColor: colors.surface }]}>
+          <ClayFace radius={80} depth={4} />
           <Avatar name={p.name} color={p.color} size={short ? 72 : 108} />
         </View>
         <View style={{ alignItems: short ? "flex-start" : "center", flex: short ? 1 : undefined }}>
@@ -105,6 +106,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
           {!!p.relationship && <Text style={styles.body}>{p.relationship}</Text>}
           {!!p.birthday && (
             <View style={[clayEdge, { marginTop: 8, flexDirection: "row", gap: 6, alignItems: "center", backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }]}>
+              <ClayFace radius={999} depth={3} />
               <Icon name="gift" size={15} />
               <Text style={{ fontFamily: fonts.bold, color: colors.ink, fontSize: 13 }}>{tr("core.events.birthday")}: {formatPartialDate(p.birthday, tr)}</Text>
             </View>
@@ -132,6 +134,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {shown.map(([k, x]) => (
                 <View key={k} style={[styles.tile, { width: tileW, minHeight: 78, alignItems: "center", justifyContent: "center", gap: 4 }]}>
+                  <ClayFace radius={20} depth={5} />
                   <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: colors.inkSoft, textAlign: "center" }}>{k}</Text>
                   <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.ink, textAlign: "center" }} numberOfLines={1} adjustsFontSizeToFit>
                     {x}
