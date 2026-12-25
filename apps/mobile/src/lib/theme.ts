@@ -19,7 +19,7 @@ export const colors = {
   surface: "#FCF3E7",
   sage: "#B9CBAE",
   aqua: "#A7C8C7",
-  edge: "#FFFDF5",
+  edge: "#E4D7C7",
   outline: "#DED3C5",
 };
 
@@ -31,17 +31,16 @@ export const fonts = {
 };
 
 export const shadow = {
-  shadowColor: "#6E5943",
-  shadowOpacity: 0.20,
-  shadowRadius: 12,
-  shadowOffset: { width: 0, height: 6 },
+  shadowColor: "#65513D",
+  shadowOpacity: 0.23,
+  shadowRadius: 13,
+  shadowOffset: { width: 0, height: 7 },
   elevation: 4,
 };
 
+/** Clay surfaces rely on soft shadows rather than a continuous bright outline. */
 export const clayEdge = {
-  borderWidth: 1,
-  borderColor: colors.edge,
-  borderBottomColor: colors.outline,
+  borderWidth: 0,
 };
 
 /** Spring configs shared across screens so motion feels consistent. */
