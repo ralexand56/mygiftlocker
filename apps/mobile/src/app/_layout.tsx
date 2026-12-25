@@ -5,6 +5,7 @@ import { Nunito_400Regular, Nunito_700Bold, Nunito_800ExtraBold } from "@expo-go
 import { useFonts } from "expo-font";
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useReducedMotion } from "react-native-reanimated";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui";
@@ -17,6 +18,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Fraunces_600SemiBold, Nunito_400Regular, Nunito_700Bold, Nunito_800ExtraBold });
   const [localeLoaded, setLocaleLoaded] = useState(false);
   const t = useT();
+  const reducedMotion = useReducedMotion();
   // Side insets apply to every screen: the folded iPhone Duo's cover screen keeps its camera and
   // status icons in a strip down the right edge (84 pt), and landscape iPhones have side notches.
   const insets = useSafeAreaInsets();
@@ -43,6 +45,7 @@ export default function RootLayout() {
           name="person/[id]"
           options={{
             title: "",
+            animation: reducedMotion ? "none" : "fade_from_bottom",
             headerTransparent: true,
             headerStyle: { backgroundColor: "transparent" },
             // iOS draws its own round glass back button; Android's bare arrow would float over the
@@ -58,7 +61,7 @@ export default function RootLayout() {
         <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: "modal" }} />
         <Stack.Screen name="auth" options={{ headerShown: false, animation: "fade" }} />
         <Stack.Screen name="join/[token]" options={{ headerShown: false, presentation: "fullScreenModal" }} />
-        <Stack.Screen name="gifts/[id]" options={{ title: t("gifts.eyebrow"), presentation: "modal" }} />
+        <Stack.Screen name="gifts/[id]" options={{ title: t("gifts.eyebrow"), presentation: "modal", animation: reducedMotion ? "none" : "fade_from_bottom" }} />
         <Stack.Screen name="invite" options={{ title: t("inviteBuilder.title"), presentation: "modal" }} />
         <Stack.Screen name="picks" options={{ headerShown: false, presentation: "modal", contentStyle: { backgroundColor: "#140E1C" } }} />
         <Stack.Screen name="connect/[id]" options={{ title: "", presentation: "modal" }} />
@@ -78,7 +81,7 @@ function RoundBack() {
       accessibilityRole="button"
       accessibilityLabel={t("common.back")}
       hitSlop={8}
-      style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.92)", alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 }, shadow]}
+      style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 }, shadow]}
     >
       <Icon name="chevron.left" size={20} color={colors.ink} />
     </Pressable>
