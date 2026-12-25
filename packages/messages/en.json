@@ -356,6 +356,9 @@
     "languageHint": "The message and the form they fill in use this language. They can still switch."
   },
   "locker": {
+    "comingUp": "Coming up",
+    "yourPeople": "Your people",
+    "greeting": "Hello, {name}",
     "signedOutTitle": "Your locker",
     "signedOutBody": "Sign in to see everyone you shop for.",
     "signIn": "Sign in",
