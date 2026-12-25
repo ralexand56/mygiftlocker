@@ -1,18 +1,26 @@
+// The clay palette: warm porcelain, eucalyptus, sea glass and soft peach.
+// Legacy token names remain aliases where possible so existing screens keep
+// their semantic roles (roseDeep is intentionally still used for errors).
 export const colors = {
-  cream: "#FFFAF7",
-  blush: "#FBD3E3",
-  rose: "#E9779F",
-  roseDeep: "#D45C86",
-  peach: "#FFC9A8",
-  lavender: "#D9C8FF",
-  plum: "#7A5AA6",
-  ink: "#4A3B66",
-  inkSoft: "#7D7096",
-  mint: "#CDEFE3",
-  butter: "#FFE7B8",
-  sky: "#D4E9FF",
-  shell: "#FAEDE4",
-  white: "#FFFFFF",
+  cream: "#F9EFE2",
+  blush: "#DDE6D1",
+  rose: "#486952",
+  roseDeep: "#A43F42",
+  peach: "#F1CCB4",
+  lavender: "#CFDED8",
+  plum: "#416B65",
+  ink: "#292D28",
+  inkSoft: "#575E55",
+  mint: "#D4E3D1",
+  butter: "#F9E5B7",
+  sky: "#B7D7D6",
+  shell: "#EAD9C8",
+  white: "#FFFCF7",
+  surface: "#FCF3E7",
+  sage: "#B9CBAE",
+  aqua: "#A7C8C7",
+  edge: "#FFFDF5",
+  outline: "#DED3C5",
 };
 
 export const fonts = {
@@ -23,15 +31,21 @@ export const fonts = {
 };
 
 export const shadow = {
-  shadowColor: "#4A3B66",
-  shadowOpacity: 0.12,
-  shadowRadius: 18,
-  shadowOffset: { width: 0, height: 10 },
+  shadowColor: "#6E5943",
+  shadowOpacity: 0.20,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 6 },
   elevation: 4,
+};
+
+export const clayEdge = {
+  borderWidth: 1,
+  borderColor: colors.edge,
+  borderBottomColor: colors.outline,
 };
 
 /** Spring configs shared across screens so motion feels consistent. */
 export const springs = {
-  gentle: { damping: 18, stiffness: 120, mass: 1 },
-  snappy: { damping: 22, stiffness: 320, mass: 0.8 },
+  gentle: { damping: 22, stiffness: 120, mass: 1 },
+  snappy: { damping: 25, stiffness: 320, mass: 0.8 },
 };
