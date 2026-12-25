@@ -20,7 +20,7 @@ import { foldProgress } from "@/lib/hinge";
 import { useLayout } from "@/lib/layout";
 import { loadLocker, useLocker } from "@/lib/store";
 import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
-import { ClayGift, ClayShapes } from "@/components/ClayArt";
+import { ClayFace, ClayGift, ClayShapes } from "@/components/ClayArt";
 import { LogoMark } from "@/components/LogoMark";
 import { ConnectRequests } from "@/components/ConnectRequests";
 import { PicksPeek } from "@/components/Picks";
@@ -93,13 +93,15 @@ export default function LockerScreen() {
   );
 
   const eventHero = upcoming && (
-    <Animated.View entering={FadeInDown.delay(70).duration(480).reduceMotion(ReduceMotion.System)} style={[shadow, clayEdge, { borderRadius: 30, backgroundColor: colors.aqua }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t("open", { name: upcoming.personName })} onPress={() => { tap(); open(upcoming.personId); }} style={({ pressed }) => ({ borderRadius: 29, overflow: "hidden", minHeight: layout.short ? 122 : 168, padding: 18, flexDirection: "row", alignItems: "center", gap: 8, opacity: pressed ? 0.88 : 1 })}>
+    <Animated.View entering={FadeInDown.delay(70).duration(480).reduceMotion(ReduceMotion.System)} style={[shadow, clayEdge, { borderRadius: 32, borderCurve: "continuous", backgroundColor: colors.aqua }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("open", { name: upcoming.personName })} onPress={() => { tap(); open(upcoming.personId); }} style={({ pressed }) => ({ borderRadius: 32, borderCurve: "continuous", overflow: "hidden", minHeight: layout.short ? 122 : 168, padding: 18, flexDirection: "row", alignItems: "center", gap: 8, opacity: pressed ? 0.88 : 1 })}>
+        <ClayFace tone="aqua" radius={32} depth={7} />
         <ClayShapes variant="sage" />
         <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
           <Text style={{ color: colors.ink, fontFamily: fonts.bold, fontSize: 15 }}>{t("comingUp")}</Text>
           <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: layout.short ? 23 : 29 }}>{occasionName(upcoming.personName, upcoming, tr)}</Text>
           <View style={[clayEdge, { backgroundColor: colors.surface, borderRadius: 999, alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 6 }]}>
+            <ClayFace radius={999} depth={3} />
             <Text style={{ color: colors.ink, fontFamily: fonts.bold, fontSize: 14 }}>{upcoming.days === 0 ? t("isToday") : describeDays(upcoming.days, tr)}</Text>
           </View>
         </View>
@@ -221,7 +223,8 @@ export default function LockerScreen() {
         >
           {showCalendar ? <LockerCalendar people={people} onOpen={open} /> : list}
         </ScrollView>
-        <View style={[shadow, clayEdge, { marginHorizontal: 12, borderRadius: 25, padding: 6, backgroundColor: colors.surface, flexDirection: "row", justifyContent: "space-between" }]}>
+        <View style={[shadow, clayEdge, { marginHorizontal: 12, borderRadius: 25, borderCurve: "continuous", padding: 6, backgroundColor: colors.surface, flexDirection: "row", justifyContent: "space-between" }]}>
+          <ClayFace radius={25} depth={4} />
           <NavItem icon="gift" label={tr("common.myLocker")} active={!showCalendar} onPress={() => { setCalendarActive(false); scroll.current?.scrollTo({ y: 0, animated: !reducedMotion }); }} />
           <NavItem icon="calendar" label={tr("calendar.title")} active={showCalendar} disabled={!people.length} onPress={() => { setCalendarActive(true); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
           <NavItem icon="heart" label={tr("picks.tab")} onPress={() => router.push("/picks")} />
@@ -269,7 +272,8 @@ export default function LockerScreen() {
 
 function NavItem({ icon, label, onPress, active, disabled }: { icon: "gift" | "calendar" | "heart" | "person"; label: string; onPress: () => void; active?: boolean; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ flex: 1, minHeight: 53, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: active ? colors.mint : "transparent", opacity: disabled ? 0.45 : pressed ? 0.75 : 1, padding: 3, gap: 3 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ flex: 1, minHeight: 53, borderRadius: 20, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: active ? colors.mint : "transparent", opacity: disabled ? 0.45 : pressed ? 0.75 : 1, padding: 3, gap: 3 })}>
+      {active && <ClayFace tone="mint" radius={20} depth={3} />}
       <Icon name={icon} size={22} color={colors.ink} />
       <Text style={{ fontFamily: fonts.bold, color: colors.ink, fontSize: 11, textAlign: "center" }}>{label}</Text>
     </Pressable>
