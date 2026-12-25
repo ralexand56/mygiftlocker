@@ -17,7 +17,7 @@ import { useLocale, useT } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
 import { giftAffiliate, runGiftIdeas, useLocker } from "@/lib/store";
 import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
-import { ClayShapes } from "@/components/ClayArt";
+import { ClayFace, ClayShapes } from "@/components/ClayArt";
 import { BusyMark } from "@/components/LogoMark";
 
 const CHIPS = ["under50", "experience", "handmade", "lastMinute", "splurge"] as const;
@@ -85,7 +85,8 @@ export default function GiftsScreen() {
       <Stack.Screen options={{ title: forSelf ? t("titleSelf") : t("title", { name: first }) }} />
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.cream, paddingLeft: insets.left, paddingRight: insets.right }}>
         <ScrollView onLayout={(e) => setWidth(e.nativeEvent.layout.width)} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
-          <Animated.View entering={FadeInDown.duration(420).reduceMotion(ReduceMotion.System)} style={[shadow, clayEdge, { borderRadius: 28, overflow: "hidden", padding: 18, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 112 }]}>
+          <Animated.View entering={FadeInDown.duration(420).reduceMotion(ReduceMotion.System)} style={[shadow, clayEdge, { borderRadius: 28, borderCurve: "continuous", overflow: "hidden", padding: 18, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 112 }]}>
+            <ClayFace radius={28} depth={5} />
             <ClayShapes variant="sage" />
             <View style={{ flex: 1 }}>
               <Text style={[styles.h1, { fontSize: 31 }]}>{t("eyebrow")}</Text>
@@ -167,8 +168,9 @@ function IdeaCard({ idea, price, onHide, horizontal }: { idea: GiftIdea; price: 
   const t = useT("gifts");
   const store = t(`stores.${idea.store}`);
   return (
-    <View style={[shadow, clayEdge, { backgroundColor: colors.surface, borderRadius: 25 }]}>
-      <View style={{ borderRadius: 24, overflow: "hidden", flexDirection: horizontal ? "row" : "column" }}>
+    <View style={[shadow, clayEdge, { backgroundColor: colors.surface, borderRadius: 25, borderCurve: "continuous" }]}>
+      <View style={{ borderRadius: 24, borderCurve: "continuous", overflow: "hidden", flexDirection: horizontal ? "row" : "column" }}>
+      <ClayFace radius={24} depth={5} />
       <ClayShapes variant="peach" />
       {idea.image ? (
         <View style={{ margin: 7, borderRadius: 18, overflow: "hidden", ...(horizontal ? { width: "35%", minHeight: 144 } : { aspectRatio: 16 / 9 }), backgroundColor: idea.image.color ?? colors.shell }}>
