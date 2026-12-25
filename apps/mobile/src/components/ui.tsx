@@ -121,7 +121,7 @@ export function Swatch({ color, size = 18, ring }: { color: string; size?: numbe
         borderRadius: size / 2,
         backgroundColor: color,
         borderWidth: ring ? 2 : 1,
-        borderColor: ring ? colors.white : "rgba(38,34,46,0.15)",
+        borderColor: ring ? colors.rose : "rgba(38,34,46,0.15)",
       }}
     />
   );
@@ -133,7 +133,7 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 
 export function Avatar({ name, color, size = 48 }: { name: string; color: string; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.edge }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: "center", justifyContent: "center" }}>
       <Text style={{ fontFamily: fonts.display, fontSize: size * 0.38, color: colors.ink }}>{initials(name)}</Text>
     </View>
   );
@@ -204,11 +204,11 @@ export const styles = StyleSheet.create({
   btnSmall: { paddingHorizontal: 14, paddingVertical: 9 },
   btnText: { fontFamily: fonts.black, fontSize: 16, flexShrink: 1, textAlign: "center" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, minWidth: 48, alignItems: "center", ...clayEdge },
+  chip: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, minWidth: 48, alignItems: "center", ...clayEdge, ...shadow, shadowOpacity: 0.14, shadowRadius: 5, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   chipText: { fontFamily: fonts.black, fontSize: 15 },
   // Solid (not translucent) so iOS can compute the shadow path cheaply.
   card: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, ...clayEdge },
-  tile: { backgroundColor: colors.surface, borderRadius: 20, padding: 14, ...clayEdge, ...shadow, shadowOpacity: 0.13 },
+  tile: { backgroundColor: colors.surface, borderRadius: 20, padding: 14, ...clayEdge, ...shadow, shadowOpacity: 0.18 },
   eyebrow: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
   h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, color: colors.ink },
   h2: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
@@ -216,5 +216,5 @@ export const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 16, color: colors.inkSoft, lineHeight: 22 },
   strong: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
   label: { fontFamily: fonts.bold, fontSize: 13, color: colors.inkSoft, marginBottom: 8, marginTop: 16 },
-  input: { backgroundColor: colors.white, ...clayEdge, borderRadius: 19, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
+  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: "rgba(110,89,67,0.10)", borderRadius: 19, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
 });
