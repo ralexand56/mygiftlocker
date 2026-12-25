@@ -356,6 +356,9 @@
     "languageHint": "A mensagem e o formulário que a pessoa preenche usam este idioma. Ela ainda pode trocar."
   },
   "locker": {
+    "comingUp": "Em breve",
+    "yourPeople": "Suas pessoas",
+    "greeting": "Olá, {name}",
     "signedOutTitle": "Seu armário",
     "signedOutBody": "Entre para ver todas as pessoas que você presenteia.",
     "signIn": "Entrar",
