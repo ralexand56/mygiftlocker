@@ -356,6 +356,9 @@
     "languageHint": "Le message et le formulaire à remplir utilisent cette langue. La personne peut toujours en changer."
   },
   "locker": {
+    "comingUp": "À venir",
+    "yourPeople": "Vos proches",
+    "greeting": "Bonjour, {name}",
     "signedOutTitle": "Votre casier",
     "signedOutBody": "Connectez-vous pour voir toutes les personnes à qui vous offrez des cadeaux.",
     "signIn": "Se connecter",
