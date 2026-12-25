@@ -4,8 +4,8 @@ import { MATERIAL } from "@/lib/icons";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { Fragment, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextStyle, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { colors, fonts, shadow, springs } from "@/lib/theme";
+import Animated, { useAnimatedStyle, useSharedValue, useReducedMotion, withSpring } from "react-native-reanimated";
+import { clayEdge, colors, fonts, shadow, springs } from "@/lib/theme";
 
 export const tap = () => Haptics.selectionAsync().catch(() => {}); // no haptics on simulators
 
@@ -37,24 +37,25 @@ export function Button({
   small?: boolean;
 }) {
   const scale = useSharedValue(1);
+  const reducedMotion = useReducedMotion();
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const bg = { primary: colors.ink, soft: colors.white, ghost: "transparent", gradient: colors.plum, danger: colors.roseDeep }[variant];
+  const bg = { primary: colors.rose, soft: colors.surface, ghost: "transparent", gradient: colors.plum, danger: colors.roseDeep }[variant];
   const fg = variant === "soft" || variant === "ghost" ? colors.ink : colors.white;
   return (
     <Animated.View style={[anim, style, (disabled || busy) && { opacity: 0.5 }]}>
       <Pressable
         accessibilityRole="button"
         disabled={disabled || busy}
-        onPressIn={() => (scale.value = withSpring(0.96, springs.snappy))}
-        onPressOut={() => (scale.value = withSpring(1, springs.snappy))}
+        onPressIn={() => (scale.value = reducedMotion ? 1 : withSpring(0.97, springs.snappy))}
+        onPressOut={() => (scale.value = reducedMotion ? 1 : withSpring(1, springs.snappy))}
         onPress={() => {
           tap();
           onPress();
         }}
-        style={[styles.btn, small && styles.btnSmall, { backgroundColor: bg }, variant !== "ghost" && shadow]}
+        style={[styles.btn, small && styles.btnSmall, { backgroundColor: bg }, variant !== "ghost" && [shadow, clayEdge]]}
       >
         {busy ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={small ? 14 : 16} color={fg} /> : null}
-        <Text style={[styles.btnText, small && { fontSize: 14 }, { color: fg }]} numberOfLines={1}>
+        <Text style={[styles.btnText, small && { fontSize: 14 }, { color: fg }]}>
           {title}
         </Text>
       </Pressable>
@@ -62,7 +63,7 @@ export function Button({
   );
 }
 
-/** Pill selector; the selected chip springs up in rose. */
+/** Pill selector; the selected chip lifts in sage. */
 export function Chips<T extends string | number>({
   options,
   value,
@@ -88,9 +89,10 @@ export function Chips<T extends string | number>({
 
 /** swatch: a color shown as a dot before the label (favorite colors). */
 export function Chip({ label, active, onPress, swatch }: { label: string; active: boolean; onPress: () => void; swatch?: string }) {
+  const reducedMotion = useReducedMotion();
   const style = useAnimatedStyle(() => ({
-    backgroundColor: withSpring(active ? colors.rose : "rgba(255,255,255,0.9)", springs.snappy),
-    transform: [{ scale: withSpring(active ? 1.04 : 1, springs.snappy) }],
+    backgroundColor: reducedMotion ? (active ? colors.rose : colors.surface) : withSpring(active ? colors.rose : colors.surface, springs.snappy),
+    transform: [{ scale: reducedMotion ? 1 : withSpring(active ? 1.025 : 1, springs.snappy) }],
   }));
   return (
     <Pressable
@@ -131,7 +133,7 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 
 export function Avatar({ name, color, size = 48 }: { name: string; color: string; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.edge }}>
       <Text style={{ fontFamily: fonts.display, fontSize: size * 0.38, color: colors.ink }}>{initials(name)}</Text>
     </View>
   );
@@ -165,7 +167,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export function Input(props: TextInputProps) {
-  return <TextInput placeholderTextColor="#A99FBD" {...props} style={[styles.input, props.multiline && { minHeight: 96, textAlignVertical: "top" }, props.style]} />;
+  return <TextInput placeholderTextColor={colors.inkSoft} {...props} style={[styles.input, props.multiline && { minHeight: 96, textAlignVertical: "top" }, props.style]} />;
 }
 
 /** Renders a message with <b>…</b> (or other) tags from the shared catalogs. */
@@ -200,19 +202,19 @@ export function ErrorText({ children }: { children?: ReactNode }) {
 export const styles = StyleSheet.create({
   btn: { borderRadius: 999, paddingHorizontal: 22, paddingVertical: 14, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   btnSmall: { paddingHorizontal: 14, paddingVertical: 9 },
-  btnText: { fontFamily: fonts.black, fontSize: 16 },
+  btnText: { fontFamily: fonts.black, fontSize: 16, flexShrink: 1, textAlign: "center" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, minWidth: 48, alignItems: "center" },
+  chip: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, minWidth: 48, alignItems: "center", ...clayEdge },
   chipText: { fontFamily: fonts.black, fontSize: 15 },
   // Solid (not translucent) so iOS can compute the shadow path cheaply.
-  card: { backgroundColor: "#FFFDFB", borderRadius: 24, padding: 18 },
-  tile: { backgroundColor: colors.white, borderRadius: 16, padding: 12, ...shadow, shadowOpacity: 0.06 },
-  eyebrow: { fontFamily: fonts.black, fontSize: 12, letterSpacing: 1.2, color: colors.rose, textTransform: "uppercase" },
+  card: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, ...clayEdge },
+  tile: { backgroundColor: colors.surface, borderRadius: 20, padding: 14, ...clayEdge, ...shadow, shadowOpacity: 0.13 },
+  eyebrow: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
   h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, color: colors.ink },
   h2: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
   h3: { fontFamily: fonts.display, fontSize: 19, color: colors.ink },
   body: { fontFamily: fonts.body, fontSize: 16, color: colors.inkSoft, lineHeight: 22 },
   strong: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
   label: { fontFamily: fonts.bold, fontSize: 13, color: colors.inkSoft, marginBottom: 8, marginTop: 16 },
-  input: { backgroundColor: colors.white, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
+  input: { backgroundColor: colors.white, ...clayEdge, borderRadius: 19, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
 });
