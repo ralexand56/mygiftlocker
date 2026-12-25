@@ -32,11 +32,11 @@ export function ClayGift() {
 }
 
 const s = StyleSheet.create({
-  shape: { position: "absolute", borderWidth: 1, borderColor: "rgba(255,255,255,0.42)", shadowColor: "#5E5544", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.15, shadowRadius: 8 },
+  shape: { position: "absolute", shadowColor: "#515C48", shadowOffset: { width: 2, height: 6 }, shadowOpacity: 0.23, shadowRadius: 10, elevation: 2 },
   gift: { width: 92, height: 110, alignItems: "center", justifyContent: "flex-end" },
   box: { width: 76, height: 65, borderRadius: 12, overflow: "hidden", alignItems: "center", elevation: 3 },
   lid: { position: "absolute", bottom: 48, width: 86, height: 22, borderRadius: 8, overflow: "hidden", alignItems: "center", elevation: 4 },
-  ribbon: { width: 18, height: "100%", backgroundColor: "#8FA98A", borderLeftWidth: 1, borderLeftColor: "#C5D2B9" },
+  ribbon: { width: 18, height: "100%", backgroundColor: "#8FA98A" },
   loopLeft: { position: "absolute", width: 37, height: 24, top: 17, left: 10, borderWidth: 8, borderColor: "#8FA98A", borderRadius: 19, transform: [{ rotate: "30deg" }] },
   loopRight: { position: "absolute", width: 37, height: 24, top: 17, right: 10, borderWidth: 8, borderColor: "#8FA98A", borderRadius: 19, transform: [{ rotate: "-30deg" }] },
 });
