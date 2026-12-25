@@ -356,6 +356,9 @@
     "languageHint": "El mensaje y el formulario que completen usarán este idioma. Aun así pueden cambiarlo."
   },
   "locker": {
+    "comingUp": "Próximamente",
+    "yourPeople": "Tus personas",
+    "greeting": "Hola, {name}",
     "signedOutTitle": "Tu casillero",
     "signedOutBody": "Inicia sesión para ver a todas las personas a las que les compras regalos.",
     "signIn": "Iniciar sesión",
