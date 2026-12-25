@@ -32,11 +32,12 @@ import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, Share, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { useIntlTag, useT, useTr } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
 import { removePerson, saveOwner } from "@/lib/store";
-import { colors, fonts } from "@/lib/theme";
+import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { ClayShapes } from "./ClayArt";
 import { GiftLock } from "./GiftLock";
 import { AskDetails } from "./AskDetails";
 import { PersonPhotos } from "./PersonPhotos";
@@ -72,15 +73,17 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
   ];
   const shown = sizes.filter(([, x]) => x);
   const tileW = (paneWidth - 40 - 8 * (cols - 1)) / cols;
-  const enter = (i: number) => FadeInDown.delay(80 + i * 50).springify().damping(18);
+  const enter = (i: number) => FadeInDown.delay(50 + Math.min(i, 5) * 45).duration(420).reduceMotion(ReduceMotion.System);
   const toggle = (e: (typeof comingUp)[number]) => saveOwner(p.id, { gifted: withGifted(p, e, !isGifted(p, e)) }).catch(() => {});
 
   return (
     <View>
       {/* Hero: smaller and side by side when there's little height (folded iPhone Duo, landscape). */}
-      <View
+      <Animated.View
+        entering={FadeInDown.duration(420).reduceMotion(ReduceMotion.System)}
         style={{
-          backgroundColor: p.color,
+          backgroundColor: colors.surface,
+          overflow: "hidden",
           paddingTop: Math.max(topInset, 16) + (short ? 2 : 12),
           paddingBottom: short ? 18 : 26,
           paddingHorizontal: 20,
@@ -91,18 +94,27 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
           borderBottomRightRadius: 32,
         }}
       >
-        <Avatar name={p.name} color={colors.cream} size={short ? 72 : 104} />
+        <ClayShapes variant="sage" />
+        <View style={[shadow, clayEdge, { borderRadius: 80, padding: 5, backgroundColor: colors.surface }]}>
+          <Avatar name={p.name} color={p.color} size={short ? 72 : 108} />
+        </View>
         <View style={{ alignItems: short ? "flex-start" : "center", flex: short ? 1 : undefined }}>
           <Text style={[styles.h1, { marginTop: short ? 0 : 12, textAlign: short ? "left" : "center" }]} numberOfLines={2}>
             {p.name}
           </Text>
           {!!p.relationship && <Text style={styles.body}>{p.relationship}</Text>}
+          {!!p.birthday && (
+            <View style={[clayEdge, { marginTop: 8, flexDirection: "row", gap: 6, alignItems: "center", backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }]}>
+              <Icon name="gift" size={15} />
+              <Text style={{ fontFamily: fonts.bold, color: colors.ink, fontSize: 13 }}>{tr("core.events.birthday")}: {formatPartialDate(p.birthday, tr)}</Text>
+            </View>
+          )}
           <View style={{ flexDirection: "row", gap: 8, marginTop: 12, flexWrap: "wrap", justifyContent: short ? "flex-start" : "center" }}>
             <Button small variant="gradient" icon="sparkles" title={p.giftIdeas ? tg("open") : tg("find")} onPress={() => router.push({ pathname: "/gifts/[id]", params: { id: p.id } })} />
             <Button small variant="soft" icon="pencil" title={t("edit")} onPress={() => router.push({ pathname: "/person/edit", params: { id: p.id } })} />
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       <View style={{ padding: 20, gap: 22 }}>
         {isStale(p) && (
@@ -119,9 +131,9 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
             <SectionTitle icon="ruler">{t("sizes")}</SectionTitle>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {shown.map(([k, x]) => (
-                <View key={k} style={[styles.tile, { width: tileW }]}>
-                  <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: colors.inkSoft }}>{k}</Text>
-                  <Text style={{ fontFamily: fonts.display, fontSize: 19, color: colors.ink }} numberOfLines={1} adjustsFontSizeToFit>
+                <View key={k} style={[styles.tile, { width: tileW, minHeight: 78, alignItems: "center", justifyContent: "center", gap: 4 }]}>
+                  <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: colors.inkSoft, textAlign: "center" }}>{k}</Text>
+                  <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.ink, textAlign: "center" }} numberOfLines={1} adjustsFontSizeToFit>
                     {x}
                   </Text>
                 </View>
