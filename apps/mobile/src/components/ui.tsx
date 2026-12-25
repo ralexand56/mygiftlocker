@@ -7,6 +7,8 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, Vi
 import Animated, { useAnimatedStyle, useSharedValue, useReducedMotion, withSpring } from "react-native-reanimated";
 import { clayEdge, colors, fonts, shadow, springs } from "@/lib/theme";
 
+import { ClayFace } from "./ClayArt";
+
 export const tap = () => Haptics.selectionAsync().catch(() => {}); // no haptics on simulators
 
 export function Icon({ name, size = 18, color = colors.ink, style }: { name: SymbolViewProps["name"]; size?: number; color?: string; style?: ViewStyle }) {
@@ -54,6 +56,7 @@ export function Button({
         }}
         style={[styles.btn, small && styles.btnSmall, { backgroundColor: bg }, variant !== "ghost" && [shadow, clayEdge]]}
       >
+        {variant !== "ghost" && <ClayFace tone={variant === "soft" ? "porcelain" : variant === "gradient" ? "teal" : variant === "danger" ? "danger" : "primary"} radius={999} depth={3} />}
         {busy ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={small ? 14 : 16} color={fg} /> : null}
         <Text style={[styles.btnText, small && { fontSize: 14 }, { color: fg }]}>
           {title}
@@ -104,6 +107,7 @@ export function Chip({ label, active, onPress, swatch }: { label: string; active
       }}
     >
       <Animated.View style={[styles.chip, style, swatch ? { flexDirection: "row", alignItems: "center", gap: 7 } : null]}>
+        <ClayFace tone={active ? "primary" : "porcelain"} radius={999} depth={3} />
         {swatch && <Swatch color={swatch} size={16} ring={active} />}
         <Text style={[styles.chipText, { color: active ? colors.white : colors.ink }]}>{label}</Text>
       </Animated.View>
@@ -128,7 +132,8 @@ export function Swatch({ color, size = 18, ring }: { color: string; size?: numbe
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[styles.card, shadow, style]}>{children}</View>;
+  const radius = typeof style?.borderRadius === "number" ? style.borderRadius : 24;
+  return <View style={[styles.card, shadow, style]}>{(!style?.backgroundColor || style.backgroundColor === colors.surface) && <ClayFace radius={radius} />}{children}</View>;
 }
 
 export function Avatar({ name, color, size = 48 }: { name: string; color: string; size?: number }) {
@@ -200,15 +205,15 @@ export function ErrorText({ children }: { children?: ReactNode }) {
 }
 
 export const styles = StyleSheet.create({
-  btn: { borderRadius: 999, paddingHorizontal: 22, paddingVertical: 14, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
+  btn: { borderRadius: 999, borderCurve: "continuous", paddingHorizontal: 22, paddingVertical: 14, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   btnSmall: { paddingHorizontal: 14, paddingVertical: 9 },
   btnText: { fontFamily: fonts.black, fontSize: 16, flexShrink: 1, textAlign: "center" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, minWidth: 48, alignItems: "center", ...clayEdge, ...shadow, shadowOpacity: 0.14, shadowRadius: 5, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  chip: { borderRadius: 999, borderCurve: "continuous", paddingHorizontal: 14, paddingVertical: 10, minWidth: 48, alignItems: "center", ...clayEdge, ...shadow, shadowOpacity: 0.14, shadowRadius: 5, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   chipText: { fontFamily: fonts.black, fontSize: 15 },
   // Solid (not translucent) so iOS can compute the shadow path cheaply.
-  card: { backgroundColor: colors.surface, borderRadius: 24, padding: 18, ...clayEdge },
-  tile: { backgroundColor: colors.surface, borderRadius: 20, padding: 14, ...clayEdge, ...shadow, shadowOpacity: 0.18 },
+  card: { backgroundColor: colors.surface, borderRadius: 24, borderCurve: "continuous", padding: 18, ...clayEdge },
+  tile: { backgroundColor: colors.surface, borderRadius: 20, borderCurve: "continuous", padding: 14, ...clayEdge, ...shadow, shadowOpacity: 0.18 },
   eyebrow: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
   h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, color: colors.ink },
   h2: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
