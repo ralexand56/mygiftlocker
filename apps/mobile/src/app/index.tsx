@@ -5,21 +5,22 @@
  */
 import { describeDays, filterPeopleByName, occasionName, sortPeople, upcomingEvents, type PeopleSort } from "@mgl/core";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import Animated, { FadeIn, FadeInDown, interpolate, useAnimatedStyle } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, ReduceMotion, interpolate, useAnimatedStyle, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LockerCalendar, PersonCard, PersonRow, SelfCard } from "@/components/LockerParts";
 import { ReminderPrompt } from "@/components/PhoneReminders";
 import { PersonDetail } from "@/components/PersonDetail";
-import { Button, Chips, Icon, Input, Rich, styles, tap } from "@/components/ui";
+import { Button, Chips, Icon, Input, styles, tap } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
 import { useT, useTr } from "@/lib/i18n";
 import { foldProgress } from "@/lib/hinge";
 import { useLayout } from "@/lib/layout";
 import { loadLocker, useLocker } from "@/lib/store";
-import { colors, fonts } from "@/lib/theme";
+import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { ClayGift, ClayShapes } from "@/components/ClayArt";
 import { LogoMark } from "@/components/LogoMark";
 import { ConnectRequests } from "@/components/ConnectRequests";
 import { PicksPeek } from "@/components/Picks";
@@ -39,6 +40,11 @@ export default function LockerScreen() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<PeopleSort>("next");
   const [refreshing, setRefreshing] = useState(false);
+  const [navHeight, setNavHeight] = useState(65);
+  const [calendarActive, setCalendarActive] = useState(false);
+  const scroll = useRef<ScrollView>(null);
+  const calendarY = useRef(0);
+  const reducedMotion = useReducedMotion();
 
   // iPhone Duo: as it folds, the list slides to the fold and the panes part at the crease.
   const GAP = 28;
@@ -46,7 +52,7 @@ export default function LockerScreen() {
     const p = canFold ? foldProgress.value : 0;
     return {
       width: interpolate(p, [0, 1], [listWidth, foldX - GAP / 2]),
-      borderRightColor: `rgba(74,59,102,${0.08 * (1 - p)})`,
+      borderRightColor: `rgba(73,94,74,${0.08 * (1 - p)})`,
     };
   });
   const detailPane = useAnimatedStyle(() => ({ marginLeft: interpolate(canFold ? foldProgress.value : 0, [0, 1], [0, GAP]) }));
@@ -66,29 +72,38 @@ export default function LockerScreen() {
   const shown = useMemo(() => sortPeople(filterPeopleByName(people, query), sort), [people, query, sort]);
   const upcoming = useMemo(() => upcomingEvents(people)[0], [people]);
   const selected = split ? people.find((p) => p.id === selectedId) : undefined;
-  // People as a 2-column card grid wherever the list has room for two 155pt+ cards: every current
-  // iPhone, the folded Duo's cover screen, and the list pane beside the details (unfolded Duo, iPad).
-  // Narrower (iPhone SE-size, slim iPad split view) keeps one row per person.
+  // Keep the mobile locker in a readable single-column list; the wider split pane may use two cards.
   const listContent = split ? listWidth - 32 : Math.min(width, layout.contentMax) - 40;
-  const cards = listContent >= 320;
+  const cards = split && listContent >= 320;
   const open = (id: string) => (split ? router.setParams({ id }) : router.push({ pathname: "/person/[id]", params: { id } }));
 
   if (backendEnabled && user === null) return <SignedOut />;
   const loading = backendEnabled && (user === undefined || loaded === undefined);
 
   const header = (
-    <Animated.View entering={FadeInDown.springify().damping(18)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
+    <Animated.View entering={FadeInDown.duration(420).reduceMotion(ReduceMotion.System)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, paddingTop: 4 }}>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: layout.short ? 32 : 38, color: colors.ink }}>{t("title")}</Text>
-        {upcoming && (
-          <Rich
-            style={styles.body}
-            text={t("nextUp", { occasion: occasionName(upcoming.personName, upcoming, tr), when: upcoming.days === 0 ? t("isToday") : describeDays(upcoming.days, tr) })}
-          />
-        )}
+        <Text style={{ fontFamily: fonts.display, fontSize: layout.short ? 29 : 39, color: colors.ink }}>My Gift Lockers</Text>
+        {!!user?.name && <Text style={[styles.body, { marginTop: 6 }]}>{t("greeting", { name: user.name.split(" ")[0] })}</Text>}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={tr("common.account")} onPress={() => router.push("/settings")} hitSlop={10} style={{ padding: 8, marginTop: 4 }}>
-        <Icon name="person.crop.circle" size={26} color={colors.inkSoft} />
+      <Pressable accessibilityRole="button" accessibilityLabel={tr("common.account")} onPress={() => router.push("/settings")} style={[shadow, clayEdge, { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }]}>
+        <Icon name="person.crop.circle" size={26} color={colors.ink} />
+      </Pressable>
+    </Animated.View>
+  );
+
+  const eventHero = upcoming && (
+    <Animated.View entering={FadeInDown.delay(70).duration(480).reduceMotion(ReduceMotion.System)} style={[shadow, clayEdge, { borderRadius: 30, backgroundColor: colors.aqua }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("open", { name: upcoming.personName })} onPress={() => { tap(); open(upcoming.personId); }} style={({ pressed }) => ({ borderRadius: 29, overflow: "hidden", minHeight: layout.short ? 122 : 168, padding: 18, flexDirection: "row", alignItems: "center", gap: 8, opacity: pressed ? 0.88 : 1 })}>
+        <ClayShapes variant="sage" />
+        <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+          <Text style={{ color: colors.ink, fontFamily: fonts.bold, fontSize: 15 }}>{t("comingUp")}</Text>
+          <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: layout.short ? 23 : 29 }}>{occasionName(upcoming.personName, upcoming, tr)}</Text>
+          <View style={[clayEdge, { backgroundColor: colors.surface, borderRadius: 999, alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 6 }]}>
+            <Text style={{ color: colors.ink, fontFamily: fonts.bold, fontSize: 14 }}>{upcoming.days === 0 ? t("isToday") : describeDays(upcoming.days, tr)}</Text>
+          </View>
+        </View>
+        {listContent >= 250 && <ClayGift />}
       </Pressable>
     </Animated.View>
   );
@@ -96,6 +111,7 @@ export default function LockerScreen() {
   const list = (
     <View style={{ gap: 12 }}>
       {header}
+      {eventHero}
       {/* Two ways in: invite them, or add them yourself. Stacked so the labels never truncate. */}
       <View style={{ gap: 10 }}>
         <Button title={t("invite")} icon="plus" onPress={() => router.push("/invite")} />
@@ -123,7 +139,6 @@ export default function LockerScreen() {
               </View>
             </View>
           )}
-          {(user || !backendEnabled) && <SelfCard self={self} stacked={split || width < 360} />}
           {people.length === 0 && (
             <View style={{ backgroundColor: "rgba(255,255,255,0.75)", borderRadius: 24, padding: 22, alignItems: "center", gap: 8 }}>
               <LogoMark size={52} />
@@ -133,24 +148,26 @@ export default function LockerScreen() {
             </View>
           )}
           {people.length > 0 && shown.length === 0 && <Text style={[styles.body, { textAlign: "center", padding: 20 }]}>{t("noMatch", { query: query.trim() })}</Text>}
+          {people.length > 0 && <Text style={[styles.h2, { marginTop: 4 }]}>{t("yourPeople")}</Text>}
           {cards ? (
             // Two columns of cards, so more people fit on screen. Percent widths follow the Duo's
             // list pane as it widens to the fold.
             <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: CARD_GAP }}>
               {shown.map((p, i) => (
-                <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 10) * 40).springify().damping(16)} style={{ width: "48.4%" }}>
+                <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 10) * 40).duration(400).reduceMotion(ReduceMotion.System)} style={{ width: "48.4%" }}>
                   <PersonCard person={p} onOpen={() => open(p.id)} compact={layout.short} selected={selected?.id === p.id} />
                 </Animated.View>
               ))}
             </View>
           ) : (
             shown.map((p, i) => (
-              <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 8) * 50).springify().damping(16)}>
+              <Animated.View key={p.id} entering={FadeInDown.delay(Math.min(i, 8) * 50).duration(400).reduceMotion(ReduceMotion.System)}>
                 <PersonRow person={p} selected={selected?.id === p.id} onOpen={() => open(p.id)} compact={split} />
               </Animated.View>
             ))
           )}
-          {!split && people.length > 0 && <LockerCalendar people={people} onOpen={open} />}
+          {(user || !backendEnabled) && <SelfCard self={self} stacked={split || width < 360} />}
+          {!split && people.length > 0 && <View onLayout={(e) => { calendarY.current = e.nativeEvent.layout.y; }}><LockerCalendar people={people} onOpen={open} /></View>}
         </>
       )}
     </View>
@@ -174,13 +191,22 @@ export default function LockerScreen() {
     return (
       <View style={{ flex: 1 }}>
         <ScrollView
+          ref={scroll}
+          scrollEventThrottle={32}
+          onScroll={(e) => setCalendarActive(people.length > 0 && calendarY.current > 0 && e.nativeEvent.contentOffset.y >= calendarY.current - 60)}
           keyboardShouldPersistTaps="handled"
           refreshControl={backendEnabled ? refresh : undefined}
-          contentContainerStyle={{ padding: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 30 + peekRoom, maxWidth: layout.contentMax, width: "100%", alignSelf: "center" }}
+          contentContainerStyle={{ padding: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + navHeight + 34 + peekRoom, maxWidth: layout.contentMax, width: "100%", alignSelf: "center" }}
         >
           {list}
         </ScrollView>
-        <PicksPeek bottom={insets.bottom + 8} />
+        <PicksPeek bottom={insets.bottom + navHeight + 16} />
+        <View onLayout={(e) => setNavHeight(e.nativeEvent.layout.height)} style={[shadow, clayEdge, { position: "absolute", left: 12, right: 12, bottom: insets.bottom + 8, borderRadius: 25, padding: 6, backgroundColor: colors.surface, flexDirection: "row", justifyContent: "space-between" }]}>
+          <NavItem icon="gift" label={tr("common.myLocker")} active={!calendarActive} onPress={() => scroll.current?.scrollTo({ y: 0, animated: !reducedMotion })} />
+          <NavItem icon="calendar" label={tr("calendar.title")} active={calendarActive} disabled={!people.length} onPress={() => scroll.current?.scrollTo({ y: calendarY.current + insets.top + 8, animated: !reducedMotion })} />
+          <NavItem icon="heart" label={tr("picks.tab")} onPress={() => router.push("/picks")} />
+          <NavItem icon="person" label={tr("locker.self.title")} onPress={() => router.push("/me")} />
+        </View>
       </View>
     );
 
@@ -218,6 +244,15 @@ export default function LockerScreen() {
       <PicksPeek bottom={insets.bottom + 8} />
       </Animated.View>
     </View>
+  );
+}
+
+function NavItem({ icon, label, onPress, active, disabled }: { icon: "gift" | "calendar" | "heart" | "person"; label: string; onPress: () => void; active?: boolean; disabled?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ flex: 1, minHeight: 53, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: active ? colors.mint : "transparent", opacity: disabled ? 0.45 : pressed ? 0.75 : 1, padding: 3, gap: 3 })}>
+      <Icon name={icon} size={22} color={colors.ink} />
+      <Text style={{ fontFamily: fonts.bold, color: colors.ink, fontSize: 11, textAlign: "center" }}>{label}</Text>
+    </Pressable>
   );
 }
 
