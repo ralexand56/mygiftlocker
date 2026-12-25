@@ -22,6 +22,7 @@ import { saveOwner } from "@/lib/store";
 import { backendEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
 import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { ClayFace } from "./ClayArt";
 import { GiftLock } from "./GiftLock";
 import { Avatar, Button, Icon, Tag, styles, tap } from "./ui";
 
@@ -46,10 +47,11 @@ export function PersonCard({ person: p, onOpen, compact, selected }: { person: P
         tap();
         onOpen();
       }}
-      style={({ pressed }) => [{ flex: 1, backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 22, borderWidth: selected ? 2 : 0, borderColor: colors.rose }, shadow, { shadowOpacity: 0.21 }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+      style={({ pressed }) => [{ flex: 1, backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 25, borderCurve: "continuous", borderWidth: selected ? 2 : 0, borderColor: colors.rose }, shadow, { shadowOpacity: 0.21 }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
     >
-      <View style={{ flex: 1, borderRadius: 20, overflow: "hidden", padding: compact ? 10 : 12, gap: compact ? 1 : 2 }}>
-        <LinearGradient colors={[colors.mint, colors.surface]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: compact ? 64 : 84 }} />
+      <View style={{ flex: 1, borderRadius: selected ? 23 : 25, borderCurve: "continuous", overflow: "hidden", padding: compact ? 10 : 12, gap: compact ? 1 : 2 }}>
+        <ClayFace tone={selected ? "mint" : "porcelain"} radius={selected ? 23 : 25} />
+        <LinearGradient colors={[colors.mint, "#D4E3D100"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: compact ? 64 : 84 }} />
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: compact ? 38 : 46 }}>
           <Avatar name={p.name} color={p.color} size={compact ? 38 : 46} />
           {/* Small status dots here; the words sit under the sizes, where there's room. */}
@@ -122,14 +124,14 @@ export function PersonRow({ person: p, selected, onOpen, compact }: { person: Pe
         onOpen();
       }}
       style={({ pressed }) => [
-        { backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 22, borderWidth: selected ? 2 : 0, borderColor: colors.rose },
+        { backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 25, borderCurve: "continuous", borderWidth: selected ? 2 : 0, borderColor: colors.rose },
         shadow,
         { shadowOpacity: 0.21 },
         pressed && { opacity: 0.85 },
       ]}
     >
-      <View style={{ borderRadius: 20, overflow: "hidden", padding: compact ? 12 : 14, flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <View pointerEvents="none" style={{ position: "absolute", left: -28, top: -30, width: 120, height: 150, borderRadius: 60, backgroundColor: colors.mint, opacity: 0.72, transform: [{ rotate: "-24deg" }] }} />
+      <View style={{ borderRadius: selected ? 23 : 25, borderCurve: "continuous", overflow: "hidden", padding: compact ? 12 : 14, flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <ClayFace tone={selected ? "mint" : "porcelain"} radius={selected ? 23 : 25} depth={5} />
         <Avatar name={p.name} color={p.color} size={compact ? 44 : 50} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 19, color: colors.ink }} numberOfLines={1}>
@@ -167,7 +169,8 @@ export function SelfCard({ self, stacked }: { self: Person | null; stacked?: boo
   const tr = useTr();
   const sizes = self ? summarizeSizes(self.sizes, tr) : "";
   return (
-    <View style={{ backgroundColor: colors.surface, borderRadius: 24, ...clayEdge, ...shadow, padding: 14, gap: 10 }}>
+    <View style={{ backgroundColor: colors.surface, borderRadius: 24, borderCurve: "continuous", ...clayEdge, ...shadow, padding: 14, gap: 10 }}>
+      <ClayFace radius={24} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Avatar name={self?.name ?? "Me"} color={colors.lavender} size={42} />
         <View style={{ flex: 1 }}>
