@@ -74,7 +74,7 @@ export function PickCard({ pick, width = 290, height = 430, compact }: { pick: G
       <LinearGradient colors={["transparent", "rgba(18,12,26,0.85)", "#120C1A"]} locations={[0.25, 0.62, 1]} style={{ position: "absolute", inset: 0 }} />
       <View style={{ position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
         {pick.badge && !compact ? (
-          <LinearGradient colors={[colors.rose, "#F6A06B"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 }}>
+          <LinearGradient colors={[colors.rose, colors.plum]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 }}>
             <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 0.6, color: colors.white, textTransform: "uppercase" }}>{pick.badge}</Text>
           </LinearGradient>
         ) : (
@@ -83,7 +83,7 @@ export function PickCard({ pick, width = 290, height = 430, compact }: { pick: G
         <PriceChip pick={pick} />
       </View>
       <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: compact ? 14 : 20, gap: 4 }}>
-        {pick.brand && <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.rose, textTransform: "uppercase" }}>{pick.brand}</Text>}
+        {pick.brand && <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.sage, textTransform: "uppercase" }}>{pick.brand}</Text>}
         <Text style={{ fontFamily: fonts.display, fontSize: compact ? 17 : 24, lineHeight: compact ? 21 : 28, color: colors.white }} numberOfLines={2}>
           {pick.title}
         </Text>
@@ -141,7 +141,7 @@ export function PicksPeek({ bottom }: { bottom: number }) {
           onPress={() => tuck(false)}
           style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: CARD, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 }}
         >
-          <Icon name="sparkles" size={15} color={colors.rose} />
+          <Icon name="sparkles" size={15} color={colors.sage} />
           <Text style={{ fontFamily: fonts.black, color: colors.white, fontSize: 14 }}>{t("tab")}</Text>
         </Pressable>
       </Animated.View>
@@ -164,8 +164,8 @@ export function PicksPeek({ bottom }: { bottom: number }) {
           </Animated.View>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              <Icon name="sparkles" size={10} color={colors.rose} />
-              <Text style={{ fontFamily: fonts.black, fontSize: 10, letterSpacing: 2, color: colors.rose, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
+              <Icon name="sparkles" size={10} color={colors.sage} />
+              <Text style={{ fontFamily: fonts.black, fontSize: 10, letterSpacing: 2, color: colors.sage, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
             </View>
             <Animated.Text key={current.id} entering={FadeIn} exiting={FadeOut} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.white }}>
               {current.title}
@@ -194,8 +194,8 @@ export function PicksForPerson({ person }: { person: Person }) {
     <View style={{ backgroundColor: CARD, borderRadius: 26, paddingVertical: 18, gap: 4 }}>
       <View style={{ paddingHorizontal: 18 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-          <Icon name="sparkles" size={11} color={colors.rose} />
-          <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.rose, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
+          <Icon name="sparkles" size={11} color={colors.sage} />
+          <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.sage, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
         </View>
         <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.white, marginTop: 2 }}>{t("forPerson", { name: person.name.split(" ")[0]! })}</Text>
         <Text style={{ fontFamily: fonts.body, fontSize: 13, color: "rgba(255,255,255,0.6)" }}>{t("forPersonBody")}</Text>
