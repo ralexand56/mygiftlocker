@@ -4,7 +4,7 @@ import { classify, validateOutputs } from "./ota.mjs";
 
 const screen = "apps/mobile/src/app/index.tsx";
 test("allow mobile and shared JS, TS and translations", () => {
-  for (const file of [screen, "apps/mobile/src/lib/auth.js", "packages/core/src/events.ts",
+  for (const file of [screen, "apps/mobile/src/images/card.webp", "apps/mobile/src/lib/auth.js", "packages/core/src/events.ts",
     "packages/data/src/client.ts", "packages/messages/es.json", "packages/messages/index.ts"]) {
     assert.equal(classify([file, "README.md", "apps/web/app/page.tsx"]), "eligible");
   }

@@ -68,7 +68,7 @@ Vercel deployment.
   Amplify doesn't build `main`. Don't push to it directly.
 - Other branches (for example `redesign/mobile-clay`) aren't deployed anywhere.
 - **Phone apps** build on Expo's servers (EAS Build) and go to TestFlight and the Play internal
-  testing track with EAS Submit (no store review; promote by hand after testing); eligible mobile JavaScript changes publish automatically after live CI passes via [EAS Update](docs/mobile-ota.md). See
+  testing track with EAS Submit (no store review; promote by hand after testing); eligible mobile JavaScript changes publish after live CI passes and the owner approves the deployment via [EAS Update](docs/mobile-ota.md). See
   CLAUDE.md, "Store builds and updates".
 
 ## Key flows (web)

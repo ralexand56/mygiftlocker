@@ -23,6 +23,15 @@ jobs:
     outputs:
       publish: ${{ steps.scope.outputs.publish }}
     steps:
+      - name: Verify owner approval for this production update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" \
+              'any(.[]; .state == "approved" and .user.login == $owner and any(.environments[]; .name == "eas-production"))' >/dev/null ||
+            { echo "::error::Require owner approval on eas-production before publishing. See docs/mobile-ota.md"; exit 1; }
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -68,6 +77,10 @@ jobs:
     needs: checks
     if: github.event_name == 'push' && github.ref == 'refs/heads/claude/elegant-knuth-eur0b8' && needs.checks.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    environment: eas-production
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 25
     concurrency:
       group: eas-update-production
@@ -101,7 +114,14 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           test -n "$EXPO_TOKEN" || { echo "::error::Missing EXPO_TOKEN"; exit 1; }
-          eas update --channel production --environment production --platform all --non-interactive --message "Live ${GITHUB_SHA:0:12}"
+          subject=$(git log -1 --format=%s)
+          if [[ "$subject" == "Merge pull request "* ]]; then
+            subject=$(git log -1 --format=%b | head -n 1)
+          fi
+          eas update --channel production --environment production --platform all --non-interactive \
+            --message "Mobile update ${GITHUB_SHA:0:12} — ${subject:0:120}" --json > "$RUNNER_TEMP/eas-result.json"
+          jq -er '.[] | "EAS update group \(.group) · \(.platform) · runtime \(.runtimeVersion)"' \
+            "$RUNNER_TEMP/eas-result.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Remove generated configuration
         if: always()
         run: rm -f apps/mobile/amplify_outputs.json

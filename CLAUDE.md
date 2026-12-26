@@ -98,7 +98,7 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
 ## Store builds and updates (EAS)
 
 Expo project `@ralexand56/mygiftlocker`, free plan (15 builds per platform a month; updates for 1,000 monthly
-active users, no overage billing). CI automatically publishes eligible merged mobile changes (see docs/mobile-ota.md). Ask before manual releases or store builds.
+active users, no overage billing). CI prepares eligible merged mobile changes for owner approval (see docs/mobile-ota.md). Ask before any EAS update or build.
 
 - **Manual JS-only fallback** (do not duplicate a successful CI update):
   `cd apps/mobile && npx eas-cli@latest update --channel production --environment production --message "…"`.

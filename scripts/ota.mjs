@@ -10,6 +10,8 @@ export function classify(paths) {
     if (/^(docs\/|apps\/web\/|video\/)|^[^/]+\.md$/.test(path)) continue;
     if (/^(apps\/mobile|packages\/(core|data))\/src\/.+\.[jt]sx?$/.test(path)) {
       if (!/(^|\/)__tests__\/|\.(test|spec|d)\.[jt]sx?$/.test(path)) result = "eligible";
+    } else if (/^apps\/mobile\/src\/.+\.(png|jpe?g|webp|gif|avif)$/i.test(path)) {
+      result = "eligible";
     } else if (/^packages\/messages\/(index\.ts|[a-z-]+\.json)$/.test(path)) {
       result = "eligible";
     } else return "review";
