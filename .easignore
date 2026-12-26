@@ -1,0 +1,91 @@
+# Like .gitignore, but EAS Build gets the app's amplify_outputs.json (git-ignored) from the Mac.
+# Keep every key, password and .env rule from .gitignore here.
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# builds
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# expo / react native
+.expo/
+ios/Pods/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# amplify
+# EAS uploads apps/mobile/amplify_outputs.json with each build (too big for an EAS variable).
+/apps/web/amplify_outputs.json
+/amplify_outputs.json
+.amplify/
+
+# misc
+.DS_Store
+*.pem
+.env
+.env*.local
+.turbo
+.cache
+.eslintcache
+npm-debug.log*
+.pnpm-debug.log*
+
+# from apps/mobile/.gitignore
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+/apps/mobile/**/node_modules/
+
+# Expo
+/apps/mobile/**/.expo/
+/apps/mobile/**/dist/
+/apps/mobile/**/web-build/
+/apps/mobile/**/expo-env.d.ts
+
+# Native
+/apps/mobile/**/.kotlin/
+/apps/mobile/**/*.orig.*
+/apps/mobile/**/*.jks
+/apps/mobile/**/*.p8
+/apps/mobile/**/*.p12
+/apps/mobile/**/*.key
+/apps/mobile/**/*.mobileprovision
+
+# Metro
+/apps/mobile/**/.metro-health-check*
+
+# debug
+/apps/mobile/**/npm-debug.*
+/apps/mobile/**/yarn-debug.*
+/apps/mobile/**/yarn-error.*
+
+# macOS
+/apps/mobile/**/.DS_Store
+/apps/mobile/**/*.pem
+
+# local env files
+/apps/mobile/**/.env*.local
+
+# typescript
+/apps/mobile/**/*.tsbuildinfo
+
+# generated native folders
+/apps/mobile/ios
+/apps/mobile/android
+
+# Android Studio project settings (local)
+/apps/mobile/.idea
+
+# from video/.gitignore
+/video/**/node_modules/
+/video/**/out/
