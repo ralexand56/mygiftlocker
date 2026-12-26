@@ -98,7 +98,7 @@ export default function NewPersonScreen() {
 
 function Option({ icon, tint, label, body, onPress }: { icon: ComponentProps<typeof Icon>["name"]; tint: string; label: string; body: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[{ flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: colors.surface, borderRadius: 26, borderCurve: "continuous", padding: 16 }, shadow, { shadowOpacity: 0.18 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[{ flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: colors.surface, borderRadius: 26, borderCurve: "continuous", padding: 16 }, shadow]}>
       <ClayFace radius={26} depth={5} />
       <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: tint, alignItems: "center", justifyContent: "center" }}>
         <ClayFace tone={tint === colors.sky ? "aqua" : "mint"} radius={14} depth={3} />

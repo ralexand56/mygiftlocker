@@ -19,7 +19,7 @@ import { useT, useTr } from "@/lib/i18n";
 import { foldProgress } from "@/lib/hinge";
 import { useLayout } from "@/lib/layout";
 import { loadLocker, useLocker } from "@/lib/store";
-import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { clayEdge, colors, controlShadow, fonts, primaryShadow, shadow } from "@/lib/theme";
 import { ClayBackdrop, ClayFace, ClayGift, ClayShapes } from "@/components/ClayArt";
 import { LogoMark } from "@/components/LogoMark";
 import { ConnectRequests } from "@/components/ConnectRequests";
@@ -101,7 +101,7 @@ export default function LockerScreen() {
         <Text style={{ fontFamily: fonts.display, fontSize: layout.short ? 29 : 39, color: colors.ink }}>My Gift Lockers</Text>
         {!!user?.name && <Text style={[styles.body, { marginTop: 6 }]}>{t("greeting", { name: user.name.split(" ")[0] })}</Text>}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={tr("common.account")} onPress={() => router.push("/settings")} style={[shadow, clayEdge, { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr("common.account")} onPress={() => router.push("/settings")} style={[controlShadow, clayEdge, { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }]}>
         <ClayFace radius={24} depth={3} />
         <ProfilePhoto uri={user?.picture} size={40}>
           <Icon name="person.crop.circle" size={26} color={colors.ink} />
@@ -118,7 +118,7 @@ export default function LockerScreen() {
         <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
           <Text style={{ color: colors.ink, fontFamily: fonts.bold, fontSize: 15 }}>{t("comingUp")}</Text>
           <Text style={{ color: colors.ink, fontFamily: fonts.display, fontSize: layout.short ? 23 : 29 }}>{occasionName(upcoming.personName, upcoming, tr)}</Text>
-          <View style={[clayEdge, { backgroundColor: colors.surface, borderRadius: 999, alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 6 }]}>
+          <View style={[controlShadow, clayEdge, { backgroundColor: colors.surface, borderRadius: 999, alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 6 }]}>
             <ClayFace radius={999} depth={3} />
             <Text style={{ color: colors.ink, fontFamily: fonts.bold, fontSize: 14 }}>{upcoming.days === 0 ? t("isToday") : describeDays(upcoming.days, tr)}</Text>
           </View>
@@ -140,8 +140,9 @@ export default function LockerScreen() {
             accessibilityLabel={t("search") + ", " + t("sortLabel")}
             accessibilityState={{ expanded: filtering }}
             onPress={() => { tap(); if (filtering) setQuery(""); setFiltering(!filtering); }}
-            style={[shadow, clayEdge, { width: 44, height: 44, borderRadius: 22, backgroundColor: filtering || sort !== "next" ? colors.mint : colors.surface, alignItems: "center", justifyContent: "center" }]}
+            style={[controlShadow, clayEdge, { width: 44, height: 44, borderRadius: 22, backgroundColor: filtering || sort !== "next" ? colors.mint : colors.surface, alignItems: "center", justifyContent: "center" }]}
           >
+            <ClayFace tone={filtering || sort !== "next" ? "mint" : "porcelain"} radius={22} depth={3} />
             <Icon name={{ ios: "magnifyingglass", android: "search", web: "search" }} size={20} />
           </Pressable>
           <Pressable
@@ -149,8 +150,9 @@ export default function LockerScreen() {
             accessibilityLabel={t("invite") + ", " + tr("addPerson.button")}
             accessibilityState={{ expanded: adding }}
             onPress={() => { tap(); setAdding(!adding); }}
-            style={[shadow, clayEdge, { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.rose, alignItems: "center", justifyContent: "center" }]}
+            style={[primaryShadow, clayEdge, { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.rose, alignItems: "center", justifyContent: "center" }]}
           >
+            <ClayFace tone="primary" radius={22} depth={3} />
             <Icon name={adding ? "xmark" : "plus"} size={20} color={colors.white} />
           </Pressable>
         </View>
@@ -293,7 +295,7 @@ export default function LockerScreen() {
           accessibilityLabel={expanded ? t("restoreList") : t("expandDetail")}
           accessibilityState={{ expanded }}
           onPress={() => { tap(); setExpandedId(expanded ? undefined : selected.id); }}
-          style={({ pressed }) => [shadow, clayEdge, {
+          style={({ pressed }) => [controlShadow, clayEdge, {
             position: "absolute", top: insets.top + 8, left: 14, width: 44, height: 44,
             borderRadius: 22, backgroundColor: colors.surface, alignItems: "center",
             justifyContent: "center", opacity: pressed ? 0.75 : 1,
@@ -312,7 +314,7 @@ export default function LockerScreen() {
 
 function NavItem({ icon, label, onPress, active, disabled }: { icon: "gift" | "calendar" | "heart" | "person"; label: string; onPress: () => void; active?: boolean; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ flex: 1, minHeight: 53, borderRadius: 20, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: active ? colors.mint : "transparent", opacity: disabled ? 0.45 : pressed ? 0.75 : 1, padding: 3, gap: 3 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ ...(active && controlShadow), flex: 1, minHeight: 53, borderRadius: 20, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: active ? colors.mint : "transparent", opacity: disabled ? 0.45 : pressed ? 0.75 : 1, padding: 3, gap: 3 })}>
       {active && <ClayFace tone="mint" radius={20} depth={3} />}
       <Icon name={icon} size={22} color={colors.ink} />
       <Text style={{ fontFamily: fonts.bold, color: colors.ink, fontSize: 11, textAlign: "center" }}>{label}</Text>

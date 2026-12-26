@@ -13,7 +13,7 @@ import { Button, Icon } from "@/components/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ReminderSync } from "@/components/PhoneReminders";
 import { loadLocale, useT } from "@/lib/i18n";
-import { colors, fonts, shadow } from "@/lib/theme";
+import { colors, fonts, controlShadow } from "@/lib/theme";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Fraunces_600SemiBold, Nunito_400Regular, Nunito_700Bold, Nunito_800ExtraBold });
@@ -88,7 +88,7 @@ function RoundBack() {
       accessibilityRole="button"
       accessibilityLabel={t("common.back")}
       hitSlop={8}
-      style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 }, shadow]}
+      style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 }, controlShadow]}
     >
       <ClayFace radius={20} depth={3} />
       <Icon name="chevron.left" size={20} color={colors.ink} />

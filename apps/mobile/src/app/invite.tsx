@@ -20,7 +20,7 @@ import { useT, useTr } from "@/lib/i18n";
 import { useDiscardGuard } from "@/lib/discard";
 import { useLayout } from "@/lib/layout";
 import { makeInvite } from "@/lib/store";
-import { colors, fonts, shadow } from "@/lib/theme";
+import { colors, controlShadow, fonts } from "@/lib/theme";
 
 const SECTIONS: InviteSection[] = ["sizes", "address", "dates", "favorites", "payments", "kids"];
 
@@ -109,7 +109,7 @@ export default function InviteScreen() {
                 tap();
                 setAsk((a) => ({ ...a, [id]: !a[id] }));
               }}
-              style={[{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderCurve: "continuous", padding: 12, backgroundColor: on ? colors.mint : colors.surface }, on && shadow, on && { shadowOpacity: 0.13 }]}
+              style={[{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderCurve: "continuous", padding: 12, backgroundColor: on ? colors.mint : colors.surface }, on && controlShadow]}
             >
               <ClayFace tone={on ? "mint" : "porcelain"} radius={20} depth={4} />
               <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.rose : colors.white, borderWidth: on ? 0 : 2, borderColor: colors.lavender }}>

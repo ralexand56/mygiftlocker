@@ -36,7 +36,7 @@ import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { useIntlTag, useT, useTr } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
 import { removePerson, saveOwner } from "@/lib/store";
-import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { clayEdge, colors, controlShadow, fonts, shadow } from "@/lib/theme";
 import { ClayFace, ClayShapes } from "./ClayArt";
 import { GiftLock } from "./GiftLock";
 import { AskDetails } from "./AskDetails";
@@ -106,7 +106,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
           </Text>
           {!!p.relationship && <Text style={styles.body}>{p.relationship}</Text>}
           {!!p.birthday && (
-            <View style={[clayEdge, { marginTop: 8, flexDirection: "row", gap: 6, alignItems: "center", backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }]}>
+            <View style={[controlShadow, clayEdge, { marginTop: 8, flexDirection: "row", gap: 6, alignItems: "center", backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }]}>
               <ClayFace radius={999} depth={3} />
               <Icon name="gift" size={15} />
               <Text style={{ fontFamily: fonts.bold, color: colors.ink, fontSize: 13 }}>{tr("core.events.birthday")}: {formatPartialDate(p.birthday, tr)}</Text>
@@ -164,6 +164,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
               ).map(([label, d, verb]) =>
                 d ? (
                   <View key={label} style={[styles.tile, { flex: 1, padding: 14 }]}>
+                    <ClayFace radius={20} depth={5} />
                     <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: colors.inkSoft }}>{label}</Text>
                     <Text style={styles.h3}>{formatPartialDate(d, tr)}</Text>
                     <Text style={[styles.body, { fontSize: 14 }]}>
@@ -185,6 +186,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
                 const done = isGifted(p, e);
                 return (
                   <View key={`${e.kind}-${e.label}`} style={[styles.tile, { flexDirection: "row", alignItems: "center", gap: 12 }]}>
+                    <ClayFace radius={20} depth={5} />
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.strong, done && { color: colors.inkSoft, textDecorationLine: "line-through" }]}>{eventLabel(e, tr)}</Text>
                       <Text style={[styles.body, { fontSize: 14 }]}>
@@ -231,6 +233,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
                 const link = paymentLink(app, handle);
                 return (
                   <View key={app} style={[styles.tile, { flexDirection: "row", alignItems: "center", gap: 10 }]}>
+                    <ClayFace radius={20} depth={5} />
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: colors.inkSoft }}>{PAYMENT_APP_NAMES[app]}</Text>
                       <Text style={styles.strong} selectable>
