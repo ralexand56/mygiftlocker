@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useIsFocused } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, View, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,10 +23,14 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState<null | "apple" | "google" | "email" | "code">(null);
   const [error, setError] = useState<string | null>(null);
 
+  // After Google/Apple, the return link can also open the /auth screen on top of this one, and that
+  // screen takes everyone home. Leave only when this screen is the one showing, or both would close
+  // and the second "back" finds nothing to go back to.
+  const focused = useIsFocused();
   useEffect(() => {
     // The sign-in screen may be the only one on the stack (e.g. after sign-out), so going "back" can fail.
-    if (user) (router.canGoBack() ? router.back() : router.replace("/"));
-  }, [user]);
+    if (user && focused) (router.canGoBack() ? router.back() : router.replace("/"));
+  }, [user, focused]);
 
   const attempt = async (which: "apple" | "google" | "email" | "code", fn: () => Promise<void>) => {
     setBusy(which);

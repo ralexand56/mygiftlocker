@@ -98,5 +98,7 @@ function RoundBack() {
  * Sheets with unsaved edits ask before closing: see useDiscardGuard. */
 function CancelButton() {
   const t = useT();
-  return <Button small variant="soft" title={t("common.cancel")} onPress={() => router.back()} />;
+  // A second tap while the sheet is already closing (or a sheet opened by a link with nothing under
+  // it) has nothing to go back to: fall back to the locker instead of an unhandled GO_BACK.
+  return <Button small variant="soft" title={t("common.cancel")} onPress={() => (router.canGoBack() ? router.back() : router.dismissTo("/"))} />;
 }
