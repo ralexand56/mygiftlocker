@@ -5,7 +5,7 @@
  */
 import { describeDays, filterPeopleByName, occasionName, sortPeople, upcomingEvents, type PeopleSort } from "@mgl/core";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ReduceMotion, interpolate, useAnimatedStyle, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -43,7 +43,7 @@ export default function LockerScreen() {
   const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);
   const [calendarActive, setCalendarActive] = useState(false);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const reducedMotion = useReducedMotion();
 
   // iPhone Duo: as it folds, the list slides to the fold and the panes part at the crease.
