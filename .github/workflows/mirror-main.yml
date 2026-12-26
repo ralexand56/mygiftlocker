@@ -1,0 +1,23 @@
+name: Mirror main
+
+# main mirrors the live branch (Amplify deploys claude/elegant-knuth-eur0b8; its backend is tied to that
+# branch name). Fast-forward only: if someone pushed to main directly, this fails instead of overwriting.
+on:
+  push:
+    branches: [claude/elegant-knuth-eur0b8]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-main
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push origin HEAD:main

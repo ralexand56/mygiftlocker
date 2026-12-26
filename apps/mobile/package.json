@@ -51,7 +51,8 @@
     "android": "expo run:android",
     "ios": "node scripts/ensure-outputs.mjs && expo run:ios",
     "web": "expo start --web",
-    "typecheck": "node scripts/ensure-outputs.mjs && tsc --noEmit"
+    "typecheck": "node scripts/ensure-outputs.mjs && tsc --noEmit",
+    "eas-build-post-install": "node scripts/eas-outputs.mjs"
   },
   "private": true
 }

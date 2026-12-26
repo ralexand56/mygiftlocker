@@ -1,0 +1,42 @@
+name: CI
+
+# Checks every pull request and every push to the live branch.
+on:
+  pull_request:
+  push:
+    branches: [claude/elegant-knuth-eur0b8]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: No Amplify config in git
+        run: test -z "$(git ls-files '*amplify_outputs*')"
+      # Without amplify_outputs.json the web and mobile apps check and build in demo mode.
+      - run: pnpm typecheck
+      # ampx writes .amplify/generated/env/<function>.ts (git-ignored) on a deploy; CI has none, so give each
+      # function an untyped env. Everything else in the backend is still checked.
+      - name: Stand-in Amplify function env types
+        run: |
+          mkdir -p .amplify/generated/env
+          for dir in amplify/functions/*/; do
+            printf 'export const env: any = process.env;\n' > ".amplify/generated/env/$(basename "$dir").ts"
+          done
+      - run: pnpm typecheck:backend
+      - run: pnpm test
+      - run: pnpm --filter @mgl/web build

@@ -15,8 +15,7 @@ Product name is **My Gift Lockers** (plural, matching mygiftlockers.com; not "My
 - Node 24, pnpm 11, CocoaPods 1.16 (set `LANG=en_US.UTF-8` before pod commands), gh, aws CLI
 - Repo clone on the Mac: `~/Projects/mygiftlocker`
 - Apple Developer Program: **Individual**, Team ID **K8F4DVG4VD** (renews 2027-11-27). Xcode is signed in;
-  automatic signing works. App Store Connect app id 6839925502 (see docs/launch/app-store.md). Bump `ios.buildNumber`
-  in app.json for every upload.
+  automatic signing works. App Store Connect app id 6839925502 (see docs/launch/app-store.md).
 
 ## iOS build
 
@@ -88,18 +87,39 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
   sends `Mgl-review-<code>` as its Cognito password, see `REVIEW_EMAIL` in apps/mobile/src/lib/auth.ts). Set or
   change the code with `scripts/set-review-code.sh` (run by the owner; never commit the code). Demo data only.
 
-- **Android release**: the owner runs `scripts/make-upload-key.sh` once (key at `~/.mgl-keys/mygiftlockers-upload.jks`,
-  password in macOS Keychain item `mgl-android-upload`) and `scripts/build-android-release.sh` for each `.aab`
-  (`apps/mobile/plugins/withUploadSigning.js` wires the key into Gradle). Bump `android.versionCode` in app.json for every
-  upload. Never read the key password or put it in a file.
+## Git flow and checks
 
-- **Over-the-air updates (EAS Update):** Expo project `@ralexand56/mygiftlocker` (free plan: 1,000 monthly active
-  users, no overage billing). Builds are still made locally; app.json sets the `production` channel in
-  `updates.requestHeaders` and `runtimeVersion` uses the **fingerprint** policy, so an update only reaches builds with
-  the same native code. JS-only changes: `cd apps/mobile && npx eas-cli@latest update --channel production --message "…"`
-  (ask before publishing: it reaches testers' phones). Native changes (packages with native code, permissions,
-  plugins, icons) still need a new store build. Bundles use the local `amplify_outputs.json`, so keep it pointing at
-  the live backend.
+- Work on a feature branch and open a pull request **into `claude/elegant-knuth-eur0b8`** (the live branch; never
+  point Amplify at `main`). GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, backend typecheck, tests and the
+  web build on every pull request, in demo mode. Merging deploys the site and backend: ask the owner first.
+- `.github/workflows/mirror-main.yml` fast-forwards `main` to the live branch after each push. Don't push to `main`
+  directly: the mirror then fails instead of overwriting it.
+
+## Store builds and updates (EAS)
+
+Expo project `@ralexand56/mygiftlocker`, free plan (15 builds per platform a month; updates for 1,000 monthly
+active users, no overage billing). Ask before any of these: they reach testers' phones or the stores.
+
+- **JS-only changes** (over-the-air):
+  `cd apps/mobile && npx eas-cli@latest update --channel production --environment production --message "…"`.
+  `runtimeVersion` uses the **fingerprint** policy, so an update only reaches builds with the same native code.
+- **Native changes** (packages with native code, permissions, plugins, icons) need a store build on Expo's servers:
+  `cd apps/mobile && npx eas-cli@latest build --platform all --profile production --auto-submit`.
+  EAS keeps the build numbers (`appVersionSource: remote`, auto-increment), so don't bump `ios.buildNumber` or
+  `android.versionCode` by hand; they're ignored. Nothing goes to store review automatically: submit sends iOS to
+  **TestFlight** (internal testers get it without Apple's review) and Android to the Play **internal testing** track
+  (no Google review; testers on its list get it within minutes). After testing, the owner promotes it by hand: in Play
+  Console, internal → closed testing (alpha) or production, which starts Google's review; in App Store Connect, add the
+  build to an external TestFlight group or to an App Store version and submit it. Never promote or submit for review
+  without the owner's go-ahead.
+- Cloud builds get `amplify_outputs.json` from the `AMPLIFY_OUTPUTS` file variable in the EAS production environment
+  (`apps/mobile/scripts/eas-outputs.mjs` fails the build without it), plus `EXPO_PUBLIC_AMAZON_TAG` / `_SOVRN_KEY`.
+  `scripts/eas-env-sync.sh` uploads them; rerun it when those files change.
+- Credentials live at Expo, added by the owner with `eas credentials` (never by Claude): the Android upload key
+  (`~/.mgl-keys/mygiftlockers-upload.jks`), the Play service account `play-upload@my-gift-locker.iam.gserviceaccount.com`
+  (key at `~/.mgl-keys/play-upload.json`, release to testing tracks only) and an App Store Connect API key.
+- Local fallback: `scripts/build-android-release.sh` (key password in Keychain item `mgl-android-upload`; never read it)
+  and an Xcode archive. Those builds bump nothing, so set the numbers past EAS's (`eas build:version:get`).
 
 ## Backend
 
