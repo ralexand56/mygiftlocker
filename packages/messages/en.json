@@ -489,6 +489,8 @@
       "emailHint": "We'll email them the request. We never show whether someone has an account.",
       "sendRequest": "Send request"
     },
+    "expandDetail": "Expand profile",
+    "restoreList": "Show people list",
     "pickSomeone": "Pick someone to see their sizes and dates."
   },
   "join": {

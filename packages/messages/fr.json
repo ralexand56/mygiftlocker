@@ -489,6 +489,8 @@
       "emailHint": "Nous lui enverrons la demande par e-mail. Nous n’indiquons jamais si quelqu’un a un compte.",
       "sendRequest": "Envoyer la demande"
     },
+    "expandDetail": "Agrandir le profil",
+    "restoreList": "Afficher la liste des personnes",
     "pickSomeone": "Choisissez quelqu'un pour voir ses tailles et ses dates."
   },
   "join": {

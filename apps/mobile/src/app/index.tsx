@@ -7,7 +7,7 @@ import { describeDays, filterPeopleByName, occasionName, sortPeople, upcomingEve
 import { router, useLocalSearchParams } from "expo-router";
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import Animated, { FadeIn, FadeInDown, ReduceMotion, interpolate, useAnimatedStyle, useReducedMotion } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, ReduceMotion, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LockerCalendar, PersonCard, PersonRow, SelfCard } from "@/components/LockerParts";
 import { ReminderPrompt } from "@/components/PhoneReminders";
@@ -32,7 +32,7 @@ export default function LockerScreen() {
   const tr = useTr();
   const user = useUser();
   const { people: loaded, self, error } = useLocker();
-  const people = loaded ?? [];
+  const people = useMemo(() => loaded ?? [], [loaded]);
   const insets = useSafeAreaInsets();
   const layout = useLayout();
   const { split, listWidth, width, canFold, foldX } = layout;
@@ -46,16 +46,32 @@ export default function LockerScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const reducedMotion = useReducedMotion();
 
+  const selected = split ? people.find((p) => p.id === selectedId) : undefined;
+  const [expandedId, setExpandedId] = useState<string>();
+  const canExpand = !!selected && !layout.atFold;
+  const expanded = canExpand && expandedId === selected.id;
+  const expansion = useSharedValue(0);
+
+  // Forget full screen when the panes part or the selected profile disappears.
+  if (expandedId !== undefined && !expanded) setExpandedId(undefined);
+
+  useEffect(() => {
+    expansion.value = withTiming(expanded ? 1 : 0, { duration: 280, reduceMotion: ReduceMotion.System });
+  }, [expanded, expansion]);
+
   // iPhone Duo: as it folds, the list slides to the fold and the panes part at the crease.
   const GAP = 28;
   const listPane = useAnimatedStyle(() => {
     const p = canFold ? foldProgress.value : 0;
+    const paneWidth = interpolate(p, [0, 1], [listWidth, foldX - GAP / 2]);
     return {
-      width: interpolate(p, [0, 1], [listWidth, foldX - GAP / 2]),
+      // Slide the mounted list intact so its rows never reflow or lose scroll position.
+      width: paneWidth,
+      marginLeft: -paneWidth * expansion.value,
       borderRightColor: `rgba(73,94,74,${0.08 * (1 - p)})`,
     };
   });
-  const detailPane = useAnimatedStyle(() => ({ marginLeft: interpolate(canFold ? foldProgress.value : 0, [0, 1], [0, GAP]) }));
+  const detailPane = useAnimatedStyle(() => ({ marginLeft: interpolate(canFold ? foldProgress.value : 0, [0, 1], [0, GAP]) * (1 - expansion.value) }));
 
   useEffect(() => {
     if (user !== undefined) void loadLocker(user?.sub ?? null);
@@ -71,7 +87,6 @@ export default function LockerScreen() {
 
   const shown = useMemo(() => sortPeople(filterPeopleByName(people, query), sort), [people, query, sort]);
   const upcoming = useMemo(() => upcomingEvents(people)[0], [people]);
-  const selected = split ? people.find((p) => p.id === selectedId) : undefined;
   // Keep the mobile locker in a readable single-column list; the wider split pane may use two cards.
   const listContent = split ? listWidth - 32 : Math.min(width, layout.contentMax) - 40;
   const cards = split && listContent >= 320;
@@ -236,10 +251,15 @@ export default function LockerScreen() {
     );
 
   // Two panes: list | person (or the calendar when no one is selected).
-  const detailWidth = layout.atFold ? width - foldX - 14 : width - listWidth;
+  const detailWidth = expanded ? width : layout.atFold ? width - foldX - 14 : width - listWidth;
   return (
     <View style={{ flex: 1, flexDirection: "row", backgroundColor: colors.cream }}>
-      <Animated.View style={[{ borderRightWidth: 1, paddingTop: insets.top }, listPane]}>
+      <Animated.View
+        style={[{ borderRightWidth: 1, paddingTop: insets.top }, listPane]}
+        pointerEvents={expanded ? "none" : "auto"}
+        accessibilityElementsHidden={expanded}
+        importantForAccessibility={expanded ? "no-hide-descendants" : "auto"}
+      >
         <ScrollView
           keyboardShouldPersistTaps="handled"
           refreshControl={backendEnabled ? refresh : undefined}
@@ -252,7 +272,7 @@ export default function LockerScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: selected ? 0 : insets.top + 20, paddingBottom: insets.bottom + 30 + peekRoom }}>
         {selected ? (
           <Animated.View key={selected.id} entering={FadeIn.duration(220)}>
-            <PersonDetail person={selected} paneWidth={detailWidth} topInset={insets.top} onRemoved={() => router.setParams({ id: undefined })} />
+            <PersonDetail person={selected} paneWidth={detailWidth} topInset={insets.top + (canExpand && layout.short ? 56 : 0)} onRemoved={() => router.setParams({ id: undefined })} />
           </Animated.View>
         ) : (
           <View style={{ paddingHorizontal: 20, gap: 16 }}>
@@ -265,6 +285,22 @@ export default function LockerScreen() {
           </View>
         )}
       </ScrollView>
+      {canExpand && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={expanded ? t("restoreList") : t("expandDetail")}
+          accessibilityState={{ expanded }}
+          onPress={() => { tap(); setExpandedId(expanded ? undefined : selected.id); }}
+          style={({ pressed }) => [shadow, clayEdge, {
+            position: "absolute", top: insets.top + 8, left: 14, width: 44, height: 44,
+            borderRadius: 22, backgroundColor: colors.surface, alignItems: "center",
+            justifyContent: "center", opacity: pressed ? 0.75 : 1,
+          }]}
+        >
+          <ClayFace radius={22} depth={3} />
+          <Icon name={expanded ? "sidebar.left" : "arrow.up.left.and.arrow.down.right"} size={20} />
+        </Pressable>
+      )}
       {/* In the details pane, so it stays clear of the list and (on the Duo) the crease. */}
       <PicksPeek bottom={insets.bottom + 8} />
       </Animated.View>
