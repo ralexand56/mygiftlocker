@@ -54,6 +54,18 @@ The web and mobile apps run in **demo mode** out of the box: data is kept on the
 (localStorage on web, in-memory on mobile) and sign-in is simulated. To go live, deploy
 the Amplify backend — see [docs/architecture.md](docs/architecture.md#going-live-with-amplify).
 
+## Deploys
+
+**The live branch is `claude/elegant-knuth-eur0b8`.** A push to it deploys both the website
+(mygiftlockers.com) and the backend, through AWS Amplify Hosting (`amplify.yml`). There is no
+Vercel deployment.
+
+- Amplify Gen 2 ties the backend (database, Cognito user pool) to that branch. Connecting another
+  branch in Amplify creates a separate, empty backend.
+- `main` is a mirror: after each push to the live branch, fast-forward it with
+  `git push origin HEAD:main`. Amplify doesn't build `main`.
+- Other branches (for example `redesign/mobile-clay`) aren't deployed anywhere.
+
 ## Key flows (web)
 
 | Route | What it does |
