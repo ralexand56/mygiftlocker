@@ -112,9 +112,11 @@ active users, no overage billing). Ask before any of these: they reach testers' 
   Console, internal → closed testing (alpha) or production, which starts Google's review; in App Store Connect, add the
   build to an external TestFlight group or to an App Store version and submit it. Never promote or submit for review
   without the owner's go-ahead.
-- Cloud builds get `amplify_outputs.json` from the `AMPLIFY_OUTPUTS` file variable in the EAS production environment
-  (`apps/mobile/scripts/eas-outputs.mjs` fails the build without it), plus `EXPO_PUBLIC_AMAZON_TAG` / `_SOVRN_KEY`.
-  `scripts/eas-env-sync.sh` uploads them; rerun it when those files change.
+- Cloud builds upload the Mac's `apps/mobile/amplify_outputs.json` with the code: the root `.easignore` (EAS's
+  replacement for every `.gitignore`) leaves it in; it's too big for an EAS variable (4 KB cap). So start builds from
+  the Mac with live outputs; `apps/mobile/scripts/eas-outputs.mjs` fails a build without them. **When a `.gitignore`
+  changes, update `.easignore` to match**, and keep every key, password and `.env` rule in it. `EXPO_PUBLIC_AMAZON_TAG`
+  / `_SOVRN_KEY` are EAS variables: `scripts/eas-env-sync.sh` uploads them from `.env.local`.
 - Credentials live at Expo, added by the owner with `eas credentials` (never by Claude): the Android upload key
   (`~/.mgl-keys/mygiftlockers-upload.jks`), the Play service account `play-upload@my-gift-locker.iam.gserviceaccount.com`
   (key at `~/.mgl-keys/play-upload.json`, release to testing tracks only) and an App Store Connect API key.
