@@ -31,7 +31,7 @@ export function MyProfile() {
   return (
     <JoinFlow
       invite={{ ...SELF_INVITE, to: { name: user.hasName ? user.name : undefined } }}
-      self={{ initial: self ?? null, onSave: (p) => saveSelfProfile(user.sub, p), doneHref }}
+      self={{ editAvatar: true, initial: self ?? null, onSave: (p) => saveSelfProfile(user.sub, p, !!self), doneHref }}
     />
   );
 }

@@ -8,7 +8,8 @@
  * Someone who answers an invite and then creates an account gets those answers
  * as their profile: the invite flow keeps a copy in this browser until they sign in.
  */
-import { MAX_PERSON_PHOTOS, cleanGiftIdeas, cleanPayments, pastelFor, sharesFromAsk, type Person, type PublicInvite } from "@mgl/core";
+import { confirmProfileSave, MAX_PERSON_PHOTOS, cleanGiftIdeas, cleanPayments, pastelFor, sharesFromAsk, type Person, type PublicInvite } from "@mgl/core";
+import { currentTr } from "./i18n-current";
 import { connectProfile, syncMyProfile } from "./connections";
 import { api, backendEnabled, parseJson, unwrap } from "./amplify";
 import { readDB, update } from "./store";
@@ -39,7 +40,7 @@ export async function getSelfProfile(sub: string): Promise<Person | null> {
   };
 }
 
-export async function saveSelfProfile(sub: string, p: Person): Promise<void> {
+export async function saveSelfProfile(sub: string, p: Person, knownExisting = false): Promise<void> {
   if (!backendEnabled) {
     update((db) => ({ ...db, self: { ...p, id: "self" } }));
     return;
@@ -56,11 +57,16 @@ export async function saveSelfProfile(sub: string, p: Person): Promise<void> {
     payments: json(cleanPayments(p.payments)),
   };
   const c = api();
-  const { data: existing } = await c.models.SelfProfile.get({ ownerSub: sub });
-  const { errors } = existing ? await c.models.SelfProfile.update(fields) : await c.models.SelfProfile.create(fields);
-  if (errors?.length) throw new Error(errors[0]!.message);
-  // Connected lockers get the update; a failure here shouldn't undo the save.
-  await syncMyProfile().catch(() => {});
+  const model = c.models.SelfProfile;
+  const options = { selectionSet: ["ownerSub"] as const };
+  await confirmProfileSave(sub, {
+    exists: knownExisting,
+    lookup: () => model.get({ ownerSub: sub }, options),
+    write: (exists) => exists ? model.update(fields, options) : model.create(fields, options),
+    cancel: (request) => c.cancel(request, "Profile save timed out"),
+    unconfirmed: currentTr()("myProfile.unconfirmed"),
+    sync: syncMyProfile,
+  });
 }
 
 /** A saved gift list, validated. */

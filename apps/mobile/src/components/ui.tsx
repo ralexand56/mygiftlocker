@@ -1,4 +1,5 @@
 import { initials } from "@mgl/core";
+import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import { MATERIAL } from "@/lib/icons";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
@@ -48,8 +49,8 @@ export function Button({
       <Pressable
         accessibilityRole="button"
         disabled={disabled || busy}
-        onPressIn={() => (scale.value = reducedMotion ? 1 : withSpring(0.97, springs.snappy))}
-        onPressOut={() => (scale.value = reducedMotion ? 1 : withSpring(1, springs.snappy))}
+        onPressIn={() => scale.set(reducedMotion ? 1 : withSpring(0.97, springs.snappy))}
+        onPressOut={() => scale.set(reducedMotion ? 1 : withSpring(1, springs.snappy))}
         onPress={() => {
           tap();
           onPress();
@@ -153,8 +154,26 @@ export function ClayIcon({ name, tone = "mint", size = 46, color = colors.ink }:
   );
 }
 
+/** Keep the existing icon or initials underneath until the account image loads. */
+export function ProfilePhoto({ uri, size, children }: { uri?: string; size: number; children: ReactNode }) {
+  if (!uri) return <>{children}</>;
+  return (
+    <View pointerEvents="none" style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      {children}
+      <Image
+        key={uri}
+        source={{ uri }}
+        accessible={false}
+        contentFit="cover"
+        cachePolicy="memory"
+        style={{ position: "absolute", width: size, height: size, borderRadius: size / 2 }}
+      />
+    </View>
+  );
+}
+
 /** A compact, sculpted screen introduction. Text stays separate from the decoration. */
-export function ClayHero({ title, body, icon, tone = "aqua", children }: { title: string; body?: string; icon: SymbolViewProps["name"]; tone?: "aqua" | "sage" | "peach" | "mint" | "butter"; children?: ReactNode }) {
+export function ClayHero({ title, body, icon, artwork, tone = "aqua", children }: { title: string; artwork?: ReactNode; body?: string; icon: SymbolViewProps["name"]; tone?: "aqua" | "sage" | "peach" | "mint" | "butter"; children?: ReactNode }) {
   return (
     <Card tone={tone} style={{ borderRadius: 30, gap: 12, marginBottom: 4 }}>
       <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { borderRadius: 30, borderCurve: "continuous", overflow: "hidden" }]}>
@@ -170,7 +189,7 @@ export function ClayHero({ title, body, icon, tone = "aqua", children }: { title
           <Text style={[styles.h1, { fontSize: 28, lineHeight: 32 }]}>{title}</Text>
           {!!body && <Text style={[styles.body, { color: colors.ink }]}>{body}</Text>}
         </View>
-        <ClayIcon name={icon} tone="porcelain" size={66} />
+        {artwork ?? <ClayIcon name={icon} tone="porcelain" size={66} />}
       </View>
       {children}
     </Card>

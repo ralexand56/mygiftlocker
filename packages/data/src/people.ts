@@ -3,6 +3,7 @@
  * Same behavior as apps/web/lib/invites.ts and lib/self.ts (backend branch).
  */
 import {
+  confirmProfileSave,
   MAX_PERSON_PHOTOS,
   cleanGiftIdeas,
   cleanGifted,
@@ -13,7 +14,7 @@ import {
   type Locale,
   type Person,
 } from "@mgl/core";
-import { api, parseJson, unwrap } from "./client";
+import { api, parseJson, t, unwrap } from "./client";
 
 type PD = { month: number; day: number; year?: number | null } | null | undefined;
 const date = (d: PD) => (d ? { month: d.month, day: d.day, year: d.year ?? undefined } : undefined);
@@ -139,7 +140,7 @@ export async function getSelfProfile(sub: string): Promise<Person | null> {
 }
 
 /** Saves your own profile; connected lockers get the update. */
-export async function saveSelfProfile(sub: string, p: Person): Promise<void> {
+export async function saveSelfProfile(sub: string, p: Person, knownExisting = false): Promise<void> {
   const fields = {
     ownerSub: sub,
     name: p.name.trim().slice(0, 80) || "Me",
@@ -151,10 +152,16 @@ export async function saveSelfProfile(sub: string, p: Person): Promise<void> {
     payments: json(cleanPayments(p.payments)),
   };
   const c = api();
-  const { data: existing } = await c.models.SelfProfile.get({ ownerSub: sub });
-  const { errors } = existing ? await c.models.SelfProfile.update(fields) : await c.models.SelfProfile.create(fields);
-  if (errors?.length) throw new Error(errors[0]!.message);
-  await c.mutations.syncMyProfile().catch(() => {});
+  const model = c.models.SelfProfile;
+  const options = { selectionSet: ["ownerSub"] as const };
+  await confirmProfileSave(sub, {
+    exists: knownExisting,
+    lookup: () => model.get({ ownerSub: sub }, options),
+    write: (exists) => exists ? model.update(fields, options) : model.create(fields, options),
+    cancel: (request) => c.cancel(request, "Profile save timed out"),
+    unconfirmed: t("myProfile.unconfirmed"),
+    sync: () => c.mutations.syncMyProfile(),
+  });
 }
 
 /** Tells the backend which language to email in (reminders, codes). Best effort. */

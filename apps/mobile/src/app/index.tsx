@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LockerCalendar, PersonCard, PersonRow, SelfCard } from "@/components/LockerParts";
 import { ReminderPrompt } from "@/components/PhoneReminders";
 import { PersonDetail } from "@/components/PersonDetail";
-import { Button, Chips, Icon, Input, styles, tap } from "@/components/ui";
+import { Button, Chips, Icon, Input, ProfilePhoto, styles, tap } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
 import { useT, useTr } from "@/lib/i18n";
@@ -103,7 +103,9 @@ export default function LockerScreen() {
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={tr("common.account")} onPress={() => router.push("/settings")} style={[shadow, clayEdge, { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }]}>
         <ClayFace radius={24} depth={3} />
-        <Icon name="person.crop.circle" size={26} color={colors.ink} />
+        <ProfilePhoto uri={user?.picture} size={40}>
+          <Icon name="person.crop.circle" size={26} color={colors.ink} />
+        </ProfilePhoto>
       </Pressable>
     </Animated.View>
   );

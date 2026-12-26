@@ -1,5 +1,7 @@
 "use client";
 
+import { ProfilePhoto } from "@/components/ProfilePhoto";
+
 import {
   ALPHA_SIZES,
   FIT_LABELS,
@@ -187,7 +189,7 @@ export function JoinFlow({
   invite: PublicInvite;
   /** about: first name of the person being edited, when it isn't the user's own profile. */
   /** adding: a new card the owner fills in themselves; titles use the name they type. */
-  self?: { initial: Person | null; /** May return where to go next. */ onSave: (p: Person) => Promise<void | string>; doneHref?: string; about?: string; notice?: string; adding?: { title: string; save: string } };
+  self?: { editAvatar?: boolean; initial: Person | null; /** May return where to go next. */ onSave: (p: Person) => Promise<void | string>; doneHref?: string; about?: string; notice?: string; adding?: { title: string; save: string } };
 }) {
   const router = useRouter();
   const t = useTranslations("join");
@@ -356,7 +358,7 @@ export function JoinFlow({
             <section
               className="glass relative grid w-full overflow-hidden rounded-[36px] shadow-lift md:min-h-[620px] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]"
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement) && canContinue && step.id !== "review") {
+                if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLTextAreaElement) && canContinue && step.id !== "review") {
                   e.preventDefault();
                   go(1);
                 }
@@ -372,6 +374,7 @@ export function JoinFlow({
                       <p className="font-display text-sm tabular-nums text-ink-soft">
                         <span className="text-2xl font-semibold text-ink">{counter(index + 1)}</span> / {counter(steps.length)}
                       </p>
+                      {step.id === "welcome" && self?.editAvatar && user && <ProfilePhoto user={user} size={64} />}
                       {isSizeStep(step.id) && <SystemToggle value={sys} onChange={setSys} />}
                     </motion.div>
                     <motion.p custom={dir} variants={line} className="text-sm font-extrabold tracking-wide text-rose uppercase">

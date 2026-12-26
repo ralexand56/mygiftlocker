@@ -242,6 +242,9 @@
     "channel": "Lembretes de aniversários e datas festivas"
   },
   "myProfile": {
+    "changePhoto": "Alterar foto do perfil",
+    "photoError": "Não foi possível atualizar a foto. Tente novamente.",
+    "unconfirmed": "Não foi possível confirmar o salvamento. Suas alterações continuam aqui. Verifique a conexão e tente novamente.",
     "title": "Meu perfil",
     "signInBody": "Entre para adicionar seus próprios tamanhos e desejos.",
     "signIn": "Entrar",
@@ -489,6 +492,7 @@
       "emailHint": "Vamos enviar o pedido por e-mail. Nunca mostramos se alguém tem conta.",
       "sendRequest": "Enviar pedido"
     },
+    "restoreWindow": "Restaurar janela",
     "expandDetail": "Expandir perfil",
     "restoreList": "Mostrar lista de pessoas",
     "pickSomeone": "Escolha alguém para ver tamanhos e datas."

@@ -24,7 +24,7 @@ import { useUser } from "@/lib/auth";
 import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
 import { ClayFace } from "./ClayArt";
 import { GiftLock } from "./GiftLock";
-import { Avatar, Button, Icon, Tag, styles, tap } from "./ui";
+import { Avatar, Button, Icon, ProfilePhoto, Tag, styles, tap } from "./ui";
 
 /**
  * One person as a card in the two-column locker grid: their color on top, sizes as chips, the next
@@ -164,6 +164,7 @@ export function PersonRow({ person: p, selected, onOpen, compact }: { person: Pe
 /** Your own profile: shared into gift exchanges, never part of your reminders. */
 /** `stacked`: button under the text, for narrow panes. */
 export function SelfCard({ self, stacked }: { self: Person | null; stacked?: boolean }) {
+  const user = useUser();
   const t = useT("locker.self");
   const tg = useT("gifts");
   const tr = useTr();
@@ -172,7 +173,9 @@ export function SelfCard({ self, stacked }: { self: Person | null; stacked?: boo
     <View style={{ backgroundColor: colors.surface, borderRadius: 24, borderCurve: "continuous", ...clayEdge, ...shadow, padding: 14, gap: 10 }}>
       <ClayFace radius={24} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <Avatar name={self?.name ?? "Me"} color={colors.lavender} size={42} />
+        <ProfilePhoto uri={user?.picture} size={42}>
+          <Avatar name={self?.name ?? user?.name ?? "Me"} color={colors.lavender} size={42} />
+        </ProfilePhoto>
         <View style={{ flex: 1 }}>
           <Text style={styles.strong}>{self ? t("title") : t("addTitle")}</Text>
           <Text style={[styles.body, { fontSize: 13 }]} numberOfLines={stacked ? 3 : 2}>

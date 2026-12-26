@@ -242,6 +242,9 @@
     "channel": "Recordatorios de cumpleaños y fiestas"
   },
   "myProfile": {
+    "changePhoto": "Cambiar foto de perfil",
+    "photoError": "No pudimos actualizar tu foto. Inténtalo de nuevo.",
+    "unconfirmed": "No pudimos confirmar que se guardaran los cambios. Siguen aquí. Revisa tu conexión e inténtalo de nuevo.",
     "title": "Mi perfil",
     "signInBody": "Inicia sesión para agregar tus propias tallas y deseos.",
     "signIn": "Iniciar sesión",
@@ -489,6 +492,7 @@
       "emailHint": "Le enviaremos la solicitud por correo. Nunca mostramos si alguien tiene cuenta.",
       "sendRequest": "Enviar solicitud"
     },
+    "restoreWindow": "Restaurar ventana",
     "expandDetail": "Ampliar perfil",
     "restoreList": "Mostrar lista de personas",
     "pickSomeone": "Elige a alguien para ver sus tallas y fechas."

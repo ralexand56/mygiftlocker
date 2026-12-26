@@ -110,7 +110,7 @@ export async function removePerson(p: Person): Promise<void> {
 }
 
 export async function saveSelf(sub: string, p: Person): Promise<void> {
-  if (backendEnabled) await saveSelfProfile(sub, p);
+  if (backendEnabled) await saveSelfProfile(sub, p, state.loadedFor === sub && state.self !== null);
   setState({ self: { ...p, id: "self" } });
 }
 
