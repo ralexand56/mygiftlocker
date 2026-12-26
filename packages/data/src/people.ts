@@ -3,6 +3,7 @@
  * Same behavior as apps/web/lib/invites.ts and lib/self.ts (backend branch).
  */
 import {
+  confirmProfileSave,
   MAX_PERSON_PHOTOS,
   cleanGiftIdeas,
   cleanGifted,
@@ -138,8 +139,6 @@ export async function getSelfProfile(sub: string): Promise<Person | null> {
   };
 }
 
-const pendingSyncs = new Map<string, Promise<void>>();
-
 /** Saves your own profile; connected lockers get the update. */
 export async function saveSelfProfile(sub: string, p: Person, knownExisting = false): Promise<void> {
   const fields = {
@@ -153,46 +152,15 @@ export async function saveSelfProfile(sub: string, p: Person, knownExisting = fa
     payments: json(cleanPayments(p.payments)),
   };
   const c = api();
-  // An absent cached profile can also mean loading failed. Check before creating.
-  const fieldsOnly = { selectionSet: ["ownerSub"] as const };
-  // Share one deadline across lookup and write. A late lookup must never start
-  // a mutation after the user has been offered a retry.
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let active: Promise<unknown> | undefined;
-  const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      reject(new Error(t("myProfile.unconfirmed")));
-      if (active) c.cancel(active, "Profile save timed out");
-    }, 15_000);
-  });
-  function waitFor<T>(request: Promise<T>) {
-    active = request;
-    return Promise.race([request, deadline]);
-  }
-  try {
-    let exists = knownExisting;
-    if (!exists) {
-      const lookup = await waitFor(c.models.SelfProfile.get({ ownerSub: sub }, fieldsOnly));
-      if (lookup.errors?.length) throw new Error(lookup.errors[0]!.message);
-      exists = !!lookup.data;
-    }
-    const result = await waitFor(exists
-      ? c.models.SelfProfile.update(fields, fieldsOnly)
-      : c.models.SelfProfile.create(fields, fieldsOnly));
-    if (result.errors?.length) throw new Error(result.errors[0]!.message);
-    if (result.data?.ownerSub !== sub) throw new Error(t("myProfile.unconfirmed"));
-  } finally {
-    clearTimeout(timer);
-  }
-
-  // The write is confirmed. Sync reads the latest profile on the server. Serialize
-  // rapid edits so an older sync cannot finish last and overwrite newer wishes.
-  const sync = async () => { await c.mutations.syncMyProfile(); };
-  const previous = pendingSyncs.get(sub);
-  const pending = (previous ? previous.then(sync) : sync()).catch(() => {});
-  pendingSyncs.set(sub, pending);
-  void pending.then(() => {
-    if (pendingSyncs.get(sub) === pending) pendingSyncs.delete(sub);
+  const model = c.models.SelfProfile;
+  const options = { selectionSet: ["ownerSub"] as const };
+  await confirmProfileSave(sub, {
+    exists: knownExisting,
+    lookup: () => model.get({ ownerSub: sub }, options),
+    write: (exists) => exists ? model.update(fields, options) : model.create(fields, options),
+    cancel: (request) => c.cancel(request, "Profile save timed out"),
+    unconfirmed: t("myProfile.unconfirmed"),
+    sync: () => c.mutations.syncMyProfile(),
   });
 }
 

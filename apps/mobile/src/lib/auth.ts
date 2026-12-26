@@ -3,9 +3,10 @@
  * Google through Cognito's hosted page, which returns to mygiftlocker://auth. Demo mode simulates it.
  * Mirrors apps/web/lib/auth.ts.
  */
+import { avatarPath } from "@mgl/core";
 import { setMyLocale } from "@mgl/data";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { backendEnabled } from "./amplify";
+import { useEffect, useSyncExternalStore } from "react";
+import { backendEnabled, photosEnabled } from "./amplify";
 import { currentLocale, currentTr } from "./i18n";
 
 export interface User {
@@ -42,7 +43,70 @@ const set = (u: User | null) => {
   user = u;
   listeners.forEach((l) => l());
 };
-export const reloadUser = () => loadUser().then(set);
+// A missing custom photo is normal. Do not delay login or replace a newer upload.
+let revision = 0;
+export async function reloadUser() {
+  const ticket = ++revision;
+  const next = await loadUser();
+  if (ticket !== revision) return;
+  if (next && user?.sub === next.sub && user.picture?.startsWith("data:")) next.picture = user.picture;
+  set(next);
+  if (!next || !photosEnabled) return;
+  void readAvatar().then((picture) => {
+    if (ticket === revision && user?.sub === next.sub) set({ ...user, picture });
+  }).catch(() => {});
+}
+
+function imageDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Invalid image"));
+    reader.onerror = reader.onabort = () => reject(new Error("Cannot read image"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function readAvatar() {
+  const { downloadData } = await import("aws-amplify/storage");
+  const { body } = await downloadData({ path: avatarPath }).result;
+  return imageDataUrl(await body.blob());
+}
+
+export async function changeAvatar(sub: string) {
+  const picker = await import("expo-image-picker");
+  const result = await picker.launchImageLibraryAsync({
+    mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 1,
+  });
+  if (result.canceled || user?.sub !== sub) return;
+  const asset = result.assets[0];
+  if (!asset) return;
+  const { manipulateAsync, SaveFormat } = await import("expo-image-manipulator");
+  const side = Math.min(asset.width, asset.height);
+  const photo = await manipulateAsync(asset.uri, [
+    { crop: { originX: Math.floor((asset.width - side) / 2), originY: Math.floor((asset.height - side) / 2), width: side, height: side } },
+    { resize: { width: Math.min(side, 512) } },
+  ], { compress: 0.85, format: SaveFormat.JPEG, base64: true });
+  const data = await (await fetch(photo.uri)).arrayBuffer();
+  const { uploadData } = await import("aws-amplify/storage");
+  if (user?.sub !== sub || !photo.base64) return;
+  const task = uploadData({
+    path: ({ identityId }) => {
+      if (user?.sub !== sub) throw new Error("Account changed");
+      return avatarPath({ identityId });
+    },
+    data, options: { contentType: "image/jpeg", cacheControl: "private, no-store" },
+  });
+  const timer = setTimeout(() => task.cancel(), 30_000);
+  try {
+    await task.result;
+    if (user?.sub === sub) {
+      ++revision;
+      set({ ...user, picture: "data:image/jpeg;base64," + photo.base64 });
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 let started = false;
 function start() {
@@ -174,5 +238,6 @@ export async function saveDisplayName(name: string): Promise<void> {
 
 export async function signOut(): Promise<void> {
   if (backendEnabled) await (await auth()).signOut();
+  ++revision;
   set(null);
 }

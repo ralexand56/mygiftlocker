@@ -14,6 +14,7 @@ export const authMode: "amplify" | "demo" = backendEnabled ? "amplify" : "demo";
 export interface User {
   sub: string;
   email?: string;
+  picture?: string;
   /** Display name; falls back to the email's local part when the user hasn't set one. */
   name: string;
   /** False for email-code users who haven't told us their name yet (Google supplies one). */
@@ -31,7 +32,8 @@ async function loadUser(): Promise<User | null> {
     const attrs = await a.fetchUserAttributes().catch(() => ({}) as Record<string, string>);
     const email = attrs.email;
     const name = attrs.name?.trim();
-    return { sub: u.userId, email, name: name || email?.split("@")[0] || "You", hasName: !!name };
+    const picture = attrs.picture?.trim();
+    return { sub: u.userId, email, picture: picture?.startsWith("https://") ? picture : undefined, name: name || email?.split("@")[0] || "You", hasName: !!name };
   } catch {
     return null;
   }

@@ -242,6 +242,8 @@
     "channel": "Rappels d’anniversaires et de fêtes"
   },
   "myProfile": {
+    "changePhoto": "Changer la photo de profil",
+    "photoError": "Impossible de modifier votre photo. Réessayez.",
     "unconfirmed": "Enregistrement non confirmé. Vos modifications sont toujours ici. Vérifiez votre connexion et réessayez.",
     "title": "Mon profil",
     "signInBody": "Connectez-vous pour ajouter vos propres tailles et souhaits.",
@@ -490,6 +492,7 @@
       "emailHint": "Nous lui enverrons la demande par e-mail. Nous n’indiquons jamais si quelqu’un a un compte.",
       "sendRequest": "Envoyer la demande"
     },
+    "restoreWindow": "Restaurer la fenêtre",
     "expandDetail": "Agrandir le profil",
     "restoreList": "Afficher la liste des personnes",
     "pickSomeone": "Choisissez quelqu'un pour voir ses tailles et ses dates."

@@ -8,24 +8,46 @@ export function LogoMark({ size = 48 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64" fill="none" accessibilityElementsHidden importantForAccessibility="no">
       <Defs>
-        <LinearGradient id={`${id}b`} x1="8" y1="22" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-          <Stop stopColor="#FBD3E3" />
-          <Stop offset="1" stopColor="#D9C8FF" />
+        <LinearGradient id={`${id}body`} x1="0%" y1="0%" x2="25%" y2="100%">
+          <Stop offset="0%" stopColor="#e2f0e8" />
+          <Stop offset="28%" stopColor="#b1d1c5" />
+          <Stop offset="82%" stopColor="#94b8ac" />
+          <Stop offset="100%" stopColor="#72998b" />
         </LinearGradient>
-        <LinearGradient id={`${id}r`} x1="32" y1="4" x2="32" y2="60" gradientUnits="userSpaceOnUse">
-          <Stop stopColor="#FFC9A8" />
-          <Stop offset="1" stopColor="#FF9FBF" />
+        <LinearGradient id={`${id}lid`} x1="0%" y1="0%" x2="25%" y2="100%">
+          <Stop offset="0%" stopColor="#fffaf0" />
+          <Stop offset="28%" stopColor="#f9e6d1" />
+          <Stop offset="82%" stopColor="#efd2b4" />
+          <Stop offset="100%" stopColor="#cfa989" />
+        </LinearGradient>
+        <LinearGradient id={`${id}ribbon`} x1="0%" y1="0%" x2="25%" y2="100%">
+          <Stop offset="0%" stopColor="#c6d6ac" />
+          <Stop offset="28%" stopColor="#96b78b" />
+          <Stop offset="82%" stopColor="#759a72" />
+          <Stop offset="100%" stopColor="#50765b" />
+        </LinearGradient>
+        <LinearGradient id={`${id}knot`} x1="0%" y1="0%" x2="25%" y2="100%">
+          <Stop offset="0%" stopColor="#dce7c4" />
+          <Stop offset="28%" stopColor="#aec697" />
+          <Stop offset="82%" stopColor="#89a77a" />
+          <Stop offset="100%" stopColor="#53785e" />
         </LinearGradient>
       </Defs>
-      <Rect x="7" y="24" width="50" height="35" rx="11" fill={`url(#${id}b)`} />
-      <Path d="M7 33.5h50" stroke="#fff" strokeOpacity={0.7} strokeWidth={1.6} />
-      <Path d="M14 40h9M14 45h9M14 50h9" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeOpacity={0.9} />
-      <Circle cx="45" cy="43" r="3" fill="#7A5AA6" />
-      <Path d="M43.6 44.5h2.8l.9 5.5h-4.6z" fill="#7A5AA6" />
-      <Rect x="28.5" y="24" width="7" height="35" fill={`url(#${id}r)`} />
-      <Path d="M15 24 L19.5 9.5 Q21 6 23.6 8.6 L32 19 L40.4 8.6 Q43 6 44.5 9.5 L49 24" stroke="#E9779F" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M15 24 L19.5 9.5 Q21 6 23.6 8.6 L32 19 L40.4 8.6 Q43 6 44.5 9.5 L49 24" stroke={`url(#${id}r)`} strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round" />
-      <Circle cx="32" cy="21" r="4.2" fill="#E9779F" />
+      <Rect x="7" y="27" width="50" height="34" rx="10" fill="#507864" />
+      <Rect x="7" y="26" width="50" height="33.5" rx="10" fill={`url(#${id}body)`} />
+      <Rect x="27" y="30" width="10" height="30" rx="2" fill="#53765d" />
+      <Rect x="27" y="30" width="9" height="29.5" rx="2" fill={`url(#${id}ribbon)`} />
+      <Path d="M13.5 41h8M13.5 46h8M13.5 51h8" stroke="#d8e7db" strokeWidth="2.7" strokeLinecap="round" />
+      <Path d="M13.5 40h8M13.5 45h8M13.5 50h8" stroke="#507869" strokeWidth="2.7" strokeLinecap="round" />
+      <Path d="M44.5 45.5a4 4 0 1 1 4 0l1.5 6h-7z" fill="#355548" />
+      <Path d="M32 22C26 1 12 2 13 12Q14 22 32 22ZM32 22C38 1 52 2 51 12Q50 22 32 22Z" stroke="#486c51" strokeWidth="7" strokeLinejoin="round" />
+      <Path d="M32 21C26 0 12 1 13 11Q14 21 32 21ZM32 21C38 0 52 1 51 11Q50 21 32 21Z" stroke={`url(#${id}ribbon)`} strokeWidth="6" strokeLinejoin="round" />
+      <Rect x="6" y="22" width="52" height="13" rx="6" fill="#496a52" fillOpacity="0.35" />
+      <Rect x="4" y="20" width="56" height="13" rx="6" fill="#bb977d" />
+      <Rect x="4" y="19" width="56" height="12.5" rx="6" fill={`url(#${id}lid)`} />
+      <Rect x="26" y="19" width="12" height="14" rx="2" fill={`url(#${id}knot)`} />
+      <Circle cx="32" cy="19" r="6" fill="#547657" />
+      <Circle cx="32" cy="18" r="5.5" fill={`url(#${id}knot)`} />
     </Svg>
   );
 }

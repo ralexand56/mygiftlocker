@@ -1,5 +1,7 @@
 "use client";
 
+import { ProfilePhoto } from "@/components/ProfilePhoto";
+
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -44,6 +46,7 @@ export function Account() {
         <ArrowLeft className="h-4 w-4" /> {tc("myLocker")}
       </a>
       <Card className="p-7">
+        {user && <ProfilePhoto user={user} size={76} />}
         <h1 className="font-display text-3xl font-semibold">{t("section")}</h1>
         {user?.email && <p className="mt-1 text-sm text-ink-soft">{user.email}</p>}
         {!asking ? (

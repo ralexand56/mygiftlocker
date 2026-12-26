@@ -1,3 +1,4 @@
+import { PhotoEditor } from "@/components/PhotoEditor";
 import { pastelFor } from "@mgl/core";
 import { Stack, router, useNavigation } from "expo-router";
 import { useRef, useState } from "react";
@@ -68,7 +69,7 @@ export default function MeScreen() {
           </>
         }
       >
-        <ClayHero title={t("title")} body={ts("addBody")} icon="person" tone="sage" picture={user?.picture} />
+        <ClayHero title={t("title")} body={ts("addBody")} icon="person" tone="sage" artwork={<PhotoEditor />} />
         <PersonForm value={value} onChange={(next) => { latest.current = next; setValue(next); }} self />
       </Sheet>
     </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { ProfilePhoto } from "@/components/ProfilePhoto";
+
 import {
   HOLIDAYS,
   PAYMENT_APPS,
@@ -38,7 +40,7 @@ import {
   type Person,
 } from "@mgl/core";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { Baby, Check, Trash2, ImagePlus, Sparkles, Wallet, CalendarHeart, Copy, ExternalLink, Gift, Link2, Lock, MessageCircle, Share2, Unlink, MapPin, Pencil, Plus, Ruler, Search, UserPlus, UserRound, X } from "lucide-react";
+import { Maximize2, Minimize2, Baby, Check, Trash2, ImagePlus, Sparkles, Wallet, CalendarHeart, Copy, ExternalLink, Gift, Link2, Lock, MessageCircle, Share2, Unlink, MapPin, Pencil, Plus, Ruler, Search, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ClayGift } from "@/components/ClayGift";
 import { Avatar, Button, ChipGroup, inputCls } from "@/components/ui";
@@ -79,6 +81,7 @@ export function Locker() {
   const [edits, setEdits] = useState<Record<string, Partial<Person>>>({});
   const people = useMemo(() => basePeople.map((p) => (edits[p.id] ? { ...p, ...edits[p.id] } : p)), [basePeople, edits]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const cards = useWideScreen();
   const [holidaysOpen, setHolidaysOpen] = useState(false);
 
@@ -117,10 +120,20 @@ export function Locker() {
 
   useEffect(() => {
     // The gift finder sits on top of the card and closes first.
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector("[data-gift-finder]") && setOpenId(null);
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector("[data-gift-finder]")) return;
+      if (expanded) setExpanded(false);
+      else setOpenId(null);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, expanded]);
 
   if (authMode === "amplify" && user === null)
     return (
@@ -267,27 +280,38 @@ export function Locker() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                onClick={() => setOpenId(null)}
+                onClick={() => { setExpanded(false); setOpenId(null); }}
               />
-              <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">
+              <div className="pointer-events-none fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] place-items-center">
                 <motion.article
                   layoutId={`card-${open.id}`}
                   transition={hero}
-                  className="pointer-events-auto relative max-h-[92dvh] w-full max-w-5xl overflow-y-auto bg-cream shadow-lift md:overflow-hidden"
-                  style={{ borderRadius: 32 }}
+                  className={`pointer-events-auto relative overflow-y-auto bg-cream shadow-lift motion-safe:transition-[width,max-height,border-radius] motion-safe:duration-300 md:overflow-hidden ${expanded ? "max-h-dvh w-full" : "max-h-[92dvh] w-[min(64rem,calc(100%_-_2rem))]"}`}
+                  style={{ borderRadius: expanded ? 0 : 32 }}
                   role="dialog"
                   aria-modal
                   aria-label={open.name}
                 >
+                  <button
+                    type="button"
+                    className="clay-control absolute top-4 right-16 z-10 grid size-10 place-items-center rounded-full"
+                    aria-label={t(expanded ? "restoreWindow" : "expandDetail")}
+                    aria-expanded={expanded}
+                    onClick={() => setExpanded(v => !v)}
+                  >
+                    {expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+                  </button>
                   <PersonDetail
+                    expanded={expanded}
                     person={open}
-                    onClose={() => setOpenId(null)}
+                    onClose={() => { setExpanded(false); setOpenId(null); }}
                     onSaveOwner={(changes) => saveOwner(open.id, changes)}
                     onToggleGift={(e) => toggleGift(open, e)}
                     onConnectionChanged={reloadPeople}
                     onLocalChange={(changes) => patchLocal(open.id, changes)}
                     onRemove={async () => {
                       await removeLockerPerson(open);
+                      setExpanded(false);
                       setOpenId(null);
                       reloadPeople();
                     }}
@@ -516,9 +540,7 @@ function SelfCard({ self: loaded }: { self: Person | null }) {
   return (
     <div className="mb-5 glass rounded-3xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-4">
-        <span className="grid h-12 w-12 shrink-0 place-items-center clay-mint rounded-full">
-          <UserRound className="h-6 w-6" />
-        </span>
+        {user && <ProfilePhoto user={user} />}
         <div className="min-w-0 flex-1 basis-56">
           <p className="font-bold">
             {self ? t("self.title") : t("self.addTitle")}
@@ -572,6 +594,7 @@ function SelfCard({ self: loaded }: { self: Person | null }) {
 type OwnerChanges = OwnerFields;
 
 function PersonDetail({
+  expanded,
   person: p,
   onClose,
   onSaveOwner,
@@ -582,6 +605,7 @@ function PersonDetail({
 }: {
   person: Person;
   onClose: () => void;
+  expanded: boolean;
   onSaveOwner: (changes: OwnerChanges) => Promise<void>;
   onToggleGift: (e: UpcomingEvent) => void;
   onConnectionChanged: () => void;
@@ -614,13 +638,13 @@ function PersonDetail({
   const item = { hidden: { opacity: 0, x: 48 }, show: { opacity: 1, x: 0, transition: { duration: 0.7, ease: EASE } } };
 
   return (
-    <div className="relative grid md:h-[min(720px,92dvh)] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className={`relative grid motion-safe:transition-[height] motion-safe:duration-300 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] ${expanded ? "min-h-dvh md:h-dvh" : "md:h-[min(720px,92dvh)]"}`}>
       <button onClick={onClose} className="absolute top-4 right-4 z-10 grid h-10 w-10 place-items-center rounded-full clay-control" aria-label={t("close")}>
         <X className="h-5 w-5" />
       </button>
 
-      <div className="relative flex flex-col items-center justify-center overflow-hidden px-7 py-12 text-center">
-        <motion.div layoutId={`bg-${p.id}`} className="absolute inset-0" style={{ background: `radial-gradient(110% 80% at 30% 20%, #FCF3E7, ${p.color} 60%)` }} />
+      <div className="relative flex flex-col items-center justify-center-safe overflow-y-auto px-7 pt-16 pb-12 text-center">
+        <motion.div layoutId={`bg-${p.id}`} className="absolute inset-0" style={{ background: `radial-gradient(115% 90% at 25% 10%, #FCF3E7, color-mix(in srgb, ${p.color} 40%, #D4E3D1) 85%)` }} />
         <span className="clay absolute top-[14%] left-[14%] h-8 w-8" style={{ ["--clay" as string]: "#F9EFE2" }} />
         <span className="clay absolute right-[16%] bottom-[18%] h-5 w-5" style={{ ["--clay" as string]: "#A7C8C7" }} />
         <motion.div layoutId={`avatar-${p.id}`} transition={hero} className="relative drop-shadow-[0_24px_30px_rgba(120,90,90,0.25)]">
@@ -635,13 +659,13 @@ function PersonDetail({
           onClick={() => setFinding(true)}
           whileHover={{ y: -3, scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
-          className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-rose to-plum px-6 py-3 font-bold text-white shadow-lift"
+          className="relative mt-5 inline-flex items-center gap-2 rounded-full clay-primary px-6 py-3 font-bold"
         >
           <Sparkles className="h-4 w-4" /> {p.giftIdeas ? tg("open") : tg("find")}
         </motion.button>
         <a
           href={`/locker/edit?id=${encodeURIComponent(p.id)}`}
-          className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/70 px-4 py-2 text-sm font-bold text-ink ring-1 ring-lavender/50 hover:bg-white"
+          className="relative mt-3 inline-flex items-center gap-1.5 rounded-full clay-control px-4 py-2 text-sm font-bold text-ink"
         >
           <Pencil className="h-3.5 w-3.5" /> {t("edit")}
         </a>
@@ -649,7 +673,7 @@ function PersonDetail({
         {connectionsEnabled && p.kind === "adult" && <ConnectionPanel person={p} onChanged={onConnectionChanged} />}
       </div>
 
-      <div className="relative bg-surface px-7 pt-8 pb-10 md:overflow-y-auto md:px-10 md:pt-14">
+      <div className="relative bg-surface px-7 pt-8 pb-10 md:overflow-y-auto md:px-10 md:pt-20">
         <motion.div variants={stagger} initial="hidden" animate="show" className="grid gap-6">
           {isStale(p) && (
             <motion.div variants={item} className="flex items-center gap-3 rounded-2xl bg-butter/70 p-4 text-sm">
@@ -663,7 +687,7 @@ function PersonDetail({
               {sizes
                 .filter(([, v]) => v)
                 .map(([k, v]) => (
-                  <div key={k} className="rounded-2xl bg-white p-3 shadow-soft">
+                  <div key={k} className="rounded-2xl clay-control p-3">
                     <p className="text-xs font-bold text-ink-soft">{k}</p>
                     <p className="font-display text-xl font-semibold">{v}</p>
                   </div>
@@ -687,7 +711,7 @@ function PersonDetail({
                   ] as const
                 ).map(([label, d, verb]) =>
                   d ? (
-                    <div key={label} className="rounded-2xl bg-white p-4 shadow-soft">
+                    <div key={label} className="rounded-2xl clay-control p-4">
                       <p className="text-xs font-bold text-ink-soft">{label}</p>
                       <p className="font-display text-xl font-semibold">{formatPartialDate(d, tr)}</p>
                       <p className="text-sm text-ink-soft">
@@ -708,7 +732,7 @@ function PersonDetail({
                 {comingUp.map((e) => {
                   const done = isGifted(p, e);
                   return (
-                    <li key={`${e.kind}-${e.label}`} className={`flex items-center gap-3 rounded-2xl bg-white p-3 shadow-soft transition-opacity ${done ? "opacity-80" : ""}`}>
+                    <li key={`${e.kind}-${e.label}`} className={`flex items-center gap-3 rounded-2xl clay-control p-3 transition-opacity ${done ? "opacity-80" : ""}`}>
                       <EventIcon kind={e.kind} holidayId={e.holidayId} className="h-4 w-4 text-rose" />
                       <span className="min-w-0 flex-1">
                         <span className={`block font-bold ${done ? "text-ink-soft line-through decoration-rose/60" : ""}`}>{eventLabel(e, tr)}</span>
@@ -737,7 +761,7 @@ function PersonDetail({
           {p.address && (
             <motion.section variants={item}>
               <SectionTitle icon={MapPin}>{t("shipTo")}</SectionTitle>
-              <div className="relative rounded-2xl bg-white p-4 shadow-soft">
+              <div className="relative rounded-2xl clay-control p-4">
                 <address className="pr-24 not-italic">
                   {[p.name, ...formatAddress(p.address, "US", tr)].map((line, i) => (
                     <span key={i} className="block">
@@ -760,7 +784,7 @@ function PersonDetail({
           {p.favorites && (
             <motion.section variants={item}>
               <SectionTitle icon={Gift}>{t("favorites")}</SectionTitle>
-              <div className="rounded-2xl bg-white p-4 shadow-soft">
+              <div className="rounded-2xl clay-control p-4">
                 {p.favorites.likes && <p>{p.favorites.likes}</p>}
                 {p.favorites.teams && <p className="mt-2 text-sm">🏟️ {t("teams", { v: p.favorites.teams })}</p>}
                 {!!p.favorites.colors?.length && <ColorChips colors={p.favorites.colors} className="mt-2" />}
@@ -871,7 +895,7 @@ function OwnerSection({ person: p, onSave }: { person: Person; onSave: (changes:
   return (
     <>
       <SectionTitle icon={Lock}>{t("title")}</SectionTitle>
-      <div className="rounded-2xl bg-white p-4 shadow-soft">
+      <div className="rounded-2xl clay-control p-4">
         <p className="text-sm font-bold text-ink-soft">{t("holidaysFor", { name: p.name.split(" ")[0]! })}</p>
         <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("holidays")}>
           {HOLIDAYS.map((h) => {
@@ -885,7 +909,7 @@ function OwnerSection({ person: p, onSave }: { person: Person; onSave: (changes:
                 onClick={() => toggle(h.id)}
                 title={holidayWhen(h.id, tr)}
                 className={`rounded-full px-3.5 py-2 text-sm font-bold transition-colors ${
-                  on ? "bg-gradient-to-br from-rose to-plum text-white shadow-lift" : "bg-cream text-ink ring-1 ring-lavender/60 hover:bg-white"
+                  on ? "clay-primary" : "clay-control text-ink"
                 }`}
               >
                 {h.emoji} {holidayName(h.id, tr)}
@@ -969,7 +993,7 @@ function MoneyGifts({ handles }: { handles: PaymentHandles }) {
         const handle = handles[app]!;
         const link = paymentLink(app, handle);
         return (
-          <li key={app} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-soft">
+          <li key={app} className="flex items-center gap-3 rounded-2xl clay-control p-3">
             <span className="w-24 shrink-0 text-sm font-bold">{PAYMENT_APP_NAMES[app]}</span>
             <span className="min-w-0 flex-1 truncate text-sm text-ink-soft select-all">{paymentHandleLabel(app, handle)}</span>
             {link ? (

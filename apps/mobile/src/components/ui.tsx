@@ -49,8 +49,8 @@ export function Button({
       <Pressable
         accessibilityRole="button"
         disabled={disabled || busy}
-        onPressIn={() => (scale.value = reducedMotion ? 1 : withSpring(0.97, springs.snappy))}
-        onPressOut={() => (scale.value = reducedMotion ? 1 : withSpring(1, springs.snappy))}
+        onPressIn={() => scale.set(reducedMotion ? 1 : withSpring(0.97, springs.snappy))}
+        onPressOut={() => scale.set(reducedMotion ? 1 : withSpring(1, springs.snappy))}
         onPress={() => {
           tap();
           onPress();
@@ -173,7 +173,7 @@ export function ProfilePhoto({ uri, size, children }: { uri?: string; size: numb
 }
 
 /** A compact, sculpted screen introduction. Text stays separate from the decoration. */
-export function ClayHero({ title, body, icon, picture, tone = "aqua", children }: { title: string; picture?: string; body?: string; icon: SymbolViewProps["name"]; tone?: "aqua" | "sage" | "peach" | "mint" | "butter"; children?: ReactNode }) {
+export function ClayHero({ title, body, icon, artwork, tone = "aqua", children }: { title: string; artwork?: ReactNode; body?: string; icon: SymbolViewProps["name"]; tone?: "aqua" | "sage" | "peach" | "mint" | "butter"; children?: ReactNode }) {
   return (
     <Card tone={tone} style={{ borderRadius: 30, gap: 12, marginBottom: 4 }}>
       <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { borderRadius: 30, borderCurve: "continuous", overflow: "hidden" }]}>
@@ -189,9 +189,7 @@ export function ClayHero({ title, body, icon, picture, tone = "aqua", children }
           <Text style={[styles.h1, { fontSize: 28, lineHeight: 32 }]}>{title}</Text>
           {!!body && <Text style={[styles.body, { color: colors.ink }]}>{body}</Text>}
         </View>
-        <ProfilePhoto uri={picture} size={66}>
-          <ClayIcon name={icon} tone="porcelain" size={66} />
-        </ProfilePhoto>
+        {artwork ?? <ClayIcon name={icon} tone="porcelain" size={66} />}
       </View>
       {children}
     </Card>

@@ -22,3 +22,4 @@ export * from "./picks";
 export * from "./connectEmail";
 export * from "./contacts";
 export * from "./askDetails";
+export * from "./profile";

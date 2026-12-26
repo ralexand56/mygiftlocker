@@ -1,5 +1,7 @@
 "use client";
 
+import { ProfilePhoto } from "@/components/ProfilePhoto";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -24,6 +26,9 @@ export function AuthButton() {
 
   return (
     <span className="flex items-center gap-1">
+      <Link href="/locker/me" aria-label={t("account")} className="hidden rounded-full md:block">
+        <ProfilePhoto user={user} size={32} editable={false} />
+      </Link>
       <span className="hidden max-w-[12rem] truncate px-2 text-ink md:block" title={user.email}>
         {user.hasName ? user.name.split(" ")[0] : t("account")}
       </span>
