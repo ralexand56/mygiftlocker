@@ -242,6 +242,7 @@
     "channel": "Rappels d’anniversaires et de fêtes"
   },
   "myProfile": {
+    "unconfirmed": "Enregistrement non confirmé. Vos modifications sont toujours ici. Vérifiez votre connexion et réessayez.",
     "title": "Mon profil",
     "signInBody": "Connectez-vous pour ajouter vos propres tailles et souhaits.",
     "signIn": "Se connecter",

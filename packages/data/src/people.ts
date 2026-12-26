@@ -13,7 +13,7 @@ import {
   type Locale,
   type Person,
 } from "@mgl/core";
-import { api, parseJson, unwrap } from "./client";
+import { api, parseJson, t, unwrap } from "./client";
 
 type PD = { month: number; day: number; year?: number | null } | null | undefined;
 const date = (d: PD) => (d ? { month: d.month, day: d.day, year: d.year ?? undefined } : undefined);
@@ -155,17 +155,35 @@ export async function saveSelfProfile(sub: string, p: Person, knownExisting = fa
   const c = api();
   // An absent cached profile can also mean loading failed. Check before creating.
   const fieldsOnly = { selectionSet: ["ownerSub"] as const };
-  let exists = knownExisting;
-  if (!exists) {
-    const lookup = await c.models.SelfProfile.get({ ownerSub: sub }, fieldsOnly);
-    if (lookup.errors?.length) throw new Error(lookup.errors[0]!.message);
-    exists = !!lookup.data;
+  // Share one deadline across lookup and write. A late lookup must never start
+  // a mutation after the user has been offered a retry.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let active: Promise<unknown> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(t("myProfile.unconfirmed")));
+      if (active) c.cancel(active, "Profile save timed out");
+    }, 15_000);
+  });
+  function waitFor<T>(request: Promise<T>) {
+    active = request;
+    return Promise.race([request, deadline]);
   }
-  const result = exists
-    ? await c.models.SelfProfile.update(fields, fieldsOnly)
-    : await c.models.SelfProfile.create(fields, fieldsOnly);
-  if (result.errors?.length) throw new Error(result.errors[0]!.message);
-  if (result.data?.ownerSub !== sub) throw new Error("Couldn't confirm the profile save.");
+  try {
+    let exists = knownExisting;
+    if (!exists) {
+      const lookup = await waitFor(c.models.SelfProfile.get({ ownerSub: sub }, fieldsOnly));
+      if (lookup.errors?.length) throw new Error(lookup.errors[0]!.message);
+      exists = !!lookup.data;
+    }
+    const result = await waitFor(exists
+      ? c.models.SelfProfile.update(fields, fieldsOnly)
+      : c.models.SelfProfile.create(fields, fieldsOnly));
+    if (result.errors?.length) throw new Error(result.errors[0]!.message);
+    if (result.data?.ownerSub !== sub) throw new Error(t("myProfile.unconfirmed"));
+  } finally {
+    clearTimeout(timer);
+  }
 
   // The write is confirmed. Sync reads the latest profile on the server. Serialize
   // rapid edits so an older sync cannot finish last and overwrite newer wishes.

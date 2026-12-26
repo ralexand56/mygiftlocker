@@ -1,6 +1,6 @@
 import { pastelFor } from "@mgl/core";
-import { Stack, router } from "expo-router";
-import { useState } from "react";
+import { Stack, router, useNavigation } from "expo-router";
+import { useRef, useState } from "react";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
 import { Sheet } from "@/components/Sheet";
 import { Button, ClayHero, ErrorText } from "@/components/ui";
@@ -25,7 +25,9 @@ export default function MeScreen() {
     favorites: self?.favorites,
     address: self?.address,
   });
-  const [initial] = useState(value);
+  const navigation = useNavigation();
+  const latest = useRef(value);
+  const [initial, setInitial] = useState(value);
   const allowLeave = useDiscardGuard(JSON.stringify(value) !== JSON.stringify(initial));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,10 +45,15 @@ export default function MeScreen() {
         payments: self?.payments,
         updatedAt: new Date().toISOString(),
       });
+      setInitial(value);
+      // The user may have kept editing or left while the request was in flight.
+      if (latest.current !== value || !navigation.isFocused()) return;
       allowLeave();
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.dismissTo("/");
     } catch (e) {
       setError(e instanceof Error ? e.message : tc("somethingWrong"));
+    } finally {
       setBusy(false);
     }
   };
@@ -62,7 +69,7 @@ export default function MeScreen() {
         }
       >
         <ClayHero title={t("title")} body={ts("addBody")} icon="person" tone="sage" />
-        <PersonForm value={value} onChange={setValue} self />
+        <PersonForm value={value} onChange={(next) => { latest.current = next; setValue(next); }} self />
       </Sheet>
     </>
   );

@@ -242,6 +242,7 @@
     "channel": "Lembretes de aniversários e datas festivas"
   },
   "myProfile": {
+    "unconfirmed": "Não foi possível confirmar o salvamento. Suas alterações continuam aqui. Verifique a conexão e tente novamente.",
     "title": "Meu perfil",
     "signInBody": "Entre para adicionar seus próprios tamanhos e desejos.",
     "signIn": "Entrar",

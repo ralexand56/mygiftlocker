@@ -242,6 +242,7 @@
     "channel": "Recordatorios de cumpleaños y fiestas"
   },
   "myProfile": {
+    "unconfirmed": "No pudimos confirmar que se guardaran los cambios. Siguen aquí. Revisa tu conexión e inténtalo de nuevo.",
     "title": "Mi perfil",
     "signInBody": "Inicia sesión para agregar tus propias tallas y deseos.",
     "signIn": "Iniciar sesión",

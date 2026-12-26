@@ -242,6 +242,7 @@
     "channel": "Birthday and holiday reminders"
   },
   "myProfile": {
+    "unconfirmed": "We couldn’t confirm the save. Your edits are still here. Check your connection and try again.",
     "title": "My profile",
     "signInBody": "Sign in to add your own sizes and wishes.",
     "signIn": "Sign in",
