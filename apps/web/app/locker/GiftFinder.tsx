@@ -138,7 +138,7 @@ export function GiftFinder({
               <h2 className="truncate font-display text-2xl font-semibold sm:text-3xl">{forSelf ? t("titleSelf") : t("title", { name: first })}</h2>
               {!loading && shown && <p className="truncate text-sm text-ink-soft">“{shown}”</p>}
             </div>
-            <button onClick={onClose} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/80 shadow-soft" aria-label={t("close")}>
+            <button onClick={onClose} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full clay-control" aria-label={t("close")}>
               <X className="h-5 w-5" />
             </button>
           </header>
@@ -252,7 +252,7 @@ export function GiftFinder({
             {!loading && !error && !ideas.length && <p className="py-10 text-center text-ink-soft">{t("allHidden")}</p>}
           </div>
 
-          <form onSubmit={submit} className="shrink-0 border-t border-white bg-white/70 px-4 pt-3 pb-4 sm:px-8">
+          <form onSubmit={submit} className="shrink-0 border-t border-edge bg-white/70 px-4 pt-3 pb-4 sm:px-8">
             <div className="mb-2.5 flex gap-2 overflow-x-auto pb-1">
               {CHIPS.map((c) => (
                 <button
@@ -314,7 +314,7 @@ function Thinking({ name, step, forSelf }: { name: string; step: number; forSelf
             initial={{ opacity: 0 }}
             animate={{ opacity: [0.45, 0.9, 0.45] }}
             transition={{ repeat: Infinity, duration: 1.8, delay: i * 0.15 }}
-            className="h-36 rounded-3xl bg-white/80 p-4 shadow-soft"
+            className="h-36 rounded-3xl clay-surface p-4"
           >
             <div className="flex gap-3">
               <div className="h-11 w-11 rounded-2xl bg-blush/60" />

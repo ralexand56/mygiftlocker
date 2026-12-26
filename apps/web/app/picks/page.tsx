@@ -11,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function PicksPage() {
   return (
-    <main className="min-h-dvh bg-[#140e1c]">
-      <div className="pastel-wash">
+    <main className="pastel-wash min-h-dvh">
+      <div>
         <SiteHeader />
       </div>
       <PicksGallery />

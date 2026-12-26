@@ -120,7 +120,7 @@ export function ConnectFlow({ inviteId }: { inviteId: string }) {
                 <p className="mt-5 mb-2 text-sm font-bold text-ink-soft">{t("whatTheySee", { name: first })}</p>
                 <ShareToggles value={shares} onChange={setShares} />
                 {offer && (
-                  <div className="mt-5 rounded-2xl bg-white/80 p-4 shadow-soft">
+                  <div className="mt-5 rounded-2xl clay-surface p-4">
                     <label className="flex cursor-pointer items-start gap-3">
                       <input type="checkbox" checked={addBack} onChange={(e) => setAddBack(e.target.checked)} className="mt-1 h-4 w-4 accent-plum" />
                       <span>

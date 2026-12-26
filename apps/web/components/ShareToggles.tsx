@@ -9,7 +9,7 @@ export function ShareToggles({ value, onChange, disabled }: { value: ConnectionS
   return (
     <div className="grid gap-2">
       {SHARE_SECTIONS.map((s) => (
-        <label key={s.id} className={`flex items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-soft ${disabled ? "opacity-60" : "cursor-pointer"}`}>
+        <label key={s.id} className={`flex items-center gap-3 rounded-2xl clay-surface p-3 ${disabled ? "opacity-60" : "cursor-pointer"}`}>
           <span className="min-w-0 flex-1">
             <b className="block text-[15px]">{shareSectionText(s.id, t).label}</b>
             <span className="text-sm text-ink-soft">{shareSectionText(s.id, t).hint}</span>

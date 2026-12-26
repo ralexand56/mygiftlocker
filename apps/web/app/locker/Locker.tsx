@@ -40,6 +40,7 @@ import {
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { Baby, Check, Trash2, ImagePlus, Sparkles, Wallet, CalendarHeart, Copy, ExternalLink, Gift, Link2, Lock, MessageCircle, Share2, Unlink, MapPin, Pencil, Plus, Ruler, Search, UserPlus, UserRound, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { ClayGift } from "@/components/ClayGift";
 import { Avatar, Button, ChipGroup, inputCls } from "@/components/ui";
 import { AskDetails } from "./AskDetails";
 import { EventIcon } from "./EventIcon";
@@ -137,15 +138,7 @@ export function Locker() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-5xl font-semibold tracking-tight">{t("title")}</h1>
-          {upcoming && (
-            <p className="mt-2 text-ink-soft">
-              {t.rich("nextUp", {
-                b: (c) => <b className="text-ink">{c}</b>,
-                occasion: occasionName(upcoming.personName, upcoming, tr),
-                when: upcoming.days === 0 ? t("isToday") : describeDays(upcoming.days, tr),
-              })}
-            </p>
-          )}
+
         </div>
         {/* Empty lockers get the invite button in the welcome card instead. */}
         {people.length > 0 && (
@@ -159,6 +152,25 @@ export function Locker() {
           </div>
         )}
       </div>
+
+      {upcoming && (
+        <button
+          type="button"
+          onClick={() => setOpenId(upcoming.personId)}
+          className="clay-aqua clay-landscape mb-8 flex min-h-[200px] w-full items-center justify-between gap-1 rounded-[36px] px-6 py-7 text-left sm:min-h-[230px] sm:px-10"
+        >
+          <span className="relative block min-w-0 flex-1">
+            <span className="mb-2 block text-sm font-extrabold sm:text-base">{t("comingUp")}</span>
+            <span className="block max-w-xl text-balance font-display text-3xl leading-tight font-semibold sm:text-5xl">
+              {occasionName(upcoming.personName, upcoming, tr)}
+            </span>
+            <span className="clay-control mt-4 inline-block rounded-full px-4 py-2 text-sm font-extrabold sm:text-base">
+              {upcoming.days === 0 ? t("isToday") : describeDays(upcoming.days, tr)}
+            </span>
+          </span>
+          <ClayGift className="relative w-[34%] max-w-[210px] shrink-0" />
+        </button>
+      )}
 
       {user && connectionsEnabled && <ConnectRequests />}
 
@@ -211,7 +223,7 @@ export function Locker() {
           <button
             type="button"
             onClick={() => setHolidaysOpen(true)}
-            className="rounded-full bg-white/70 px-4 py-2.5 text-[15px] font-bold text-ink ring-1 ring-lavender/50 hover:bg-white"
+            className="clay-control rounded-full px-4 py-2.5 text-[15px] font-bold text-ink"
           >
             🎄 {t("holidays")}
           </button>
@@ -231,6 +243,7 @@ export function Locker() {
           <p className="rounded-3xl bg-white/70 p-8 text-center text-ink-soft">{t("noMatch", { query: query.trim() })}</p>
         )}
         {/* Phones: one row per person. Wider screens: a grid of cards (2 columns, 3 on laptops). */}
+        {people.length > 0 && <h2 className="mb-4 mt-7 font-display text-3xl font-semibold">{t("yourPeople")}</h2>}
         <ul className={cards ? "grid grid-cols-2 gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-3"}>
           {shown.map((p, i) => (
             <li key={p.id}>
@@ -343,7 +356,7 @@ function PersonCard({
     >
       {/* The whole card opens the person; the lock sits above it as its own button. */}
       <button type="button" onClick={onOpen} aria-label={t("open", { name: p.name })} className="absolute inset-0 z-[1] rounded-[26px]" />
-      <motion.div layoutId={`bg-${p.id}`} className="absolute inset-x-0 top-0 h-24" style={{ background: `linear-gradient(180deg, ${p.color}, transparent)` }} />
+      <motion.div layoutId={`bg-${p.id}`} className="absolute -top-8 -left-8 h-36 w-[70%] rounded-[45%]" style={{ background: `linear-gradient(135deg, ${p.color}, color-mix(in srgb, ${p.color}, #fcf3e7 55%))` }} />
 
       <div className="relative flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
@@ -365,7 +378,7 @@ function PersonCard({
         {sizes.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {sizes.slice(0, 4).map((x) => (
-              <span key={x} className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-bold text-ink">
+              <span key={x} className="clay-control rounded-full px-2.5 py-1 text-xs font-bold text-ink">
                 {x}
               </span>
             ))}
@@ -431,8 +444,8 @@ function PersonRow({
       <button type="button" onClick={onOpen} aria-label={t("open", { name: p.name })} className="absolute inset-0 z-[1] rounded-[24px]" />
       <motion.div
         layoutId={`bg-${p.id}`}
-        className="absolute inset-y-0 left-0 w-40"
-        style={{ background: `linear-gradient(90deg, ${p.color}, transparent)` }}
+        className="absolute -inset-y-10 -left-7 w-[38%] rounded-[45%]"
+        style={{ background: `linear-gradient(120deg, ${p.color}, color-mix(in srgb, ${p.color}, #fcf3e7 65%))` }}
       />
       <motion.div layoutId={`avatar-${p.id}`} transition={hero} className="relative shrink-0">
         <Avatar name={p.name} color={p.color} size={52} />
@@ -501,9 +514,9 @@ function SelfCard({ self: loaded }: { self: Person | null }) {
   const [showPhotos, setShowPhotos] = useState(false);
   const sizes = self ? summarizeSizes(self.sizes, tr) : "";
   return (
-    <div className="mb-5 rounded-3xl bg-white/60 p-4 ring-1 ring-lavender/40 sm:p-5">
+    <div className="mb-5 glass rounded-3xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-4">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lavender/60">
+        <span className="grid h-12 w-12 shrink-0 place-items-center clay-mint rounded-full">
           <UserRound className="h-6 w-6" />
         </span>
         <div className="min-w-0 flex-1 basis-56">
@@ -602,16 +615,16 @@ function PersonDetail({
 
   return (
     <div className="relative grid md:h-[min(720px,92dvh)] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <button onClick={onClose} className="absolute top-4 right-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/80 shadow-soft" aria-label={t("close")}>
+      <button onClick={onClose} className="absolute top-4 right-4 z-10 grid h-10 w-10 place-items-center rounded-full clay-control" aria-label={t("close")}>
         <X className="h-5 w-5" />
       </button>
 
       <div className="relative flex flex-col items-center justify-center overflow-hidden px-7 py-12 text-center">
-        <motion.div layoutId={`bg-${p.id}`} className="absolute inset-0" style={{ background: `radial-gradient(110% 80% at 30% 20%, #fffaf6, ${p.color} 60%)` }} />
-        <span className="clay absolute top-[14%] left-[14%] h-8 w-8" style={{ ["--clay" as string]: "#fef5ec" }} />
-        <span className="clay absolute right-[16%] bottom-[18%] h-5 w-5" style={{ ["--clay" as string]: "#a8c4da" }} />
+        <motion.div layoutId={`bg-${p.id}`} className="absolute inset-0" style={{ background: `radial-gradient(110% 80% at 30% 20%, #FCF3E7, ${p.color} 60%)` }} />
+        <span className="clay absolute top-[14%] left-[14%] h-8 w-8" style={{ ["--clay" as string]: "#F9EFE2" }} />
+        <span className="clay absolute right-[16%] bottom-[18%] h-5 w-5" style={{ ["--clay" as string]: "#A7C8C7" }} />
         <motion.div layoutId={`avatar-${p.id}`} transition={hero} className="relative drop-shadow-[0_24px_30px_rgba(120,90,90,0.25)]">
-          <Avatar name={p.name} color="#fffaf6" size={148} />
+          <Avatar name={p.name} color="#FCF3E7" size={148} />
         </motion.div>
         <motion.h2 layoutId={`name-${p.id}`} transition={hero} className="relative mt-6 font-display text-4xl font-semibold md:text-5xl">
           {p.name}
@@ -636,7 +649,7 @@ function PersonDetail({
         {connectionsEnabled && p.kind === "adult" && <ConnectionPanel person={p} onChanged={onConnectionChanged} />}
       </div>
 
-      <div className="relative bg-white/90 px-7 pt-8 pb-10 md:overflow-y-auto md:px-10 md:pt-14">
+      <div className="relative bg-surface px-7 pt-8 pb-10 md:overflow-y-auto md:px-10 md:pt-14">
         <motion.div variants={stagger} initial="hidden" animate="show" className="grid gap-6">
           {isStale(p) && (
             <motion.div variants={item} className="flex items-center gap-3 rounded-2xl bg-butter/70 p-4 text-sm">
@@ -1047,7 +1060,7 @@ function ConnectionPanel({ person: p, onChanged }: { person: Person; onChanged: 
   };
   const message = link ? t("message", { name: first, link }) : "";
 
-  const pill = "relative mt-4 rounded-2xl bg-white/80 px-4 py-3 text-sm shadow-soft";
+  const pill = "relative mt-4 rounded-2xl clay-surface px-4 py-3 text-sm";
   if (p.linked && !p.linked.ended)
     return (
       <div className={pill}>

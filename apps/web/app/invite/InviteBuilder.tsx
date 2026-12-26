@@ -207,7 +207,7 @@ function SharePanel({ url, lang, from, to, onAnother }: { url: string; lang?: Lo
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.06 }}
             whileHover={{ y: -3 }}
-            className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 font-bold shadow-soft"
+            className="flex items-center gap-3 rounded-2xl clay-control p-3 font-bold"
           >
             <span className={`grid h-10 w-10 place-items-center rounded-xl ${c.tint}`}>
               <c.icon className="h-5 w-5" />
@@ -233,7 +233,7 @@ function SharePanel({ url, lang, from, to, onAnother }: { url: string; lang?: Lo
         </div>
       </div>
 
-      <div className="mt-6 border-t border-white pt-5 text-center">
+      <div className="mt-6 border-t border-edge pt-5 text-center">
         <Button variant="soft" onClick={onAnother}>
           <UserPlus className="h-4 w-4" /> {t("another")}
         </Button>

@@ -149,7 +149,7 @@ export function ChartPage({ id, children }: { id: ChartId | "hub"; children: Rea
             <span className="text-ink">{t(`${id}.short`)}</span>
           </nav>
         )}
-        <p className="mb-3 inline-flex rounded-full bg-white/70 px-4 py-1.5 text-sm font-bold text-plum shadow-soft">{t("common.eyebrow")}</p>
+        <p className="mb-3 inline-flex rounded-full clay-control px-4 py-1.5 text-sm font-bold text-plum">{t("common.eyebrow")}</p>
         <h1 className="font-display text-4xl font-semibold tracking-tight text-balance md:text-5xl">{t(`${id}.title`)}</h1>
         <p className="mt-4 max-w-3xl text-lg text-ink-soft">{t(`${id}.intro`)}</p>
 

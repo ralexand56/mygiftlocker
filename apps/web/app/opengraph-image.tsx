@@ -20,8 +20,8 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px 90px",
-          background: "linear-gradient(135deg, #fffaf6 0%, #fde6ee 45%, #e9e0ff 100%)",
-          color: "#3b2a3f",
+          background: "linear-gradient(135deg, #FCF3E7 0%, #D4E3D1 45%, #A7C8C7 100%)",
+          color: "#292D28",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
@@ -32,10 +32,10 @@ export default async function OpengraphImage() {
         <div style={{ marginTop: 48, fontSize: 52, fontWeight: 700, lineHeight: 1.15, maxWidth: 980 }}>
           Every size, every date, every person you love.
         </div>
-        <div style={{ marginTop: 28, fontSize: 30, color: "#6e5a72", maxWidth: 980 }}>
+        <div style={{ marginTop: 28, fontSize: 30, color: "#575E55", maxWidth: 980 }}>
           Sizes · Birthday reminders · Gift ideas · Secret Santa
         </div>
-        <div style={{ marginTop: 44, fontSize: 28, fontWeight: 700, color: "#b04a74" }}>mygiftlockers.com · free</div>
+        <div style={{ marginTop: 44, fontSize: 28, fontWeight: 700, color: "#486952" }}>mygiftlockers.com · free</div>
       </div>
     ),
     size,

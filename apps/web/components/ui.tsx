@@ -8,8 +8,8 @@ const spring = { type: "spring", stiffness: 500, damping: 34 } as const;
 
 type Variant = "primary" | "soft" | "ghost";
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white shadow-lift hover:bg-plum",
-  soft: "bg-white/80 text-ink shadow-soft hover:bg-white",
+  primary: "clay-primary",
+  soft: "clay-control text-ink",
   ghost: "text-ink-soft hover:text-ink hover:bg-white/60",
 };
 
@@ -73,14 +73,14 @@ export function ChipGroup<T extends string | number>({
             aria-checked={active}
             onClick={() => onChange(active ? undefined : o)}
             className={`relative min-w-14 rounded-full px-4 py-2.5 text-[15px] font-bold transition-colors ${
-              active ? "text-white" : "bg-white/70 text-ink ring-1 ring-lavender/50 hover:bg-white"
+              active ? "text-white" : "clay-control text-ink"
             }`}
           >
             {active && (
               <motion.span
                 layoutId={`chip-${id}`}
                 transition={spring}
-                className="absolute inset-0 rounded-full bg-gradient-to-br from-rose to-plum shadow-lift"
+                className="absolute inset-0 rounded-full clay-primary"
               />
             )}
             <span className="relative">{render ? render(o) : String(o)}</span>
@@ -102,7 +102,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 }
 
 export const inputCls =
-  "w-full rounded-2xl border border-white bg-white/80 px-4 py-3 text-[16px] text-ink shadow-soft outline-none transition focus:border-lavender focus:ring-4 focus:ring-lavender/40 placeholder:text-ink-soft/50";
+  "clay-input w-full rounded-2xl px-4 py-3 text-[16px] text-ink transition focus:ring-2 focus:ring-plum/60";
 
 export function Input(props: ComponentProps<"input">) {
   return <input {...props} className={`${inputCls} ${props.className ?? ""}`} />;
@@ -126,8 +126,8 @@ export function Avatar({ name, color, size = 48 }: { name: string; color: string
     .join("");
   return (
     <span
-      className="inline-grid shrink-0 place-items-center rounded-full font-display font-semibold text-ink"
-      style={{ width: size, height: size, background: color, fontSize: size * 0.38 }}
+      className="clay-avatar inline-grid shrink-0 place-items-center rounded-full font-display font-semibold text-ink"
+      style={{ width: size, height: size, backgroundColor: color, fontSize: size * 0.38 }}
     >
       {initials || "?"}
     </span>

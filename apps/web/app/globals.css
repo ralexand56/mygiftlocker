@@ -1,29 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fef5ec;
-  --color-shell: #faede4;
-  --color-apricot: #f2b9a0;
-  --color-powder: #a8c4da;
-  --color-powder-light: #d6e8f3;
-  --color-dusk: #6888a1;
-  --color-blush: #fbd3e3;
-  --color-rose: #e9779f;
-  --color-rose-deep: #d45c86;
-  --color-peach: #ffc9a8;
-  --color-lavender: #d9c8ff;
-  --color-plum: #7a5aa6;
-  --color-ink: #4a3b66;
-  --color-ink-soft: #7d7096;
-  --color-mint: #cdefe3;
-  --color-butter: #ffe7b8;
-  --color-sky: #d4e9ff;
+  /* Match apps/mobile/src/lib/theme.ts. Legacy names remain semantic aliases. */
+  --color-cream: #F9EFE2;
+  --color-shell: #EAD9C8;
+  --color-apricot: #F1CCB4;
+  --color-powder: #A7C8C7;
+  --color-powder-light: #D4E3D1;
+  --color-dusk: #779E9A;
+  --color-blush: #DDE6D1;
+  --color-rose: #486952;
+  --color-rose-deep: #A43F42;
+  --color-peach: #F1CCB4;
+  --color-lavender: #CFDED8;
+  --color-plum: #416B65;
+  --color-ink: #292D28;
+  --color-ink-soft: #575E55;
+  --color-mint: #D4E3D1;
+  --color-butter: #F9E5B7;
+  --color-sky: #B7D7D6;
+  --color-surface: #FCF3E7;
+  --color-sage: #B9CBAE;
+  --color-aqua: #A7C8C7;
+  --color-edge: #E4D7C7;
   --font-display: var(--font-fraunces), var(--font-lora), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
   --radius-card: 28px;
   /* clay soft-UI: very wide, warm, low-opacity */
-  --shadow-soft: 0 1px 2px rgb(120 90 90 / 0.05), 0 20px 40px -14px rgb(120 90 90 / 0.18);
-  --shadow-lift: 0 2px 6px rgb(120 90 90 / 0.06), 0 34px 64px -20px rgb(120 90 110 / 0.32);
+  --shadow-soft: 0 3px 5px rgb(101 81 61 / .08), 0 12px 23px -7px rgb(101 81 61 / .23);
+  --shadow-lift: 0 5px 8px rgb(101 81 61 / .10), 0 24px 42px -12px rgb(101 81 61 / .28);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -46,40 +51,101 @@ body {
   background: var(--color-blush);
 }
 
-/* soft, dreamy page wash */
+/* Warm porcelain backdrop and softly molded, opaque clay surfaces. No white outlines. */
 .pastel-wash {
-  background:
-    radial-gradient(55% 45% at 8% 0%, rgb(242 185 160 / 0.45), transparent 70%),
-    radial-gradient(50% 45% at 100% 8%, rgb(168 196 218 / 0.5), transparent 70%),
-    radial-gradient(60% 50% at 50% 105%, rgb(251 211 227 / 0.7), transparent 70%),
-    linear-gradient(180deg, #f6ebe6 0%, #efe0de 100%);
+  background: radial-gradient(ellipse at 94% 2%, #d4e3d174, transparent 42%),
+    radial-gradient(ellipse at 0% 25%, #f1ccb44a, transparent 42%), #f9efe2;
   background-attachment: fixed;
 }
 
-/* matte clay sphere, lit from the top-left */
+.glass, .clay-surface, .clay-control, .clay-aqua, .clay-mint, .clay-peach, .clay-butter,
+.clay-primary, .clay-teal {
+  --clay-top: #fff8ed;
+  --clay-mid: #fcf3e7;
+  --clay-bottom: #e8d8c5;
+  background: linear-gradient(157deg, var(--clay-top) 0%, var(--clay-mid) 54%, var(--clay-bottom) 100%);
+  border: 0;
+  box-shadow: inset 3px 5px 9px rgb(255 250 237 / .48),
+    inset -3px -5px 10px rgb(94 76 56 / .10),
+    0 3px 5px rgb(101 81 61 / .08), 0 14px 24px -8px rgb(101 81 61 / .27);
+}
+.clay-control { box-shadow: inset 2px 3px 5px rgb(255 250 237 / .52), inset -2px -3px 5px rgb(94 76 56 / .11), 0 5px 10px -3px rgb(101 81 61 / .22); }
+.clay-aqua { --clay-top: #cfe4df; --clay-mid: #a7c8c7; --clay-bottom: #80a6a4; }
+.clay-mint { --clay-top: #e8efdf; --clay-mid: #d4e3d1; --clay-bottom: #b3c7af; }
+.clay-peach { --clay-top: #ffe3cb; --clay-mid: #f1ccb4; --clay-bottom: #d4ae96; }
+.clay-butter { --clay-top: #fff0c9; --clay-mid: #f9e5b7; --clay-bottom: #dfc792; }
+.clay-primary, .clay-teal {
+  --clay-top: #587961; --clay-mid: #486952; --clay-bottom: #385740;
+  color: #fffcf7;
+  box-shadow: inset 2px 4px 7px rgb(255 250 237 / .13),
+    inset -2px -4px 7px rgb(27 48 36 / .22), 0 8px 14px -4px rgb(56 87 64 / .32);
+}
+.clay-teal { --clay-top: #527d75; --clay-mid: #416b65; --clay-bottom: #30534e; }
+.clay-primary:hover, .clay-teal:hover, .clay-control:hover { filter: brightness(1.035); }
+.clay-input {
+  background: #fffaf2;
+  border: 0;
+  box-shadow: inset 2px 3px 7px rgb(101 81 61 / .12), 0 2px 3px rgb(255 251 242 / .6);
+}
+.clay-input::placeholder { color: #777c72; }
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid #416b65;
+  outline-offset: 3px;
+}
 .clay {
   border-radius: 9999px;
-  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.95), var(--clay, #f3c9c9) 55%, color-mix(in oklab, var(--clay, #f3c9c9), #6b4f5a 18%) 100%);
-  box-shadow: 0 24px 40px -18px rgb(120 90 90 / 0.35);
+  background: radial-gradient(circle at 30% 24%, color-mix(in srgb, var(--clay, #d4e3d1), #fff6e5 48%), var(--clay, #d4e3d1) 53%, color-mix(in srgb, var(--clay, #d4e3d1), #52665b 29%) 100%);
+  box-shadow: 5px 12px 18px -5px rgb(101 81 61 / .28);
 }
-
-.glass {
-  background: rgb(254 248 242 / 0.82);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid rgb(255 255 255 / 0.8);
+.clay-medallion {
+  box-shadow: inset 3px 4px 7px rgb(255 249 233 / .45), inset -3px -4px 6px rgb(71 69 48 / .12), 3px 7px 12px -3px rgb(101 81 61 / .22);
 }
-
-/* A live backdrop blur is expensive on phones: iOS Safari re-blurs it every frame
-   anything behind it moves (the floating backdrop never stops). Use a near-solid
-   cream there instead; desktops keep the frosted look. */
-@media (max-width: 767px), (hover: none) {
-  .glass {
-    background: rgb(254 248 242 / 0.95);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+.clay-avatar {
+  background-image: radial-gradient(ellipse at 28% 20%, rgb(255 250 239 / .52), transparent 68%);
+  box-shadow: inset -3px -5px 8px rgb(71 69 48 / .13), 2px 6px 9px -3px rgb(101 81 61 / .23);
 }
+.clay-landscape { position: relative; isolation: isolate; overflow: hidden; }
+.clay-landscape::before, .clay-landscape::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  box-shadow: inset 4px 7px 15px rgb(255 248 230 / .36), inset -4px -6px 12px rgb(70 78 55 / .12), 0 8px 20px rgb(68 76 54 / .13);
+}
+.clay-landscape::before {
+  width: 58%; height: 76%; top: -25%; right: -10%;
+  border-radius: 38% 0 45% 65%; background: linear-gradient(145deg,#d7e2c8,#b9cbae);
+}
+.clay-landscape::after {
+  width: 51%; height: 64%; bottom: -29%; right: -7%;
+  border-radius: 65% 38% 0 0; background: linear-gradient(135deg,#fce3ca,#dfb69c);
+}
+.clay-gift {
+  position: relative; width: 100%; aspect-ratio: 1; isolation: isolate;
+  filter: drop-shadow(7px 15px 12px rgb(56 65 43 / .20));
+}
+.clay-gift > span { position: absolute; }
+.clay-gift-box {
+  inset: 40% 13% 6%; border-radius: 12% 12% 17% 17%;
+  background: linear-gradient(140deg,#fff9ec,#f8ead3 51%,#d9c6a8);
+  box-shadow: inset 5px 6px 12px #fff8e8a0, inset -5px -7px 12px #9c84633a;
+}
+.clay-gift-lid {
+  inset: 29% 7% 51%; border-radius: 15% / 40%;
+  background: linear-gradient(150deg,#fffdf2,#f9ecd8 54%,#dfcbb0);
+  box-shadow: inset 2px 4px 7px #fff8e8a0, 0 5px 7px #947e5e2b;
+}
+.clay-gift-ribbon {
+  inset: 29% 40% 6%; border-radius: 4px;
+  background: linear-gradient(90deg,#a3b99b,#c2d3b6 34%,#8da887);
+  box-shadow: 2px 1px 6px #68795b2c;
+}
+.clay-gift-loop {
+  top: 9%; width: 38%; height: 23%;
+  border: clamp(7px, 2cqw, 16px) solid #a2b89b;
+  border-radius: 55% 55% 20% 55%;
+  box-shadow: inset 2px 2px 4px #4c705a38, 2px 4px 6px #4c705a30;
+}
+.clay-gift-loop.left { left: 14%; transform: rotate(27deg); }
+.clay-gift-loop.right { right: 14%; transform: scaleX(-1) rotate(27deg); }
+.clay-gift-knot { inset: 23% 42% 66%; border-radius: 45%; background: linear-gradient(135deg,#c2d3b6,#8da887); }
 
 /* Endless gentle bobbing as a CSS animation, which the browser runs on the GPU
    compositor (no JavaScript per frame). Tune per element with --float-* vars.

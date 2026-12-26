@@ -13,12 +13,12 @@ import { useLocalePath } from "@/lib/use-locale-path";
 import { getTranslations } from "next-intl/server";
 
 const FEATURES = [
-  { id: "sizes", icon: Ruler, tint: "bg-blush" },
-  { id: "dates", icon: CalendarHeart, tint: "bg-lavender" },
-  { id: "exchanges", icon: Shuffle, tint: "bg-mint" },
-  { id: "invite", icon: Users, tint: "bg-butter" },
-  { id: "kids", icon: Baby, tint: "bg-sky" },
-  { id: "devices", icon: Gift, tint: "bg-peach" },
+  { id: "sizes", icon: Ruler, tint: "clay-mint" },
+  { id: "dates", icon: CalendarHeart, tint: "clay-aqua" },
+  { id: "exchanges", icon: Shuffle, tint: "clay-mint" },
+  { id: "invite", icon: Users, tint: "clay-butter" },
+  { id: "kids", icon: Baby, tint: "clay-aqua" },
+  { id: "devices", icon: Gift, tint: "clay-peach" },
 ] as const;
 
 /** A sample gift idea; also verifies the site with Sovrn Commerce (affiliate program). */
@@ -67,9 +67,9 @@ export default function Home() {
       <SignedInRedirect />
       <SiteHeader />
 
-      <section className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pt-6 pb-20 md:grid-cols-[1.1fr_1fr] md:pt-16">
+      <section className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pt-6 pb-16 md:grid-cols-[1.1fr_1fr] md:pt-12">
         <div className="relative z-10">
-          <p className="mb-4 inline-flex rounded-full bg-white/70 px-4 py-1.5 text-sm font-bold text-plum shadow-soft">
+          <p className="mb-4 inline-flex rounded-full clay-control px-4 py-1.5 text-sm font-bold text-plum shadow-soft">
             {t("eyebrow")}
           </p>
           <h1 className="font-display text-5xl leading-[1.02] font-semibold tracking-tight text-balance md:text-7xl">
@@ -89,12 +89,12 @@ export default function Home() {
           </p>
           <AppStoreLink className="mt-6" />
         </div>
-        {/* Narrow screens: the tour comes before the animated collage. */}
+        <HeroCollage />
+        {/* Narrow screens: the tour is directly below the hero. */}
         <div className="md:hidden">
           <h2 className="mb-4 text-center font-display text-2xl font-semibold tracking-tight">{tTour("previewTitle")}</h2>
           <TourPreview />
         </div>
-        <HeroCollage />
       </section>
 
       <section className="mx-auto hidden max-w-5xl px-5 pb-20 md:block">
@@ -115,7 +115,7 @@ export default function Home() {
           ))}
           <div className="glass rounded-[28px] p-7 shadow-soft sm:col-span-2 lg:col-span-3">
             <div className="flex flex-wrap items-start gap-5">
-              <span className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose to-plum">
+              <span className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-2xl clay-teal">
                 <Sparkles className="h-6 w-6 text-white" strokeWidth={2.2} />
               </span>
               <div className="min-w-0 flex-1 basis-72">
@@ -126,7 +126,7 @@ export default function Home() {
                   href={EXAMPLE_IDEA_URL}
                   target="_blank"
                   rel="sponsored noopener"
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-blush/60 px-4 py-2 text-sm font-bold text-ink hover:bg-blush"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full clay-mint px-4 py-2 text-sm font-bold text-ink hover:bg-blush"
                 >
                   {t("ideas.exampleLink")} <ExternalLink className="h-3.5 w-3.5" />
                 </a>

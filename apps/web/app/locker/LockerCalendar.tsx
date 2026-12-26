@@ -88,7 +88,7 @@ export function LockerCalendar({
     setView({ year: today.getFullYear(), month: today.getMonth() + 1 });
   };
 
-  const navBtn = "grid h-10 w-10 place-items-center rounded-full bg-white/80 shadow-soft hover:bg-white";
+  const navBtn = "grid h-10 w-10 place-items-center rounded-full clay-control";
 
   return (
     <section aria-labelledby="locker-calendar" className="glass mt-10 rounded-[32px] p-5 shadow-soft sm:p-7">

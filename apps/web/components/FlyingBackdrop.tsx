@@ -80,7 +80,7 @@ export function FlyingBackdrop({ scene }: { scene: Scene }) {
                   className="float h-full w-full"
                   style={floatVars({ y: -14, r: slot.r > 0 ? 3 : -3, dur: 5 + (i % 4), delay: i * 0.3 })}
                 >
-                  <div className="h-full w-full drop-shadow-[0_18px_24px_rgba(122,90,166,0.18)] max-sm:opacity-50">
+                  <div className="h-full w-full drop-shadow-[0_18px_24px_rgba(101,81,61,0.18)] max-sm:opacity-50">
                     <Illo {...colors} />
                   </div>
                 </div>
@@ -94,12 +94,12 @@ export function FlyingBackdrop({ scene }: { scene: Scene }) {
 }
 
 const SPHERES = [
-  { x: "22%", y: "12%", s: 34, c: "#f3c9c9", d: 9 },
-  { x: "76%", y: "18%", s: 22, c: "#a8c4da", d: 11 },
-  { x: "30%", y: "82%", s: 26, c: "#f2b9a0", d: 10 },
-  { x: "70%", y: "88%", s: 40, c: "#fef5ec", d: 12 },
-  { x: "88%", y: "46%", s: 18, c: "#f5d98a", d: 8 },
-  { x: "9%", y: "40%", s: 20, c: "#d6e8f3", d: 13 },
+  { x: "22%", y: "12%", s: 34, c: "#DDE6D1", d: 9 },
+  { x: "76%", y: "18%", s: 22, c: "#A7C8C7", d: 11 },
+  { x: "30%", y: "82%", s: 26, c: "#F1CCB4", d: 10 },
+  { x: "70%", y: "88%", s: 40, c: "#F9EFE2", d: 12 },
+  { x: "88%", y: "46%", s: 18, c: "#F9E5B7", d: 8 },
+  { x: "9%", y: "40%", s: 20, c: "#CFDED8", d: 13 },
 ];
 
 /** CSS custom properties for the `.float` keyframes in globals.css. */

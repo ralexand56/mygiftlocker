@@ -7,9 +7,11 @@ import { APP_STORE_URL } from "@/lib/site";
 export function SiteFooter() {
   const t = useTranslations("footer");
   const href = useLocalePath();
+  const tp = useTranslations("picks");
   const links = [
     { href: href("/size-charts"), label: t("sizeCharts") },
     { href: href("/exchange"), label: t("secretSanta") },
+    { href: "/picks", label: tp("tab") },
     { href: href("/privacy"), label: t("privacy") },
   ];
   return (

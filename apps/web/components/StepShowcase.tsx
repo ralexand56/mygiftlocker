@@ -11,19 +11,19 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Each category gets its own soft tint, like the per-drink photo backgrounds in the reference. */
 export const SCENE_TINT: Record<Scene, string> = {
-  welcome: "#F6DCE4",
-  fit: "#ECE3F6",
-  tops: "#F7DDD1",
-  bottoms: "#D9E7F1",
-  dresses: "#F5DEE7",
-  outerwear: "#DDE5EE",
-  shoes: "#DDEFE5",
-  accessories: "#F8EBCD",
-  address: "#E4E8F6",
-  dates: "#FAE2D6",
-  favorites: "#EFE2F6",
-  kids: "#DCF0E7",
-  done: "#F6DCE4",
+  welcome: "#DDE6D1",
+  fit: "#CFDED8",
+  tops: "#F1CCB4",
+  bottoms: "#B7D7D6",
+  dresses: "#EAD9C8",
+  outerwear: "#A7C8C7",
+  shoes: "#D4E3D1",
+  accessories: "#F9E5B7",
+  address: "#CFDED8",
+  dates: "#F1CCB4",
+  favorites: "#DDE6D1",
+  kids: "#B9CBAE",
+  done: "#DDE6D1",
 };
 
 /**
@@ -56,12 +56,12 @@ export function StepShowcase({ scene, dir }: { scene: Scene; dir: number }) {
           animate="center"
           exit="exit"
           className="absolute inset-0 will-change-transform"
-          style={{ background: `radial-gradient(120% 90% at 30% 20%, #fffaf6 0%, ${SCENE_TINT[scene]} 55%, ${SCENE_TINT[scene]} 100%)` }}
+          style={{ background: `radial-gradient(120% 90% at 30% 20%, #FCF3E7 0%, ${SCENE_TINT[scene]} 55%, ${SCENE_TINT[scene]} 100%)` }}
         >
           {/* soft floor shadow + clay spheres for depth */}
-          <div className="absolute bottom-[14%] left-1/2 h-8 w-1/2 -translate-x-1/2 rounded-[50%] bg-[#6b4f5a]/10 blur-xl" />
-          <span className="clay absolute top-[12%] right-[14%] h-6 w-6 md:h-9 md:w-9" style={{ ["--clay" as string]: "#fef5ec" }} />
-          <span className="clay absolute bottom-[18%] left-[10%] h-4 w-4 md:h-6 md:w-6" style={{ ["--clay" as string]: "#a8c4da" }} />
+          <div className="absolute bottom-[14%] left-1/2 h-8 w-1/2 -translate-x-1/2 rounded-[50%] bg-[#65513D]/10 blur-xl" />
+          <span className="clay absolute top-[12%] right-[14%] h-6 w-6 md:h-9 md:w-9" style={{ ["--clay" as string]: "#F9EFE2" }} />
+          <span className="clay absolute bottom-[18%] left-[10%] h-4 w-4 md:h-6 md:w-6" style={{ ["--clay" as string]: "#A7C8C7" }} />
 
           {/* Shadows live on static children so the sliding layers don't re-run the filter each frame. */}
           <div className="absolute top-1/2 left-1/2 h-[62%] w-[62%] max-w-[340px] -translate-x-1/2 -translate-y-1/2 md:h-auto md:aspect-square">

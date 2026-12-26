@@ -20,7 +20,7 @@ export function TourButton({ className = "" }: { className?: string }) {
         onClick={() => setOpen(true)}
         className={`group inline-flex items-center gap-2.5 rounded-full text-[15px] font-bold text-ink hover:text-plum ${className}`}
       >
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-rose to-plum text-white shadow-soft transition-transform group-hover:scale-105">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full clay-primary transition-transform group-hover:scale-105">
           <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden />
         </span>
         {t("watch")}
@@ -68,11 +68,11 @@ export function TourPreview({ className = "" }: { className?: string }) {
           className="block aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
         />
         <span className="absolute inset-x-0 top-0 grid aspect-video place-items-center bg-ink/10 transition-colors group-hover:bg-ink/5">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-rose to-plum text-white shadow-lift ring-8 ring-white/50 transition-transform group-hover:scale-110 sm:h-24 sm:w-24">
+          <span className="grid h-16 w-16 place-items-center rounded-full clay-primary transition-transform group-hover:scale-110 sm:h-24 sm:w-24">
             <Play className="ml-1 h-7 w-7 fill-current sm:h-9 sm:w-9" aria-hidden />
           </span>
         </span>
-        <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-white/80 px-5 py-4 sm:px-7 sm:py-5">
+        <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-surface px-5 py-4 sm:px-7 sm:py-5">
           <span className="font-display text-lg font-semibold text-ink sm:text-2xl">{t("watch")}</span>
           <span className="text-sm font-bold text-plum">{t("withSound")}</span>
         </span>

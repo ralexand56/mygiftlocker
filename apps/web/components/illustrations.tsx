@@ -266,9 +266,9 @@ const Teddy: Illo = ({ c, a }) => (
     <circle cx="60" cy="50" r="30" fill={c} />
     <ellipse cx="60" cy="98" rx="30" ry="20" fill={c} />
     <ellipse cx="60" cy="60" rx="12" ry="9" fill={a} />
-    <circle cx="60" cy="56" r="3.5" fill="#4A3B66" />
-    <circle cx="48" cy="44" r="3" fill="#4A3B66" />
-    <circle cx="72" cy="44" r="3" fill="#4A3B66" />
+    <circle cx="60" cy="56" r="3.5" fill="#292D28" />
+    <circle cx="48" cy="44" r="3" fill="#292D28" />
+    <circle cx="72" cy="44" r="3" fill="#292D28" />
   </S>
 );
 const Onesie: Illo = ({ c, a }) => (
@@ -280,12 +280,12 @@ const Onesie: Illo = ({ c, a }) => (
 );
 
 const PALETTE: P[] = [
-  { c: "#FBD3E3", a: "#E9779F" },
-  { c: "#D9C8FF", a: "#9B7FD1" },
-  { c: "#CDEFE3", a: "#6DBE9F" },
-  { c: "#FFE7B8", a: "#F0B04F" },
-  { c: "#FFD8C9", a: "#F08C6C" },
-  { c: "#D4E9FF", a: "#6FA3DA" },
+  { c: "#DDE6D1", a: "#486952" },
+  { c: "#CFDED8", a: "#779E9A" },
+  { c: "#D4E3D1", a: "#8BA485" },
+  { c: "#F9E5B7", a: "#C19D59" },
+  { c: "#F1CCB4", a: "#C38D71" },
+  { c: "#B7D7D6", a: "#779E9A" },
 ];
 
 export const SCENE_ILLOS: Record<Scene, Illo[]> = {

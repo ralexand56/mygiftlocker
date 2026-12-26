@@ -201,7 +201,7 @@ export function PicksAdmin() {
 
       <ul className="grid gap-3">
         {picks.map((p) => (
-          <li key={p.id} className={`flex flex-wrap items-center gap-3 rounded-2xl bg-white/80 p-3 shadow-soft ${p.active ? "" : "opacity-60"}`}>
+          <li key={p.id} className={`flex flex-wrap items-center gap-3 rounded-2xl clay-surface p-3 ${p.active ? "" : "opacity-60"}`}>
             <div className="min-w-0 flex-1 basis-60">
               <p className="truncate font-bold">
                 {p.featured && <Star className="mr-1 inline h-4 w-4 fill-butter text-ink" />}

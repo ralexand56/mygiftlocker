@@ -56,7 +56,7 @@ export function HolidayLists({ open, people, onClose, onSave }: { open: boolean;
               exit={{ opacity: 0, y: 24, scale: 0.98 }}
               className="pointer-events-auto relative max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-[32px] bg-cream p-6 shadow-lift sm:p-8"
             >
-              <button onClick={onClose} className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/80 shadow-soft" aria-label={t("close")}>
+              <button onClick={onClose} className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full clay-control" aria-label={t("close")}>
                 <X className="h-5 w-5" />
               </button>
               <h2 className="font-display text-3xl font-semibold">{t("title")}</h2>

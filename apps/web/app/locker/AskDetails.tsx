@@ -40,7 +40,7 @@ export function AskDetails({ person: p }: { person: Person }) {
   const message = link ? askMessage(p.name, link, tr) : "";
   const chip = "inline-flex items-center gap-1 rounded-full bg-cream px-3 py-1.5 font-bold ring-1 ring-lavender/60";
   return (
-    <div className="relative mt-4 rounded-2xl bg-white/80 px-4 py-3 text-sm shadow-soft">
+    <div className="relative mt-4 rounded-2xl clay-surface px-4 py-3 text-sm">
       <p className="font-bold">{link ? t("sendTo", { name: first }) : t("title", { name: first })}</p>
       <p className="text-xs text-ink-soft">{t("body")}</p>
       {link ? (

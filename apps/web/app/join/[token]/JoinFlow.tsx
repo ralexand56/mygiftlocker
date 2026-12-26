@@ -393,7 +393,7 @@ export function JoinFlow({
                     {step.id === "review" && offerLink && (
                       <motion.div custom={dir} variants={line} className="mt-6 grid gap-2 rounded-2xl bg-white/70 p-4 text-sm">
                         <label className="flex cursor-pointer items-start gap-3">
-                          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#d45c86]" checked={saveMine} onChange={(e) => setSaveMine(e.target.checked)} />
+                          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-rose" checked={saveMine} onChange={(e) => setSaveMine(e.target.checked)} />
                           <span>
                             <b>{t("saveMine")}</b>
                             <span className="block text-ink-soft">{t("saveMineBody")}</span>
@@ -402,7 +402,7 @@ export function JoinFlow({
                         <label className={`flex items-start gap-3 ${saveMine ? "cursor-pointer" : "opacity-50"}`}>
                           <input
                             type="checkbox"
-                            className="mt-0.5 h-4 w-4 accent-[#d45c86]"
+                            className="mt-0.5 h-4 w-4 accent-rose"
                             checked={saveMine && keepUpdated}
                             disabled={!saveMine}
                             onChange={(e) => setKeepUpdated(e.target.checked)}
@@ -1168,7 +1168,7 @@ function Success({
             <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl bg-cream/80 p-3 text-sm">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 accent-[#d45c86]"
+                className="mt-0.5 h-4 w-4 accent-rose"
                 checked={connect}
                 onChange={(e) => {
                   setConnect(e.target.checked);

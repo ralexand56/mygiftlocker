@@ -101,7 +101,7 @@ function Form({ ex }: { ex: PublicExchange }) {
           ) : (
             <div className="mt-7 grid gap-4">
               {self ? (
-                <div className="rounded-2xl bg-white/75 p-4 shadow-soft">
+                <div className="rounded-2xl clay-surface p-4">
                   <div className="flex items-center gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lavender/60">
                       <UserRound className="h-5 w-5" />
@@ -118,7 +118,7 @@ function Form({ ex }: { ex: PublicExchange }) {
                   </div>
                   {shareable && (
                     <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl bg-cream/80 p-3 text-sm">
-                      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#d45c86]" checked={share} onChange={(e) => setShare(e.target.checked)} />
+                      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-rose" checked={share} onChange={(e) => setShare(e.target.checked)} />
                       <span>
                         <b>{t("share")}</b>
                         <span className="block text-ink-soft">

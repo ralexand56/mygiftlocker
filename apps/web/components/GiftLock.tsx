@@ -36,7 +36,7 @@ export function GiftLock({
         onToggle();
       }}
       className={`group relative inline-flex shrink-0 items-center gap-1.5 rounded-full transition-colors ${
-        showText ? `py-1.5 pr-3.5 pl-1.5 text-sm font-bold ${locked ? "bg-rose/15 text-rose-deep" : "bg-white/80 text-ink-soft ring-1 ring-lavender/50 hover:bg-white"}` : "p-1 hover:bg-white/70"
+        showText ? `py-1.5 pr-3.5 pl-1.5 text-sm font-bold ${locked ? "clay-mint text-rose" : "clay-control text-ink-soft"}` : locked ? "clay-mint p-1" : "clay-control p-1"
       }`}
     >
       <motion.svg
@@ -53,7 +53,7 @@ export function GiftLock({
           fill="none"
           strokeWidth={3.6}
           strokeLinecap="round"
-          className={locked ? "stroke-rose-deep" : "stroke-ink-soft"}
+          className={locked ? "stroke-rose" : "stroke-ink-soft"}
           style={{ originX: 1, originY: 1 }}
           initial={false}
           animate={locked ? { y: 0, rotate: 0 } : { y: -5, rotate: -22 }}
@@ -66,9 +66,9 @@ export function GiftLock({
           height={18}
           rx={6}
           initial={false}
-          animate={{ fill: locked ? "#E9779F" : "#FFF7F3" }}
+          animate={{ fill: locked ? "#486952" : "#FCF3E7" }}
           strokeWidth={2.4}
-          className={locked ? "stroke-rose-deep" : "stroke-ink-soft"}
+          className={locked ? "stroke-rose" : "stroke-ink-soft"}
           transition={{ duration: 0.25 }}
         />
         {locked ? (
