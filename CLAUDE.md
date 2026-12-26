@@ -98,9 +98,9 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
 ## Store builds and updates (EAS)
 
 Expo project `@ralexand56/mygiftlocker`, free plan (15 builds per platform a month; updates for 1,000 monthly
-active users, no overage billing). Ask before any of these: they reach testers' phones or the stores.
+active users, no overage billing). CI prepares eligible merged mobile changes for owner approval (see docs/mobile-ota.md). Ask before any EAS update or build.
 
-- **JS-only changes** (over-the-air):
+- **Manual JS-only fallback** (do not duplicate a successful CI update):
   `cd apps/mobile && npx eas-cli@latest update --channel production --environment production --message "…"`.
   `runtimeVersion` uses the **fingerprint** policy, so an update only reaches builds with the same native code.
 - **Native changes** (packages with native code, permissions, plugins, icons) need a store build on Expo's servers:
