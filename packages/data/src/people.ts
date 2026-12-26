@@ -138,8 +138,10 @@ export async function getSelfProfile(sub: string): Promise<Person | null> {
   };
 }
 
+const pendingSyncs = new Map<string, Promise<void>>();
+
 /** Saves your own profile; connected lockers get the update. */
-export async function saveSelfProfile(sub: string, p: Person): Promise<void> {
+export async function saveSelfProfile(sub: string, p: Person, knownExisting = false): Promise<void> {
   const fields = {
     ownerSub: sub,
     name: p.name.trim().slice(0, 80) || "Me",
@@ -151,10 +153,29 @@ export async function saveSelfProfile(sub: string, p: Person): Promise<void> {
     payments: json(cleanPayments(p.payments)),
   };
   const c = api();
-  const { data: existing } = await c.models.SelfProfile.get({ ownerSub: sub });
-  const { errors } = existing ? await c.models.SelfProfile.update(fields) : await c.models.SelfProfile.create(fields);
-  if (errors?.length) throw new Error(errors[0]!.message);
-  await c.mutations.syncMyProfile().catch(() => {});
+  // An absent cached profile can also mean loading failed. Check before creating.
+  const fieldsOnly = { selectionSet: ["ownerSub"] as const };
+  let exists = knownExisting;
+  if (!exists) {
+    const lookup = await c.models.SelfProfile.get({ ownerSub: sub }, fieldsOnly);
+    if (lookup.errors?.length) throw new Error(lookup.errors[0]!.message);
+    exists = !!lookup.data;
+  }
+  const result = exists
+    ? await c.models.SelfProfile.update(fields, fieldsOnly)
+    : await c.models.SelfProfile.create(fields, fieldsOnly);
+  if (result.errors?.length) throw new Error(result.errors[0]!.message);
+  if (result.data?.ownerSub !== sub) throw new Error("Couldn't confirm the profile save.");
+
+  // The write is confirmed. Sync reads the latest profile on the server. Serialize
+  // rapid edits so an older sync cannot finish last and overwrite newer wishes.
+  const sync = async () => { await c.mutations.syncMyProfile(); };
+  const previous = pendingSyncs.get(sub);
+  const pending = (previous ? previous.then(sync) : sync()).catch(() => {});
+  pendingSyncs.set(sub, pending);
+  void pending.then(() => {
+    if (pendingSyncs.get(sub) === pending) pendingSyncs.delete(sub);
+  });
 }
 
 /** Tells the backend which language to email in (reminders, codes). Best effort. */
