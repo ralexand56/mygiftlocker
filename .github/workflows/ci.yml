@@ -10,15 +10,22 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'push' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
   checks:
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      publish: ${{ steps.scope.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -40,3 +47,61 @@ jobs:
       - run: pnpm typecheck:backend
       - run: pnpm test
       - run: pnpm --filter @mgl/web build
+      - run: node --test scripts/ota.test.mjs
+      - name: Check the full live push for mobile-only compatibility
+        id: scope
+        if: github.event_name == 'push' && !github.event.created && !github.event.forced && !github.event.deleted
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          merged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --paginate |
+            jq -s --arg sha "$GITHUB_SHA" --arg branch "$GITHUB_REF_NAME" --arg repo "$GITHUB_REPOSITORY" \
+              'any(.[][]; .merged_at != null and .merge_commit_sha == $sha and .base.ref == $branch and .base.repo.full_name == $repo)')
+          if [[ "$merged" != true ]]; then
+            echo "No matching merged live PR. Skipping EAS Update." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/ota.mjs push "${{ github.event.before }}" "$GITHUB_SHA"
+
+  publish:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/elegant-knuth-eur0b8' && needs.checks.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: eas-update-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install pinned EAS CLI
+        run: npm install --global eas-cli@28.5.0
+      - name: Skip superseded mobile releases, including old reruns
+        id: fresh
+        run: |
+          git fetch --no-tags origin "$GITHUB_REF"
+          node scripts/ota.mjs fresh "$GITHUB_SHA" FETCH_HEAD
+      - name: Restore production backend config in the clean checkout
+        if: steps.fresh.outputs.publish == 'true'
+        env:
+          AMPLIFY_OUTPUTS_JSON: ${{ secrets.AMPLIFY_OUTPUTS_JSON }}
+        run: node scripts/ota.mjs config
+      - name: Publish the tested commit to compatible iOS and Android builds
+        if: steps.fresh.outputs.publish == 'true'
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo "::error::Missing EXPO_TOKEN"; exit 1; }
+          eas update --channel production --environment production --platform all --non-interactive --message "Live ${GITHUB_SHA:0:12}"
+      - name: Remove generated configuration
+        if: always()
+        run: rm -f apps/mobile/amplify_outputs.json
