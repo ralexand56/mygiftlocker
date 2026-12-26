@@ -683,11 +683,11 @@ function PersonDetail({
 
           <motion.section variants={item}>
             <SectionTitle icon={Ruler}>{t("sizes")}</SectionTitle>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-2">
               {sizes
                 .filter(([, v]) => v)
                 .map(([k, v]) => (
-                  <div key={k} className="rounded-2xl clay-control p-3">
+                  <div key={k} className="rounded-2xl clay-control p-3 [overflow-wrap:anywhere]">
                     <p className="text-xs font-bold text-ink-soft">{k}</p>
                     <p className="font-display text-xl font-semibold">{v}</p>
                   </div>
