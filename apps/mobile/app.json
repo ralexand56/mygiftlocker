@@ -10,7 +10,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.mygiftlocker.app",
       "appleTeamId": "K8F4DVG4VD",
-      "buildNumber": "9",
+      "buildNumber": "10",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -25,7 +25,9 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.mygiftlocker.app",
       "versionCode": 2,
-      "blockedPermissions": ["android.permission.WRITE_CONTACTS"]
+      "blockedPermissions": [
+        "android.permission.WRITE_CONTACTS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -62,6 +64,23 @@
     "scheme": "mygiftlocker",
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "ralexand56",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/036d07aa-8337-43b5-bd50-19439cbecf15",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      },
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "extra": {
+      "eas": {
+        "projectId": "036d07aa-8337-43b5-bd50-19439cbecf15"
+      }
     }
   }
 }

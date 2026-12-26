@@ -93,6 +93,14 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
   (`apps/mobile/plugins/withUploadSigning.js` wires the key into Gradle). Bump `android.versionCode` in app.json for every
   upload. Never read the key password or put it in a file.
 
+- **Over-the-air updates (EAS Update):** Expo project `@ralexand56/mygiftlocker` (free plan: 1,000 monthly active
+  users, no overage billing). Builds are still made locally; app.json sets the `production` channel in
+  `updates.requestHeaders` and `runtimeVersion` uses the **fingerprint** policy, so an update only reaches builds with
+  the same native code. JS-only changes: `cd apps/mobile && npx eas-cli@latest update --channel production --message "…"`
+  (ask before publishing: it reaches testers' phones). Native changes (packages with native code, permissions,
+  plugins, icons) still need a new store build. Bundles use the local `amplify_outputs.json`, so keep it pointing at
+  the live backend.
+
 ## Backend
 
 - AWS Amplify Gen 2 in `amplify/`; deployed by Amplify Hosting via `amplify.yml` (backend + site).
