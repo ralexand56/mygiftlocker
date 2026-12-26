@@ -67,8 +67,8 @@ Vercel deployment.
 - `main` is a mirror: a GitHub Action fast-forwards it after each push to the live branch.
   Amplify doesn't build `main`. Don't push to it directly.
 - Other branches (for example `redesign/mobile-clay`) aren't deployed anywhere.
-- **Phone apps** build on Expo's servers (EAS Build) and go to TestFlight and the Play closed
-  test with EAS Submit; JavaScript-only changes ship as over-the-air updates (EAS Update). See
+- **Phone apps** build on Expo's servers (EAS Build) and go to TestFlight and the Play internal
+  testing track with EAS Submit (no store review; promote by hand after testing); JavaScript-only changes ship as over-the-air updates (EAS Update). See
   CLAUDE.md, "Store builds and updates".
 
 ## Key flows (web)

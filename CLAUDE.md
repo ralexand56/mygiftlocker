@@ -106,8 +106,12 @@ active users, no overage billing). Ask before any of these: they reach testers' 
 - **Native changes** (packages with native code, permissions, plugins, icons) need a store build on Expo's servers:
   `cd apps/mobile && npx eas-cli@latest build --platform all --profile production --auto-submit`.
   EAS keeps the build numbers (`appVersionSource: remote`, auto-increment), so don't bump `ios.buildNumber` or
-  `android.versionCode` by hand; they're ignored. Submit sends iOS to TestFlight and Android to the **alpha** (closed
-  testing) track with status completed, which sends it for Google's review.
+  `android.versionCode` by hand; they're ignored. Nothing goes to store review automatically: submit sends iOS to
+  **TestFlight** (internal testers get it without Apple's review) and Android to the Play **internal testing** track
+  (no Google review; testers on its list get it within minutes). After testing, the owner promotes it by hand: in Play
+  Console, internal → closed testing (alpha) or production, which starts Google's review; in App Store Connect, add the
+  build to an external TestFlight group or to an App Store version and submit it. Never promote or submit for review
+  without the owner's go-ahead.
 - Cloud builds get `amplify_outputs.json` from the `AMPLIFY_OUTPUTS` file variable in the EAS production environment
   (`apps/mobile/scripts/eas-outputs.mjs` fails the build without it), plus `EXPO_PUBLIC_AMAZON_TAG` / `_SOVRN_KEY`.
   `scripts/eas-env-sync.sh` uploads them; rerun it when those files change.
