@@ -30,7 +30,7 @@ export default function SettingsScreen() {
     <>
       <Stack.Screen options={{ title: t("title") }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 30, maxWidth: 640, width: "100%", alignSelf: "center" }}>
-        <ClayHero title={t("title")} icon="person.crop.circle" tone="aqua" />
+        <ClayHero title={t("title")} icon="person.crop.circle" tone="aqua" picture={user?.picture} />
         {user ? (
           <Card style={{ gap: 4 }}>
             <SectionTitle icon="person.crop.circle">{tc("account")}</SectionTitle>

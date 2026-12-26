@@ -68,7 +68,7 @@ export default function MeScreen() {
           </>
         }
       >
-        <ClayHero title={t("title")} body={ts("addBody")} icon="person" tone="sage" />
+        <ClayHero title={t("title")} body={ts("addBody")} icon="person" tone="sage" picture={user?.picture} />
         <PersonForm value={value} onChange={(next) => { latest.current = next; setValue(next); }} self />
       </Sheet>
     </>
