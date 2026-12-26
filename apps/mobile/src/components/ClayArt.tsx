@@ -3,29 +3,35 @@ import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeInRight, ReduceMotion } from "react-native-reanimated";
 import { colors } from "@/lib/theme";
 
+// Keep the face nearly uniform. All edge lighting follows the actual corner curve.
 const lighting = {
-  porcelain: { rim: ["#FAF0E2", "#F2E5D5", "#D5BEA4"], face: ["#FDF5E9", "#FAEFE1", "#EDDDC9"] },
-  butter: { rim: ["#FAEAC3", "#EBD7A6", "#C8A96E"], face: ["#FFF0CC", "#F7E5B8", "#EBD3A0"] },
-  mint: { rim: ["#DAE4D2", "#C6D7C0", "#92AA91"], face: ["#E0EAD8", "#D3E2CE", "#BDD0B7"] },
-  aqua: { rim: ["#BFDAD7", "#A8C8C4", "#779E9A"], face: ["#C3DDDA", "#AFD0CB", "#96B9B5"] },
-  peach: { rim: ["#F6D9C0", "#ECC5AB", "#CF9C81"], face: ["#F8DDC8", "#F0CEB7", "#E4BCA2"] },
-  sage: { rim: ["#CFDBC1", "#B8C9AC", "#8DA282"], face: ["#DBE4CC", "#C3D2B6", "#A9BE9E"] },
-  primary: { rim: ["#617B59", "#4B6747", "#304B38"], face: ["#577554", "#486952", "#3D5B45"] },
-  teal: { rim: ["#648981", "#416B65", "#2D4D46"], face: ["#547D74", "#416B65", "#345850"] },
-  danger: { rim: ["#BC6665", "#A43F42", "#783331"], face: ["#B34E50", "#A43F42", "#8C3437"] },
+  porcelain: ["#FDF4E9", "#FCF1E5"],
+  butter: ["#FBE9BF", "#F7E3B4"],
+  mint: ["#DAE7D6", "#D1E0CC"],
+  aqua: ["#BCD8D3", "#ACCBC7"],
+  peach: ["#F6D6BE", "#F0CAB2"],
+  sage: ["#C5D5BB", "#B9CBAE"],
+  primary: ["#507157", "#45654F"],
+  teal: ["#47736C", "#3D665F"],
+  danger: ["#AB4749", "#A03D40"],
 } as const;
 
 export type ClayTone = keyof typeof lighting;
 
-/** A softly rounded surface lit from the upper left. The inset face rolls into
- * a darker lower edge; no white stroke. Render before content in a solid,
- * rounded parent (with its own external shadow). */
+/** Depth controls the softness of the bevel, never the size of the face. */
 export function ClayFace({ tone = "porcelain", radius = 28, depth = 4 }: { tone?: ClayTone; radius?: number; depth?: number }) {
-  const { rim, face } = lighting[tone];
+  const dark = tone === "primary" || tone === "teal" || tone === "danger";
+  const blur = Math.min(3, Math.max(1.5, depth * 0.5));
+  const curve = { borderRadius: radius, borderCurve: "continuous" } as const;
   return (
-    <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { borderRadius: radius, borderCurve: "continuous", overflow: "hidden" }]}>
-      <LinearGradient colors={rim} locations={[0, 0.45, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.85, y: 1 }} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={face} locations={[0, 0.48, 1]} start={{ x: 0.04, y: 0 }} end={{ x: 0.84, y: 1 }} style={{ position: "absolute", top: 1, left: 1, right: depth * 0.6, bottom: depth, borderRadius: Math.max(0, radius - depth), borderCurve: "continuous" }} />
+    <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, curve, { overflow: "hidden" }]}>
+      <LinearGradient colors={lighting[tone]} style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, curve, {
+        boxShadow: [
+          { inset: true, offsetX: 0.5, offsetY: 1, blurRadius: blur, color: dark ? "rgba(255,249,230,0.17)" : "rgba(255,253,245,0.62)" },
+          { inset: true, offsetX: -0.5, offsetY: -1, blurRadius: blur, color: dark ? "rgba(22,44,31,0.15)" : "rgba(96,73,49,0.10)" },
+        ],
+      }]} />
     </View>
   );
 }
