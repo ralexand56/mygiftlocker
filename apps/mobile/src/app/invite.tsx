@@ -16,6 +16,7 @@ import { Button, Card, Chips, ErrorText, Field, Icon, Input, styles, tap } from 
 import { backendEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
 import { useT, useTr } from "@/lib/i18n";
+import { useDiscardGuard } from "@/lib/discard";
 import { useLayout } from "@/lib/layout";
 import { makeInvite } from "@/lib/store";
 import { colors, fonts, shadow } from "@/lib/theme";
@@ -37,6 +38,8 @@ export default function InviteScreen() {
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Only what they typed counts: "from" is filled in from the account.
+  useDiscardGuard(!url && !!(to.trim() || note.trim()));
 
   useEffect(() => {
     if (user?.hasName && !from) setFrom(user.name.split(" ")[0]!);

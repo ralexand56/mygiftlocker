@@ -11,6 +11,7 @@ import { Sheet } from "@/components/Sheet";
 import { Button, ErrorText, Icon, styles, tap } from "@/components/ui";
 import { useUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
+import { useDiscardGuard } from "@/lib/discard";
 import { addPerson } from "@/lib/store";
 import { colors, shadow } from "@/lib/theme";
 
@@ -20,13 +21,15 @@ export default function NewPersonScreen() {
   const user = useUser();
   const [kind, setKind] = useState<Person["kind"] | null>(null);
   const [value, setValue] = useState<FormValue>({ name: "", kind: "adult", sizes: {} });
+  const fresh = (k: Person["kind"]): FormValue => ({ name: "", kind: k, sizes: k === "child" ? { fit: "kids" } : {} });
+  const allowLeave = useDiscardGuard(kind !== null && JSON.stringify(value) !== JSON.stringify(fresh(kind)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const choose = (k: Person["kind"]) => {
     tap();
     setKind(k);
-    setValue({ name: "", kind: k, sizes: k === "child" ? { fit: "kids" } : {} });
+    setValue(fresh(k));
   };
 
   const save = async () => {
@@ -43,6 +46,7 @@ export default function NewPersonScreen() {
         guardians: kind === "child" ? [user?.sub ?? "me"] : undefined,
         updatedAt: new Date().toISOString(),
       });
+      allowLeave();
       router.replace({ pathname: "/person/[id]", params: { id } });
     } catch (e) {
       setError(e instanceof Error ? e.message : t("failed"));
