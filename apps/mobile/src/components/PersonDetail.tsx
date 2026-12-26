@@ -72,7 +72,8 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
     [t("size.hat"), v(p.sizes.hat)],
   ];
   const shown = sizes.filter(([, x]) => x);
-  const tileW = (paneWidth - 40 - 8 * (cols - 1)) / cols;
+  // Percentage widths follow the pane throughout the expand animation.
+  const tileW = (100 - 2 * (cols - 1)) / cols;
   const enter = (i: number) => FadeInDown.delay(50 + Math.min(i, 5) * 45).duration(420).reduceMotion(ReduceMotion.System);
   const toggle = (e: (typeof comingUp)[number]) => saveOwner(p.id, { gifted: withGifted(p, e, !isGifted(p, e)) }).catch(() => {});
 
@@ -132,9 +133,9 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
         {shown.length > 0 && (
           <Animated.View entering={enter(0)}>
             <SectionTitle icon="ruler">{t("sizes")}</SectionTitle>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: "2%", rowGap: 8 }}>
               {shown.map(([k, x]) => (
-                <View key={k} style={[styles.tile, { width: tileW, minHeight: 78, alignItems: "center", justifyContent: "center", gap: 4 }]}>
+                <View key={k} style={[styles.tile, { width: `${tileW}%`, minHeight: 78, alignItems: "center", justifyContent: "center", gap: 4 }]}>
                   <ClayFace radius={20} depth={5} />
                   <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: colors.inkSoft, textAlign: "center" }}>{k}</Text>
                   <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.ink, textAlign: "center" }} numberOfLines={1} adjustsFontSizeToFit>

@@ -489,6 +489,8 @@
       "emailHint": "Vamos enviar o pedido por e-mail. Nunca mostramos se alguém tem conta.",
       "sendRequest": "Enviar pedido"
     },
+    "expandDetail": "Expandir perfil",
+    "restoreList": "Mostrar lista de pessoas",
     "pickSomeone": "Escolha alguém para ver tamanhos e datas."
   },
   "join": {
