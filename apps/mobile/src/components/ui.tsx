@@ -7,7 +7,7 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, Vi
 import Animated, { useAnimatedStyle, useSharedValue, useReducedMotion, withSpring } from "react-native-reanimated";
 import { clayEdge, colors, fonts, shadow, springs } from "@/lib/theme";
 
-import { ClayFace } from "./ClayArt";
+import { ClayFace, type ClayTone } from "./ClayArt";
 
 export const tap = () => Haptics.selectionAsync().catch(() => {}); // no haptics on simulators
 
@@ -131,9 +131,50 @@ export function Swatch({ color, size = 18, ring }: { color: string; size?: numbe
   );
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+const toneColors: Record<ClayTone, string> = {
+  porcelain: colors.surface, mint: colors.mint, aqua: colors.aqua, peach: colors.peach,
+  sage: colors.sage, butter: colors.butter, primary: colors.rose, teal: colors.plum, danger: colors.roseDeep,
+};
+
+export function Card({ children, style, tone }: { children: ReactNode; style?: ViewStyle; tone?: ClayTone }) {
   const radius = typeof style?.borderRadius === "number" ? style.borderRadius : 24;
-  return <View style={[styles.card, shadow, style]}>{(!style?.backgroundColor || style.backgroundColor === colors.surface) && <ClayFace radius={radius} />}{children}</View>;
+  const face = tone ?? (!style?.backgroundColor || style.backgroundColor === colors.surface ? "porcelain" : undefined);
+  return <View style={[styles.card, shadow, tone && { backgroundColor: toneColors[tone] }, style]}>{face && <ClayFace tone={face} radius={radius} depth={5} />}{children}</View>;
+}
+
+/** The same raised medallion used on the locker, sized for icons and section headings. */
+export function ClayIcon({ name, tone = "mint", size = 46, color = colors.ink }: { name: SymbolViewProps["name"]; tone?: ClayTone; size?: number; color?: string }) {
+  const radius = Math.round(size * 0.36);
+  return (
+    <View style={[{ width: size, height: size, borderRadius: radius, borderCurve: "continuous", backgroundColor: toneColors[tone], alignItems: "center", justifyContent: "center" }, shadow, { shadowOpacity: 0.12, shadowRadius: 5, shadowOffset: { width: 1, height: 3 }, elevation: 2 }]}>
+      <ClayFace tone={tone} radius={radius} depth={3} />
+      <Icon name={name} size={Math.round(size * 0.45)} color={color} />
+    </View>
+  );
+}
+
+/** A compact, sculpted screen introduction. Text stays separate from the decoration. */
+export function ClayHero({ title, body, icon, tone = "aqua", children }: { title: string; body?: string; icon: SymbolViewProps["name"]; tone?: "aqua" | "sage" | "peach" | "mint" | "butter"; children?: ReactNode }) {
+  return (
+    <Card tone={tone} style={{ borderRadius: 30, gap: 12, marginBottom: 4 }}>
+      <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { borderRadius: 30, borderCurve: "continuous", overflow: "hidden" }]}>
+        <View style={{ position: "absolute", right: -44, top: -52, width: 144, height: 144, borderRadius: 72, backgroundColor: colors.sage }}>
+          <ClayFace tone="sage" radius={72} depth={8} />
+        </View>
+        <View style={{ position: "absolute", right: -42, bottom: -58, width: 124, height: 112, borderRadius: 56, backgroundColor: colors.peach }}>
+          <ClayFace tone="peach" radius={56} depth={7} />
+        </View>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
+          <Text style={[styles.h1, { fontSize: 28, lineHeight: 32 }]}>{title}</Text>
+          {!!body && <Text style={[styles.body, { color: colors.ink }]}>{body}</Text>}
+        </View>
+        <ClayIcon name={icon} tone="porcelain" size={66} />
+      </View>
+      {children}
+    </Card>
+  );
 }
 
 export function Avatar({ name, color, size = 48 }: { name: string; color: string; size?: number }) {
@@ -155,7 +196,7 @@ export function Tag({ bg, children }: { bg: string; children: ReactNode }) {
 export function SectionTitle({ icon, children }: { icon: SymbolViewProps["name"]; children: ReactNode }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 }}>
-      <Icon name={icon} size={15} color={colors.rose} />
+      <ClayIcon name={icon} size={34} color={colors.rose} />
       <Text style={styles.eyebrow}>{children}</Text>
     </View>
   );
@@ -221,5 +262,5 @@ export const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 16, color: colors.inkSoft, lineHeight: 22 },
   strong: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
   label: { fontFamily: fonts.bold, fontSize: 13, color: colors.inkSoft, marginBottom: 8, marginTop: 16 },
-  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: "rgba(110,89,67,0.10)", borderRadius: 19, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
+  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: "#E6D8C6", borderTopColor: "#D6C3AD", borderBottomColor: "#F2E5D5", borderRadius: 19, borderCurve: "continuous", paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
 });

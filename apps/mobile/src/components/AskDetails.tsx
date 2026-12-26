@@ -10,6 +10,7 @@ import { useUser } from "@/lib/auth";
 import { useT, useTr } from "@/lib/i18n";
 import { askLink } from "@/lib/store";
 import { colors } from "@/lib/theme";
+import { ClayFace } from "./ClayArt";
 import { Button, ErrorText, Icon, styles } from "./ui";
 
 export function AskButton({ person: p, title }: { person: Person; title: string }) {
@@ -47,7 +48,8 @@ export function AskDetails({ person: p }: { person: Person }) {
   const user = useUser();
   if (!lacksDetails(p) || (backendEnabled && !user)) return null;
   return (
-    <View style={{ backgroundColor: colors.sky, borderRadius: 20, padding: 16, gap: 10 }}>
+    <View style={{ backgroundColor: colors.sky, borderRadius: 24, borderCurve: "continuous", padding: 16, gap: 10 }}>
+      <ClayFace tone="aqua" radius={24} depth={4} />
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Icon name="ruler" size={18} color={colors.plum} />
         <View style={{ flex: 1, gap: 2 }}>

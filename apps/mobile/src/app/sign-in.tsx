@@ -2,7 +2,7 @@ import { router, useIsFocused } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, View, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FlyingBackdrop } from "@/components/FlyingBackdrop";
+import { ClayBackdrop, ClayFace } from "@/components/ClayArt";
 import { Button, ErrorText, Icon, Input, styles } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
 import { confirmEmailCode, isTooManyCodes, signInWithApple, signInWithGoogle, startEmailSignIn, useUser } from "@/lib/auth";
@@ -50,12 +50,16 @@ export default function SignInScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingLeft: insets.left, paddingRight: insets.right }}>
-      <FlyingBackdrop scene="welcome" />
+      <ClayBackdrop />
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 20, paddingTop: insets.top + (short ? 8 : 40) }}>
-          <View style={[{ backgroundColor: "rgba(255,253,251,0.96)", borderRadius: 30, padding: short ? 20 : 26, width: "100%", maxWidth: 420, alignSelf: "center", gap: 12 }, shadow]}>
+          <View style={[{ backgroundColor: colors.surface, borderRadius: 30, borderCurve: "continuous", padding: short ? 20 : 26, width: "100%", maxWidth: 420, alignSelf: "center", gap: 12 }, shadow]}>
+            <ClayFace radius={30} depth={6} />
             <View style={{ alignItems: "center" }}>
-              <LogoMark size={short ? 50 : 64} />
+              <View style={[{ width: short ? 68 : 86, height: short ? 68 : 86, backgroundColor: colors.aqua, borderRadius: 25, borderCurve: "continuous", alignItems: "center", justifyContent: "center" }, shadow]}>
+                <ClayFace tone="aqua" radius={25} depth={5} />
+                <LogoMark size={short ? 50 : 64} />
+              </View>
             </View>
             <Text style={[styles.h1, { textAlign: "center", fontSize: short ? 28 : 32 }]}>{t("title")}</Text>
             <Text style={[styles.body, { textAlign: "center" }]}>{t("subtitle")}</Text>

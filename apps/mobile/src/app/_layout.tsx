@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { useReducedMotion } from "react-native-reanimated";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
+import { ClayFace } from "@/components/ClayArt";
 import { Button, Icon } from "@/components/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ReminderSync } from "@/components/PhoneReminders";
@@ -69,7 +70,7 @@ export default function RootLayout() {
         <Stack.Screen name="join/[token]" options={{ headerShown: false, presentation: "fullScreenModal" }} />
         <Stack.Screen name="gifts/[id]" options={{ ...cancel, title: t("gifts.eyebrow"), presentation: "modal", animation: reducedMotion ? "none" : "fade_from_bottom" }} />
         <Stack.Screen name="invite" options={{ ...cancel, title: t("inviteBuilder.title"), presentation: "modal" }} />
-        <Stack.Screen name="picks" options={{ headerShown: false, presentation: "modal", contentStyle: { backgroundColor: "#140E1C" } }} />
+        <Stack.Screen name="picks" options={{ headerShown: false, presentation: "modal", contentStyle: { backgroundColor: colors.cream } }} />
         <Stack.Screen name="connect/[id]" options={{ ...cancel, title: "", presentation: "modal" }} />
         <Stack.Screen name="exchange/index" options={{ title: t("common.giftExchange") }} />
         <Stack.Screen name="exchange/[id]" options={{ title: "" }} />
@@ -89,6 +90,7 @@ function RoundBack() {
       hitSlop={8}
       style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 }, shadow]}
     >
+      <ClayFace radius={20} depth={3} />
       <Icon name="chevron.left" size={20} color={colors.ink} />
     </Pressable>
   );

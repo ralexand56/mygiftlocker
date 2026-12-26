@@ -8,7 +8,8 @@ import { useState, type ComponentProps } from "react";
 import { Pressable, Text, View } from "react-native";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
 import { Sheet } from "@/components/Sheet";
-import { Button, ErrorText, Icon, styles, tap } from "@/components/ui";
+import { ClayFace } from "@/components/ClayArt";
+import { Button, ClayHero, ErrorText, Icon, styles, tap } from "@/components/ui";
 import { useUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useDiscardGuard } from "@/lib/discard";
@@ -67,7 +68,7 @@ export default function NewPersonScreen() {
           ) : undefined
         }
       >
-        <Text style={[styles.body, { marginBottom: 8 }]}>{t("lede")}</Text>
+        <ClayHero title={t("title")} body={t("lede")} icon="person.badge.plus" tone="aqua" />
         <Pressable onPress={() => router.replace("/invite")}>
           <Text style={[styles.strong, { color: colors.plum, fontSize: 14, textDecorationLine: "underline", marginBottom: 16 }]}>{t("orInvite")}</Text>
         </Pressable>
@@ -97,8 +98,10 @@ export default function NewPersonScreen() {
 
 function Option({ icon, tint, label, body, onPress }: { icon: ComponentProps<typeof Icon>["name"]; tint: string; label: string; body: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[{ flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: "#FFFDFB", borderRadius: 22, padding: 16 }, shadow, { shadowOpacity: 0.06 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[{ flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: colors.surface, borderRadius: 26, borderCurve: "continuous", padding: 16 }, shadow, { shadowOpacity: 0.18 }]}>
+      <ClayFace radius={26} depth={5} />
       <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: tint, alignItems: "center", justifyContent: "center" }}>
+        <ClayFace tone={tint === colors.sky ? "aqua" : "mint"} radius={14} depth={3} />
         <Icon name={icon} size={20} />
       </View>
       <View style={{ flex: 1 }}>

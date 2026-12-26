@@ -10,7 +10,8 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Card, ErrorText, Icon, styles, tap } from "@/components/ui";
+import { ClayFace } from "@/components/ClayArt";
+import { Button, Card, ClayIcon, ErrorText, Icon, styles, tap } from "@/components/ui";
 import { useUser } from "@/lib/auth";
 import { useT, useTr } from "@/lib/i18n";
 import { loadLocker, useLocker } from "@/lib/store";
@@ -19,6 +20,7 @@ import { colors, fonts } from "@/lib/theme";
 function Check({ on }: { on: boolean }) {
   return (
     <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.rose : colors.white, borderWidth: on ? 0 : 2, borderColor: colors.lavender }}>
+      {on && <ClayFace tone="primary" radius={13} depth={2} />}
       {on && <Icon name="checkmark" size={13} color={colors.white} />}
     </View>
   );
@@ -81,9 +83,7 @@ export default function ConnectScreen() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 30, maxWidth: 640, width: "100%", alignSelf: "center" }}>
         <Animated.View entering={FadeInDown.springify().damping(18)}>
           <Card style={{ gap: 10 }}>
-            <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: colors.blush, alignItems: "center", justifyContent: "center" }}>
-              <Icon name="link" size={24} />
-            </View>
+            <ClayIcon name="link" tone="aqua" size={58} />
             {done ? (
               <>
                 <Text style={styles.h1}>{t("doneTitle")}</Text>
@@ -93,6 +93,7 @@ export default function ConnectScreen() {
                 </Text>
                 {gaps.length > 0 && (
                   <View style={{ backgroundColor: colors.butter, borderRadius: 18, padding: 14, gap: 8, marginTop: 6 }}>
+                    <ClayFace tone="butter" radius={18} depth={4} />
                     <Text style={styles.strong}>{tg("gapsTitle", { name: first })}</Text>
                     <Text style={[styles.body, { fontSize: 14 }]}>{tg("gapsBody", { name: first })}</Text>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -114,7 +115,8 @@ export default function ConnectScreen() {
                 {!user ? (
                   <Button title={t("signIn")} onPress={() => router.push("/sign-in")} style={{ marginTop: 10 }} />
                 ) : !self ? (
-                  <View style={{ backgroundColor: "rgba(255,255,255,0.75)", borderRadius: 18, padding: 14, gap: 6, marginTop: 6 }}>
+                  <View style={{ backgroundColor: colors.surface, borderRadius: 18, padding: 14, gap: 6, marginTop: 6 }}>
+                    <ClayFace radius={18} depth={4} />
                     <Text style={styles.strong}>{t("needProfileTitle")}</Text>
                     <Text style={[styles.body, { fontSize: 14 }]}>{t("needProfileBody")}</Text>
                     <Button small title={t("createProfile")} onPress={() => router.push("/me")} style={{ alignSelf: "flex-start", marginTop: 4 }} />
@@ -134,8 +136,9 @@ export default function ConnectScreen() {
                               tap();
                               setShares((s) => ({ ...s, [k]: !s[k] }));
                             }}
-                            style={{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, padding: 12, backgroundColor: shares[k] ? colors.white : "rgba(255,255,255,0.45)" }}
+                            style={{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderCurve: "continuous", padding: 12, backgroundColor: shares[k] ? colors.mint : colors.surface }}
                           >
+                            <ClayFace tone={shares[k] ? "mint" : "porcelain"} radius={20} depth={4} />
                             <Check on={shares[k]} />
                             <View style={{ flex: 1 }}>
                               <Text style={styles.strong}>{label}</Text>
@@ -155,6 +158,7 @@ export default function ConnectScreen() {
                         }}
                         style={{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, padding: 12, backgroundColor: colors.sky, marginTop: 8 }}
                       >
+                        <ClayFace tone="aqua" radius={16} depth={4} />
                         <Check on={addBack} />
                         <View style={{ flex: 1 }}>
                           <Text style={styles.strong}>{t("addBack", { name: first })}</Text>

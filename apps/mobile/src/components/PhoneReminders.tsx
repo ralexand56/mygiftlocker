@@ -6,6 +6,7 @@ import { useT, useTr } from "@/lib/i18n";
 import { notificationsAllowed, scheduleReminders, turnOffReminders, turnOnReminders, usePhoneReminders } from "@/lib/reminders";
 import { useLocker } from "@/lib/store";
 import { colors } from "@/lib/theme";
+import { ClayFace } from "./ClayArt";
 import { Button, Card, ErrorText, Icon, SectionTitle, styles } from "./ui";
 
 /** Mounted once: keeps the phone's reminders in step with the locker, and opens the card when one is tapped. */
@@ -61,7 +62,8 @@ export function ReminderPrompt() {
     }
   };
   return (
-    <View style={{ backgroundColor: colors.butter, borderRadius: 20, padding: 16, gap: 10 }}>
+    <View style={{ backgroundColor: colors.butter, borderRadius: 23, borderCurve: "continuous", padding: 16, gap: 10 }}>
+      <ClayFace tone="butter" radius={23} depth={5} />
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Icon name="bell" size={18} color={colors.plum} />
         <View style={{ flex: 1, gap: 2 }}>

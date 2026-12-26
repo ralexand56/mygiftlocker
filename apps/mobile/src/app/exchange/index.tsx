@@ -2,7 +2,8 @@ import { formatBudget, pastelFor } from "@mgl/core";
 import { Link } from "expo-router";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { Card, styles } from "@/components/ui";
+import { ClayFace } from "@/components/ClayArt";
+import { Card, ClayIcon, styles } from "@/components/ui";
 import { me, useMyExchanges } from "@/lib/store";
 import { colors, fonts, shadow } from "@/lib/theme";
 
@@ -24,7 +25,8 @@ export default function MyExchanges() {
           <Animated.View key={ex.id} entering={FadeInDown.delay(i * 70).springify().damping(18)}>
             <Link href={{ pathname: "/exchange/[id]", params: { id: ex.id } }} asChild>
               <Pressable>
-                <View style={StyleSheet.flatten([{ backgroundColor: colors.white, borderRadius: 26, padding: 20 }, shadow])}>
+                <View style={StyleSheet.flatten([{ backgroundColor: colors.surface, borderRadius: 28, borderCurve: "continuous", padding: 20 }, shadow])}>
+                  <ClayFace tone={ex.status === "drawn" ? "mint" : "aqua"} radius={28} depth={6} />
                   <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                     <Text style={[styles.eyebrow, ex.status === "drawn" && { color: colors.plum }]}>{status}</Text>
                     {isAdmin && (
@@ -41,7 +43,7 @@ export default function MyExchanges() {
                   </Text>
                   <View style={{ flexDirection: "row", marginTop: 14 }}>
                     {ex.participants.slice(0, 6).map((p, j) => (
-                      <View key={p.id} style={{ marginLeft: j ? -10 : 0, width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: colors.white, backgroundColor: pastelFor(p.name), alignItems: "center", justifyContent: "center" }}>
+                      <View key={p.id} style={{ marginLeft: j ? -10 : 0, width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: colors.edge, backgroundColor: pastelFor(p.name), alignItems: "center", justifyContent: "center" }}>
                         <Text style={{ fontFamily: fonts.display, fontSize: 13, color: colors.ink }}>{p.name[0]}</Text>
                       </View>
                     ))}
@@ -53,7 +55,8 @@ export default function MyExchanges() {
         );
       })}
 
-      <Card style={{ alignItems: "center", backgroundColor: colors.cream }}>
+      <Card tone="mint" style={{ alignItems: "center", gap: 8 }}>
+        <ClayIcon name="gift" tone="porcelain" />
         <Text style={[styles.body, { textAlign: "center", fontSize: 14 }]}>Starting a new gift exchange? Create it on the website, then manage it here.</Text>
         <Pressable onPress={() => Linking.openURL("https://mygiftlockers.com/exchange")} hitSlop={8}>
           <Text style={{ fontFamily: fonts.black, color: colors.rose, marginTop: 8 }}>mygiftlockers.com/exchange ↗</Text>

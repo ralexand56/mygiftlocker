@@ -1,6 +1,6 @@
 /**
  * Picks in the app (same idea as the website's components/picks/Picks.tsx):
- *  - PicksPeek: a dark bar floating at the bottom of the locker, rotating through featured picks.
+ *  - PicksPeek: a sea-glass bar floating at the bottom of the locker, rotating through featured picks.
  *    Tap it for the full picks screen (app/picks.tsx); the ✕ tucks it into a small pill (remembered).
  *  - PickCard: photo-first card with price, ribbon, the owner's note and Shop.
  *  - PicksForPerson: "Picks for Ana" on a person's card, matched to what they love.
@@ -12,14 +12,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
-import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing, ReduceMotion, useReducedMotion } from "react-native-reanimated";
+import { ClayFace } from "./ClayArt";
 import { Icon, tap } from "@/components/ui";
 import { useT, useTr } from "@/lib/i18n";
 import { openPick, usePickImage, usePicks, usePicksName } from "@/lib/picks";
-import { colors, fonts } from "@/lib/theme";
+import { colors, fonts, shadow } from "@/lib/theme";
 
-export const NIGHT = "#140E1C";
-const CARD = "#1A1224";
 const TUCK_KEY = "mgl:picksShelf";
 
 /** Photo with a slow zoom, over gradient artwork (shown alone when there's no photo). */
@@ -27,9 +26,11 @@ export function PickArt({ pick, style, zoom = true, initial = true }: { pick: Gi
   const url = usePickImage(pick.image);
   const [from, to] = pickGradient(pick.id);
   const scale = useSharedValue(1.04);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    if (zoom) scale.value = withRepeat(withTiming(1.12, { duration: 14000, easing: Easing.linear }), -1, true);
-  }, [zoom, scale]);
+    if (zoom && !reducedMotion) scale.value = withRepeat(withTiming(1.12, { duration: 14000, easing: Easing.linear }), -1, true);
+    else scale.value = 1.04;
+  }, [zoom, scale, reducedMotion]);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <View style={[{ overflow: "hidden", backgroundColor: from }, style]}>
@@ -47,19 +48,21 @@ export function PickArt({ pick, style, zoom = true, initial = true }: { pick: Gi
   );
 }
 
-function PriceChip({ pick, dark }: { pick: GiftPick; dark?: boolean }) {
+function PriceChip({ pick }: { pick: GiftPick }) {
   const { locale } = useTr();
   const price = formatPickPrice(pick, locale);
   if (!price) return null;
   return (
-    <View style={{ backgroundColor: dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.92)", borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 }}>
-      <Text style={{ fontFamily: fonts.black, fontSize: 13, color: dark ? colors.white : colors.ink }}>{price}</Text>
+    <View style={{ backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 }}>
+      <ClayFace radius={999} depth={2} />
+      <Text style={{ fontFamily: fonts.black, fontSize: 13, color: colors.ink }}>{price}</Text>
     </View>
   );
 }
 
 export function PickCard({ pick, width = 290, height = 430, compact }: { pick: GiftPick; width?: number; height?: number; compact?: boolean }) {
   const t = useT("picks");
+  const radius = compact ? 22 : 28;
   return (
     <Pressable
       accessibilityRole="link"
@@ -68,35 +71,30 @@ export function PickCard({ pick, width = 290, height = 430, compact }: { pick: G
         tap();
         void openPick(pick);
       }}
-      style={({ pressed }) => ({ width, height, borderRadius: compact ? 22 : 28, overflow: "hidden", backgroundColor: CARD, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+      style={({ pressed }) => [{ width, minHeight: height, borderRadius: radius, borderCurve: "continuous", backgroundColor: colors.surface, padding: 7, transform: [{ scale: pressed ? 0.98 : 1 }] }, shadow]}
     >
-      <PickArt pick={pick} style={{ position: "absolute", inset: 0 }} />
-      <LinearGradient colors={["transparent", "rgba(18,12,26,0.85)", "#120C1A"]} locations={[0.25, 0.62, 1]} style={{ position: "absolute", inset: 0 }} />
-      <View style={{ position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
-        {pick.badge && !compact ? (
-          <LinearGradient colors={[colors.rose, colors.plum]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 }}>
-            <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 0.6, color: colors.white, textTransform: "uppercase" }}>{pick.badge}</Text>
-          </LinearGradient>
-        ) : (
-          <View />
-        )}
-        <PriceChip pick={pick} />
+      <ClayFace radius={radius} depth={5} />
+      <View style={{ borderRadius: radius - 6, borderCurve: "continuous", overflow: "hidden" }}>
+        <PickArt pick={pick} style={{ height: Math.round(height * (compact ? 0.48 : 0.49)) }} />
+        <View style={{ position: "absolute", top: 8, left: 8, right: 8, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 5 }}>
+          {pick.badge && !compact ? (
+            <View style={{ backgroundColor: colors.rose, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, flexShrink: 1 }}>
+              <ClayFace tone="primary" radius={999} depth={2} />
+              <Text style={{ fontFamily: fonts.black, fontSize: 11, color: colors.white }}>{pick.badge}</Text>
+            </View>
+          ) : <View />}
+          <PriceChip pick={pick} />
+        </View>
       </View>
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: compact ? 14 : 20, gap: 4 }}>
-        {pick.brand && <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.sage, textTransform: "uppercase" }}>{pick.brand}</Text>}
-        <Text style={{ fontFamily: fonts.display, fontSize: compact ? 17 : 24, lineHeight: compact ? 21 : 28, color: colors.white }} numberOfLines={2}>
-          {pick.title}
-        </Text>
-        {!compact && pick.note && (
-          <Text style={{ fontFamily: fonts.body, fontStyle: "italic", fontSize: 14, lineHeight: 20, color: "rgba(255,255,255,0.75)" }} numberOfLines={3}>
-            “{pick.note}”
-          </Text>
-        )}
-        <View style={{ flexDirection: "row", marginTop: compact ? 6 : 12 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.white, borderRadius: 999, paddingHorizontal: compact ? 13 : 18, paddingVertical: compact ? 6 : 10 }}>
-            <Text style={{ fontFamily: fonts.black, color: colors.ink, fontSize: compact ? 13 : 15 }}>{t("shop")}</Text>
-            <Icon name="arrow.up.right" size={compact ? 11 : 13} />
-          </View>
+      <View style={{ flex: 1, padding: compact ? 8 : 13, gap: 5 }}>
+        {pick.brand && <Text style={{ fontFamily: fonts.black, fontSize: 11, color: colors.plum, textTransform: "uppercase" }} numberOfLines={1}>{pick.brand}</Text>}
+        <Text style={{ fontFamily: fonts.display, fontSize: compact ? 16 : 24, lineHeight: compact ? 21 : 28, color: colors.ink }} numberOfLines={compact ? 2 : 3}>{pick.title}</Text>
+        {!compact && pick.note && <Text style={{ fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.inkSoft }} numberOfLines={3}>“{pick.note}”</Text>}
+        <View style={{ flex: 1 }} />
+        <View style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.rose, borderRadius: 999, paddingHorizontal: compact ? 12 : 18, paddingVertical: compact ? 7 : 10 }}>
+          <ClayFace tone="primary" radius={999} depth={3} />
+          <Text style={{ fontFamily: fonts.black, color: colors.white, fontSize: compact ? 13 : 15 }}>{t("shop")}</Text>
+          <Icon name="arrow.up.right" size={compact ? 11 : 13} color={colors.white} />
         </View>
       </View>
     </Pressable>
@@ -104,7 +102,7 @@ export function PickCard({ pick, width = 290, height = 430, compact }: { pick: G
 }
 
 /** The floating bar at the bottom of the locker. */
-export function PicksPeek({ bottom }: { bottom: number }) {
+export function PicksPeek({ bottom, inline = false }: { bottom: number; inline?: boolean }) {
   const t = useT("picks");
   const name = usePicksName();
   const picks = usePicks();
@@ -134,22 +132,24 @@ export function PicksPeek({ bottom }: { bottom: number }) {
 
   if (tucked)
     return (
-      <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)} style={{ position: "absolute", right: 16, bottom }}>
+      <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)} style={inline ? { alignSelf: "flex-end", marginRight: 16, marginBottom: 8 } : { position: "absolute", right: 16, bottom }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("open")}
           onPress={() => tuck(false)}
-          style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: CARD, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 }}
+          style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.plum, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 }}
         >
-          <Icon name="sparkles" size={15} color={colors.sage} />
+          <ClayFace tone="teal" radius={999} depth={3} />
+          <Icon name="sparkles" size={15} color={colors.white} />
           <Text style={{ fontFamily: fonts.black, color: colors.white, fontSize: 14 }}>{t("tab")}</Text>
         </Pressable>
       </Animated.View>
     );
 
   return (
-    <Animated.View entering={FadeInDown.duration(350)} exiting={FadeOutDown.duration(250)} style={{ position: "absolute", left: 12, right: 12, bottom, alignItems: "center" }}>
-      <View style={{ width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "rgba(26,18,36,0.95)", borderRadius: 26, padding: 8, paddingRight: 8 }}>
+    <Animated.View entering={FadeInDown.duration(350).reduceMotion(ReduceMotion.System)} exiting={FadeOutDown.duration(250).reduceMotion(ReduceMotion.System)} style={inline ? { marginHorizontal: 12, marginBottom: 10, alignItems: "center" } : { position: "absolute", left: 12, right: 12, bottom, alignItems: "center" }}>
+      <View style={{ width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.plum, borderRadius: 26, borderCurve: "continuous", padding: 8, paddingRight: 8, ...shadow }}>
+        <ClayFace tone="teal" radius={26} depth={4} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("open")}
@@ -164,14 +164,15 @@ export function PicksPeek({ bottom }: { bottom: number }) {
           </Animated.View>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              <Icon name="sparkles" size={10} color={colors.sage} />
-              <Text style={{ fontFamily: fonts.black, fontSize: 10, letterSpacing: 2, color: colors.sage, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
+              <Icon name="sparkles" size={10} color={colors.white} />
+              <Text style={{ fontFamily: fonts.black, fontSize: 10, letterSpacing: 2, color: colors.white, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
             </View>
             <Animated.Text key={current.id} entering={FadeIn} exiting={FadeOut} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.white }}>
               {current.title}
             </Animated.Text>
           </View>
           <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" }}>
+            <ClayFace radius={19} depth={3} />
             <Icon name="chevron.up" size={15} />
           </View>
         </Pressable>
@@ -191,21 +192,22 @@ export function PicksForPerson({ person }: { person: Person }) {
   const matches = useMemo(() => picksFor(person, picks ?? []), [person, picks]);
   if (!matches.length) return null;
   return (
-    <View style={{ backgroundColor: CARD, borderRadius: 26, paddingVertical: 18, gap: 4 }}>
+    <View style={{ backgroundColor: colors.aqua, borderRadius: 26, borderCurve: "continuous", paddingVertical: 18, gap: 4, ...shadow }}>
+      <ClayFace tone="aqua" radius={26} depth={5} />
       <View style={{ paddingHorizontal: 18 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-          <Icon name="sparkles" size={11} color={colors.sage} />
-          <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.sage, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
+          <Icon name="sparkles" size={11} color={colors.plum} />
+          <Text style={{ fontFamily: fonts.black, fontSize: 11, letterSpacing: 2, color: colors.plum, textTransform: "uppercase" }}>{name ?? t("eyebrow")}</Text>
         </View>
-        <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.white, marginTop: 2 }}>{t("forPerson", { name: person.name.split(" ")[0]! })}</Text>
-        <Text style={{ fontFamily: fonts.body, fontSize: 13, color: "rgba(255,255,255,0.6)" }}>{t("forPersonBody")}</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.ink, marginTop: 2 }}>{t("forPerson", { name: person.name.split(" ")[0]! })}</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft }}>{t("forPersonBody")}</Text>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 18, paddingTop: 12 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 }}>
         {matches.map((p) => (
           <PickCard key={p.id} pick={p} compact width={180} height={240} />
         ))}
       </ScrollView>
-      <Text style={{ fontFamily: fonts.body, fontSize: 11, color: "rgba(255,255,255,0.4)", paddingHorizontal: 18, marginTop: 10 }}>{t("disclosure")}</Text>
+      <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, paddingHorizontal: 18, marginTop: 10 }}>{t("disclosure")}</Text>
     </View>
   );
 }

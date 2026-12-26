@@ -121,6 +121,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
       <View style={{ padding: 20, gap: 22 }}>
         {isStale(p) && (
           <View style={{ backgroundColor: colors.butter, borderRadius: 16, padding: 14, flexDirection: "row", gap: 10, alignItems: "center" }}>
+            <ClayFace tone="butter" radius={16} depth={4} />
             <Icon name="figure.and.child.holdinghands" size={18} />
             <Text style={[styles.body, { color: colors.ink, flex: 1, fontSize: 14 }]}>{t("stale")}</Text>
           </View>
@@ -259,6 +260,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
                     const hex = FAVORITE_COLORS.find(([id]) => id === c)?.[1];
                     return (
                       <View key={c} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: colors.white, borderRadius: 999, paddingVertical: 5, paddingLeft: 6, paddingRight: 12 }}>
+                        <ClayFace radius={999} depth={3} />
                         {hex && <Swatch color={hex} size={20} />}
                         <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: colors.ink }}>{tr(`colors.${c}`)}</Text>
                       </View>
@@ -312,6 +314,7 @@ function ConnectSection({ person: p }: { person: Person }) {
   if (p.linked && !p.linked.ended)
     return (
       <View style={{ backgroundColor: colors.sky, borderRadius: 20, padding: 14, flexDirection: "row", gap: 10, alignItems: "center" }}>
+        <ClayFace tone="aqua" radius={20} depth={4} />
         <Icon name="link" size={18} color={colors.plum} />
         <View style={{ flex: 1 }}>
           <Text style={styles.strong}>{t("connected", { name: first })}</Text>
@@ -469,7 +472,8 @@ function RemovePerson({ person: p, onRemoved }: { person: Person; onRemoved?: ()
       </Pressable>
     );
   return (
-    <View style={{ backgroundColor: "rgba(251,211,227,0.5)", borderRadius: 18, padding: 16, gap: 6 }}>
+    <View style={{ backgroundColor: colors.peach, borderRadius: 18, padding: 16, gap: 6 }}>
+      <ClayFace tone="peach" radius={18} depth={4} />
       <Text style={styles.strong}>{t("removeTitle", { name: p.name })}</Text>
       <Text style={[styles.body, { fontSize: 14 }]}>
         {t("removeBody")}

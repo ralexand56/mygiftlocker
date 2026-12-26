@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Text } from "react-native";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
 import { Sheet } from "@/components/Sheet";
-import { Button, ErrorText, styles } from "@/components/ui";
+import { Button, ClayHero, ErrorText, styles } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useDiscardGuard } from "@/lib/discard";
 import { savePerson, usePerson } from "@/lib/store";
@@ -72,7 +72,7 @@ function Editor({ person: p }: { person: Person }) {
         </>
       }
     >
-      {live && <Text style={[styles.body, { marginBottom: 12 }]}>{t("live", { name: p.name })}</Text>}
+      <ClayHero title={p.name} body={live ? t("live", { name: p.name }) : undefined} icon="pencil" tone="sage" />
       <PersonForm value={value} onChange={setValue} />
     </Sheet>
   );

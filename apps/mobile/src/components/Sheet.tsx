@@ -1,7 +1,8 @@
 import { type ComponentRef, useEffect, useRef, useState, type ReactNode } from "react";
 import { Keyboard, LayoutAnimation, Platform, ScrollView, View, type KeyboardEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "@/lib/theme";
+import { ClayFace } from "./ClayArt";
+import { colors, shadow } from "@/lib/theme";
 
 /**
  * Body of a modal screen: a scrolling form with a footer bar (Save) that stays above the keyboard.
@@ -22,13 +23,18 @@ export function Sheet({ children, footer }: { children: ReactNode; footer?: Reac
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ padding: 16, paddingBottom: 24, maxWidth: 640, width: "100%", alignSelf: "center" }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 12, maxWidth: 640, width: "100%", alignSelf: "center" }}
       >
         {children}
       </ScrollView>
       {footer && (
         // With the keyboard up, the home-indicator inset is under the keyboard: don't add it again.
-        <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: (covered.height ? 0 : insets.bottom) + 10, maxWidth: 640, width: "100%", alignSelf: "center" }}>{footer}</View>
+        <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: (covered.height ? 0 : insets.bottom) + 10, maxWidth: 640, width: "100%", alignSelf: "center" }}>
+          <View style={[{ backgroundColor: colors.surface, borderRadius: 28, borderCurve: "continuous", padding: 9, gap: 4 }, shadow]}>
+            <ClayFace radius={28} depth={4} />
+            {footer}
+          </View>
+        </View>
       )}
     </View>
   );

@@ -6,8 +6,9 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
+import { ClayBackdrop, ClayFace } from "@/components/ClayArt";
 import { useUser } from "@/lib/auth";
-import { colors } from "@/lib/theme";
+import { colors, shadow } from "@/lib/theme";
 
 export default function AuthReturn() {
   const user = useUser();
@@ -20,7 +21,11 @@ export default function AuthReturn() {
   }, [user]);
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.cream }}>
-      <ActivityIndicator color={colors.plum} />
+      <ClayBackdrop />
+      <View style={[{ width: 76, height: 76, borderRadius: 25, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }, shadow]}>
+        <ClayFace radius={25} depth={5} />
+        <ActivityIndicator color={colors.plum} />
+      </View>
     </View>
   );
 }

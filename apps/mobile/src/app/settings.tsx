@@ -4,7 +4,7 @@ import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Card, Chips, ErrorText, Field, Input, SectionTitle, styles } from "@/components/ui";
+import { Button, Card, Chips, ClayHero, ErrorText, Field, Input, SectionTitle, styles } from "@/components/ui";
 import { PhoneReminderSettings } from "@/components/PhoneReminders";
 import { backendEnabled } from "@/lib/amplify";
 import { reloadUser, saveDisplayName, signOut, useUser } from "@/lib/auth";
@@ -30,6 +30,7 @@ export default function SettingsScreen() {
     <>
       <Stack.Screen options={{ title: t("title") }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: insets.bottom + 30, maxWidth: 640, width: "100%", alignSelf: "center" }}>
+        <ClayHero title={t("title")} icon="person.crop.circle" tone="aqua" />
         {user ? (
           <Card style={{ gap: 4 }}>
             <SectionTitle icon="person.crop.circle">{tc("account")}</SectionTitle>
@@ -122,7 +123,7 @@ function DeleteAccount() {
       {!asking ? (
         <Button small variant="soft" icon="trash" title={t("delete")} style={{ alignSelf: "flex-start" }} onPress={() => setAsking(true)} />
       ) : (
-        <View style={{ backgroundColor: "rgba(251,211,227,0.5)", borderRadius: 18, padding: 14, gap: 8 }}>
+        <Card tone="peach" style={{ borderRadius: 20, padding: 14, gap: 8 }}>
           <Text style={styles.strong}>{t("title")}</Text>
           <Text style={[styles.body, { fontSize: 14 }]}>{t("body")}</Text>
           <ErrorText>{error}</ErrorText>
@@ -152,7 +153,7 @@ function DeleteAccount() {
             />
             <Button small variant="ghost" title={tc("cancel")} disabled={busy} onPress={() => setAsking(false)} />
           </View>
-        </View>
+        </Card>
       )}
     </Card>
   );

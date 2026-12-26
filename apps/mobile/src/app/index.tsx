@@ -20,7 +20,7 @@ import { foldProgress } from "@/lib/hinge";
 import { useLayout } from "@/lib/layout";
 import { loadLocker, useLocker } from "@/lib/store";
 import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
-import { ClayFace, ClayGift, ClayShapes } from "@/components/ClayArt";
+import { ClayBackdrop, ClayFace, ClayGift, ClayShapes } from "@/components/ClayArt";
 import { LogoMark } from "@/components/LogoMark";
 import { ConnectRequests } from "@/components/ConnectRequests";
 import { PicksPeek } from "@/components/Picks";
@@ -87,6 +87,7 @@ export default function LockerScreen() {
         {!!user?.name && <Text style={[styles.body, { marginTop: 6 }]}>{t("greeting", { name: user.name.split(" ")[0] })}</Text>}
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel={tr("common.account")} onPress={() => router.push("/settings")} style={[shadow, clayEdge, { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }]}>
+        <ClayFace radius={24} depth={3} />
         <Icon name="person.crop.circle" size={26} color={colors.ink} />
       </Pressable>
     </Animated.View>
@@ -223,6 +224,7 @@ export default function LockerScreen() {
         >
           {showCalendar ? <LockerCalendar people={people} onOpen={open} /> : list}
         </ScrollView>
+        <PicksPeek inline bottom={0} />
         <View style={[shadow, clayEdge, { marginHorizontal: 12, borderRadius: 25, borderCurve: "continuous", padding: 6, backgroundColor: colors.surface, flexDirection: "row", justifyContent: "space-between" }]}>
           <ClayFace radius={25} depth={4} />
           <NavItem icon="gift" label={tr("common.myLocker")} active={!showCalendar} onPress={() => { setCalendarActive(false); scroll.current?.scrollTo({ y: 0, animated: !reducedMotion }); }} />
@@ -285,7 +287,11 @@ function SignedOut() {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 28, paddingTop: insets.top, gap: 10 }}>
-      <LogoMark size={72} />
+      <ClayBackdrop />
+      <View style={[{ width: 100, height: 100, backgroundColor: colors.aqua, borderRadius: 30, borderCurve: "continuous", justifyContent: "center", alignItems: "center" }, shadow]}>
+        <ClayFace tone="aqua" radius={30} depth={6} />
+        <LogoMark size={72} />
+      </View>
       <Text style={[styles.h1, { textAlign: "center" }]}>{t("signedOutTitle")}</Text>
       <Text style={[styles.body, { textAlign: "center", maxWidth: 360 }]}>{t("signedOutBody")}</Text>
       <Button

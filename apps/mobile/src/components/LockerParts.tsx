@@ -205,6 +205,7 @@ function ProfileNudge({ self }: { self: Person }) {
   if (!gaps.length) return null;
   return (
     <View style={{ backgroundColor: colors.butter, borderRadius: 16, padding: 12, gap: 8 }}>
+      <ClayFace tone="butter" radius={16} depth={4} />
       <Text style={styles.strong}>{t("nudgeTitle", { count: sharing.length, name: sharing[0]!.ownerName.split(" ")[0]! })}</Text>
       <Text style={[styles.body, { fontSize: 13 }]}>{t("nudgeBody")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -246,7 +247,8 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
   const monthName = first.toLocaleDateString(tag, { month: "long", year: "numeric" });
 
   return (
-    <View style={[{ backgroundColor: colors.surface, ...clayEdge, borderRadius: 24, padding: 16 }, shadow, { shadowOpacity: 0.16 }]}>
+    <View style={[{ backgroundColor: colors.surface, ...clayEdge, borderRadius: 28, borderCurve: "continuous", padding: 16 }, shadow, { shadowOpacity: 0.16 }]}>
+      <ClayFace radius={28} depth={5} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Icon name="calendar" size={18} color={colors.rose} />
         <Text style={[styles.h3, { flex: 1 }]}>{t("title")}</Text>
@@ -292,6 +294,7 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
                     borderColor: colors.rose,
                   }}
                 >
+                  {(day === d || has.length > 0) && <ClayFace tone={day === d ? "mint" : "porcelain"} radius={isToday ? 10 : 12} depth={3} />}
                   <Text style={{ fontFamily: has.length ? fonts.black : fonts.body, fontSize: 14, color: colors.ink }}>{d}</Text>
                   {has.length > 0 && (
                     <View style={{ flexDirection: "row", gap: 2, marginTop: 1 }}>
@@ -312,6 +315,7 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
         ) : (
           listed.map((e, i) => (
             <Pressable key={i} onPress={() => onOpen(e.personId)} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.white, borderRadius: 14, padding: 10 }}>
+              <ClayFace tone="mint" radius={14} depth={3} />
               <View style={{ width: 34, alignItems: "center" }}>
                 <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink }}>{e.day}</Text>
               </View>

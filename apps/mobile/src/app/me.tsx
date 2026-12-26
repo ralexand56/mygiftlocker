@@ -1,10 +1,9 @@
 import { pastelFor } from "@mgl/core";
 import { Stack, router } from "expo-router";
 import { useState } from "react";
-import { Text } from "react-native";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
 import { Sheet } from "@/components/Sheet";
-import { Button, ErrorText, styles } from "@/components/ui";
+import { Button, ClayHero, ErrorText } from "@/components/ui";
 import { useUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useDiscardGuard } from "@/lib/discard";
@@ -62,7 +61,7 @@ export default function MeScreen() {
           </>
         }
       >
-        <Text style={[styles.body, { marginBottom: 12 }]}>{ts("addBody")}</Text>
+        <ClayHero title={t("title")} body={ts("addBody")} icon="person" tone="sage" />
         <PersonForm value={value} onChange={setValue} self />
       </Sheet>
     </>

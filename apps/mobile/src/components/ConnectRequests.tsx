@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown, FadeOut, LinearTransition } from "react-native-reanimated";
+import { ClayFace } from "./ClayArt";
 import { Button, Icon, styles } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
 import { useT } from "@/lib/i18n";
@@ -39,10 +40,12 @@ export function ConnectRequests({ sub }: { sub: string | undefined }) {
             entering={FadeInDown.springify().damping(18)}
             exiting={FadeOut}
             layout={LinearTransition}
-            style={[{ backgroundColor: colors.white, borderRadius: 22, padding: 16, gap: 10, borderWidth: 2, borderColor: colors.blush }, shadow, { shadowOpacity: 0.08 }]}
+            style={[{ backgroundColor: colors.surface, borderRadius: 24, borderCurve: "continuous", padding: 16, gap: 10 }, shadow, { shadowOpacity: 0.16 }]}
           >
+            <ClayFace radius={24} depth={5} />
             <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
               <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.blush, alignItems: "center", justifyContent: "center" }}>
+                <ClayFace tone="mint" radius={14} depth={3} />
                 <Icon name="link" size={20} color={colors.plum} />
               </View>
               <View style={{ flex: 1 }}>
