@@ -28,7 +28,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useT, useTr } from "@/lib/i18n";
-import { Chip, Chips, Field, Input, SectionTitle, styles } from "./ui";
+import { Card, Chip, Chips, Field, Input, SectionTitle, styles } from "./ui";
 
 export const FAVORITE_COLORS: [string, string][] = [
   ["blush", "#F7C6D9"], ["coral", "#FF9F8A"], ["peach", "#FFC9A8"], ["butter", "#FFE7B8"],
@@ -40,10 +40,10 @@ export type FormValue = Pick<Person, "name" | "relationship" | "sizes" | "birthd
 
 function Section({ icon, title, children }: { icon: Parameters<typeof SectionTitle>[0]["icon"]; title: string; children: ReactNode }) {
   return (
-    <View style={{ backgroundColor: "#FFFDFB", borderRadius: 22, padding: 16, gap: 2 }}>
+    <Card style={{ borderRadius: 26, padding: 16, gap: 2 }}>
       <SectionTitle icon={icon}>{title}</SectionTitle>
       {children}
-    </View>
+    </Card>
   );
 }
 

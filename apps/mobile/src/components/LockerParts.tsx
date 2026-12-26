@@ -21,7 +21,8 @@ import { useIntlTag, useT, useTr } from "@/lib/i18n";
 import { saveOwner } from "@/lib/store";
 import { backendEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
-import { colors, fonts, shadow } from "@/lib/theme";
+import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { ClayFace } from "./ClayArt";
 import { GiftLock } from "./GiftLock";
 import { Avatar, Button, Icon, Tag, styles, tap } from "./ui";
 
@@ -46,10 +47,11 @@ export function PersonCard({ person: p, onOpen, compact, selected }: { person: P
         tap();
         onOpen();
       }}
-      style={({ pressed }) => [{ flex: 1, backgroundColor: selected ? "#FFF4F8" : colors.white, borderRadius: 22, borderWidth: 2, borderColor: selected ? colors.rose : "transparent" }, shadow, { shadowOpacity: 0.08 }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+      style={({ pressed }) => [{ flex: 1, backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 25, borderCurve: "continuous", borderWidth: selected ? 2 : 0, borderColor: colors.rose }, shadow, { shadowOpacity: 0.21 }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
     >
-      <View style={{ flex: 1, borderRadius: 20, overflow: "hidden", padding: compact ? 10 : 12, gap: compact ? 1 : 2 }}>
-        <LinearGradient colors={[p.color, `${p.color}00`]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: compact ? 64 : 84 }} />
+      <View style={{ flex: 1, borderRadius: selected ? 23 : 25, borderCurve: "continuous", overflow: "hidden", padding: compact ? 10 : 12, gap: compact ? 1 : 2 }}>
+        <ClayFace tone={selected ? "mint" : "porcelain"} radius={selected ? 23 : 25} />
+        <LinearGradient colors={[colors.mint, "#D4E3D100"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: compact ? 64 : 84 }} />
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: compact ? 38 : 46 }}>
           <Avatar name={p.name} color={p.color} size={compact ? 38 : 46} />
           {/* Small status dots here; the words sit under the sizes, where there's room. */}
@@ -82,7 +84,7 @@ export function PersonCard({ person: p, onOpen, compact, selected }: { person: P
           </View>
         )}
         <View style={{ flex: 1, minHeight: 8 }} />
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, borderTopWidth: 1, borderTopColor: "rgba(217,200,255,0.5)", paddingTop: 8, marginTop: 6 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, borderTopWidth: 1, borderTopColor: "rgba(92,122,99,0.18)", paddingTop: 8, marginTop: 6 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
             {next ? (
               <>
@@ -122,14 +124,14 @@ export function PersonRow({ person: p, selected, onOpen, compact }: { person: Pe
         onOpen();
       }}
       style={({ pressed }) => [
-        { backgroundColor: selected ? "#FFF4F8" : colors.white, borderRadius: 22, borderWidth: 2, borderColor: selected ? colors.rose : "transparent" },
+        { backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 25, borderCurve: "continuous", borderWidth: selected ? 2 : 0, borderColor: colors.rose },
         shadow,
-        { shadowOpacity: 0.08 },
+        { shadowOpacity: 0.21 },
         pressed && { opacity: 0.85 },
       ]}
     >
-      <View style={{ borderRadius: 20, overflow: "hidden", padding: compact ? 12 : 14, flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <View style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 110, backgroundColor: p.color, opacity: 0.55 }} />
+      <View style={{ borderRadius: selected ? 23 : 25, borderCurve: "continuous", overflow: "hidden", padding: compact ? 12 : 14, flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <ClayFace tone={selected ? "mint" : "porcelain"} radius={selected ? 23 : 25} depth={5} />
         <Avatar name={p.name} color={p.color} size={compact ? 44 : 50} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 19, color: colors.ink }} numberOfLines={1}>
@@ -167,7 +169,8 @@ export function SelfCard({ self, stacked }: { self: Person | null; stacked?: boo
   const tr = useTr();
   const sizes = self ? summarizeSizes(self.sizes, tr) : "";
   return (
-    <View style={{ backgroundColor: "rgba(255,255,255,0.7)", borderRadius: 22, padding: 14, borderWidth: 1, borderColor: "rgba(217,200,255,0.6)", gap: 10 }}>
+    <View style={{ backgroundColor: colors.surface, borderRadius: 24, borderCurve: "continuous", ...clayEdge, ...shadow, padding: 14, gap: 10 }}>
+      <ClayFace radius={24} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Avatar name={self?.name ?? "Me"} color={colors.lavender} size={42} />
         <View style={{ flex: 1 }}>
@@ -202,6 +205,7 @@ function ProfileNudge({ self }: { self: Person }) {
   if (!gaps.length) return null;
   return (
     <View style={{ backgroundColor: colors.butter, borderRadius: 16, padding: 12, gap: 8 }}>
+      <ClayFace tone="butter" radius={16} depth={4} />
       <Text style={styles.strong}>{t("nudgeTitle", { count: sharing.length, name: sharing[0]!.ownerName.split(" ")[0]! })}</Text>
       <Text style={[styles.body, { fontSize: 13 }]}>{t("nudgeBody")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -243,7 +247,8 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
   const monthName = first.toLocaleDateString(tag, { month: "long", year: "numeric" });
 
   return (
-    <View style={[{ backgroundColor: "#FFFDFB", borderRadius: 24, padding: 16 }, shadow, { shadowOpacity: 0.06 }]}>
+    <View style={[{ backgroundColor: colors.surface, ...clayEdge, borderRadius: 28, borderCurve: "continuous", padding: 16 }, shadow, { shadowOpacity: 0.16 }]}>
+      <ClayFace radius={28} depth={5} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Icon name="calendar" size={18} color={colors.rose} />
         <Text style={[styles.h3, { flex: 1 }]}>{t("title")}</Text>
@@ -289,6 +294,7 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
                     borderColor: colors.rose,
                   }}
                 >
+                  {(day === d || has.length > 0) && <ClayFace tone={day === d ? "mint" : "porcelain"} radius={isToday ? 10 : 12} depth={3} />}
                   <Text style={{ fontFamily: has.length ? fonts.black : fonts.body, fontSize: 14, color: colors.ink }}>{d}</Text>
                   {has.length > 0 && (
                     <View style={{ flexDirection: "row", gap: 2, marginTop: 1 }}>
@@ -309,6 +315,7 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
         ) : (
           listed.map((e, i) => (
             <Pressable key={i} onPress={() => onOpen(e.personId)} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.white, borderRadius: 14, padding: 10 }}>
+              <ClayFace tone="mint" radius={14} depth={3} />
               <View style={{ width: 34, alignItems: "center" }}>
                 <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink }}>{e.day}</Text>
               </View>

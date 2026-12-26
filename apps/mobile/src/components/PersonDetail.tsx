@@ -32,11 +32,12 @@ import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, Share, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
 import { useIntlTag, useT, useTr } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
 import { removePerson, saveOwner } from "@/lib/store";
-import { colors, fonts } from "@/lib/theme";
+import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { ClayFace, ClayShapes } from "./ClayArt";
 import { GiftLock } from "./GiftLock";
 import { AskDetails } from "./AskDetails";
 import { PersonPhotos } from "./PersonPhotos";
@@ -72,15 +73,17 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
   ];
   const shown = sizes.filter(([, x]) => x);
   const tileW = (paneWidth - 40 - 8 * (cols - 1)) / cols;
-  const enter = (i: number) => FadeInDown.delay(80 + i * 50).springify().damping(18);
+  const enter = (i: number) => FadeInDown.delay(50 + Math.min(i, 5) * 45).duration(420).reduceMotion(ReduceMotion.System);
   const toggle = (e: (typeof comingUp)[number]) => saveOwner(p.id, { gifted: withGifted(p, e, !isGifted(p, e)) }).catch(() => {});
 
   return (
     <View>
       {/* Hero: smaller and side by side when there's little height (folded iPhone Duo, landscape). */}
-      <View
+      <Animated.View
+        entering={FadeInDown.duration(420).reduceMotion(ReduceMotion.System)}
         style={{
-          backgroundColor: p.color,
+          backgroundColor: colors.surface,
+          overflow: "hidden",
           paddingTop: Math.max(topInset, 16) + (short ? 2 : 12),
           paddingBottom: short ? 18 : 26,
           paddingHorizontal: 20,
@@ -91,22 +94,34 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
           borderBottomRightRadius: 32,
         }}
       >
-        <Avatar name={p.name} color={colors.cream} size={short ? 72 : 104} />
+        <ClayShapes variant="sage" />
+        <View style={[shadow, clayEdge, { borderRadius: 80, borderCurve: "continuous", padding: 5, backgroundColor: colors.surface }]}>
+          <ClayFace radius={80} depth={4} />
+          <Avatar name={p.name} color={p.color} size={short ? 72 : 108} />
+        </View>
         <View style={{ alignItems: short ? "flex-start" : "center", flex: short ? 1 : undefined }}>
           <Text style={[styles.h1, { marginTop: short ? 0 : 12, textAlign: short ? "left" : "center" }]} numberOfLines={2}>
             {p.name}
           </Text>
           {!!p.relationship && <Text style={styles.body}>{p.relationship}</Text>}
+          {!!p.birthday && (
+            <View style={[clayEdge, { marginTop: 8, flexDirection: "row", gap: 6, alignItems: "center", backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }]}>
+              <ClayFace radius={999} depth={3} />
+              <Icon name="gift" size={15} />
+              <Text style={{ fontFamily: fonts.bold, color: colors.ink, fontSize: 13 }}>{tr("core.events.birthday")}: {formatPartialDate(p.birthday, tr)}</Text>
+            </View>
+          )}
           <View style={{ flexDirection: "row", gap: 8, marginTop: 12, flexWrap: "wrap", justifyContent: short ? "flex-start" : "center" }}>
             <Button small variant="gradient" icon="sparkles" title={p.giftIdeas ? tg("open") : tg("find")} onPress={() => router.push({ pathname: "/gifts/[id]", params: { id: p.id } })} />
             <Button small variant="soft" icon="pencil" title={t("edit")} onPress={() => router.push({ pathname: "/person/edit", params: { id: p.id } })} />
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       <View style={{ padding: 20, gap: 22 }}>
         {isStale(p) && (
           <View style={{ backgroundColor: colors.butter, borderRadius: 16, padding: 14, flexDirection: "row", gap: 10, alignItems: "center" }}>
+            <ClayFace tone="butter" radius={16} depth={4} />
             <Icon name="figure.and.child.holdinghands" size={18} />
             <Text style={[styles.body, { color: colors.ink, flex: 1, fontSize: 14 }]}>{t("stale")}</Text>
           </View>
@@ -119,9 +134,10 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
             <SectionTitle icon="ruler">{t("sizes")}</SectionTitle>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               {shown.map(([k, x]) => (
-                <View key={k} style={[styles.tile, { width: tileW }]}>
-                  <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: colors.inkSoft }}>{k}</Text>
-                  <Text style={{ fontFamily: fonts.display, fontSize: 19, color: colors.ink }} numberOfLines={1} adjustsFontSizeToFit>
+                <View key={k} style={[styles.tile, { width: tileW, minHeight: 78, alignItems: "center", justifyContent: "center", gap: 4 }]}>
+                  <ClayFace radius={20} depth={5} />
+                  <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: colors.inkSoft, textAlign: "center" }}>{k}</Text>
+                  <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.ink, textAlign: "center" }} numberOfLines={1} adjustsFontSizeToFit>
                     {x}
                   </Text>
                 </View>
@@ -244,6 +260,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
                     const hex = FAVORITE_COLORS.find(([id]) => id === c)?.[1];
                     return (
                       <View key={c} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: colors.white, borderRadius: 999, paddingVertical: 5, paddingLeft: 6, paddingRight: 12 }}>
+                        <ClayFace radius={999} depth={3} />
                         {hex && <Swatch color={hex} size={20} />}
                         <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: colors.ink }}>{tr(`colors.${c}`)}</Text>
                       </View>
@@ -297,6 +314,7 @@ function ConnectSection({ person: p }: { person: Person }) {
   if (p.linked && !p.linked.ended)
     return (
       <View style={{ backgroundColor: colors.sky, borderRadius: 20, padding: 14, flexDirection: "row", gap: 10, alignItems: "center" }}>
+        <ClayFace tone="aqua" radius={20} depth={4} />
         <Icon name="link" size={18} color={colors.plum} />
         <View style={{ flex: 1 }}>
           <Text style={styles.strong}>{t("connected", { name: first })}</Text>
@@ -454,7 +472,8 @@ function RemovePerson({ person: p, onRemoved }: { person: Person; onRemoved?: ()
       </Pressable>
     );
   return (
-    <View style={{ backgroundColor: "rgba(251,211,227,0.5)", borderRadius: 18, padding: 16, gap: 6 }}>
+    <View style={{ backgroundColor: colors.peach, borderRadius: 18, padding: 16, gap: 6 }}>
+      <ClayFace tone="peach" radius={18} depth={4} />
       <Text style={styles.strong}>{t("removeTitle", { name: p.name })}</Text>
       <Text style={[styles.body, { fontSize: 14 }]}>
         {t("removeBody")}

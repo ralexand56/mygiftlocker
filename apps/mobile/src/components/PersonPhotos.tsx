@@ -7,6 +7,7 @@ import { useUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { addPhoto, deletePhoto } from "@/lib/store";
 import { colors } from "@/lib/theme";
+import { ClayFace } from "./ClayArt";
 import { ErrorText, Icon, styles, tap } from "./ui";
 
 /** Up to 5 private photos of an adult, used to pick gifts that match their style. */
@@ -45,6 +46,7 @@ export function PersonPhotos({ person: p }: { person: Person }) {
               }}
               style={{ position: "absolute", top: 4, right: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.9)", alignItems: "center", justifyContent: "center" }}
             >
+              <ClayFace radius={12} depth={2} />
               <Icon name="xmark" size={11} />
             </Pressable>
           </View>
@@ -68,6 +70,7 @@ export function PersonPhotos({ person: p }: { person: Person }) {
             }}
             style={{ width: 84, height: 84, borderRadius: 16, borderWidth: 2, borderStyle: "dashed", borderColor: colors.lavender, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.6)" }}
           >
+            <ClayFace radius={14} depth={4} />
             {busy ? <ActivityIndicator color={colors.rose} /> : <Icon name="photo.badge.plus" size={22} color={colors.plum} />}
           </Pressable>
         )}

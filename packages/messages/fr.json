@@ -11,6 +11,10 @@
     "someone": "Quelqu’un",
     "loading": "Chargement…",
     "cancel": "Annuler",
+    "discardTitle": "Abandonner les modifications ?",
+    "discardBody": "Vos modifications ne seront pas enregistrées.",
+    "keepEditing": "Continuer",
+    "discard": "Abandonner",
     "save": "Enregistrer",
     "back": "Retour",
     "next": "Suivant",
@@ -356,6 +360,9 @@
     "languageHint": "Le message et le formulaire à remplir utilisent cette langue. La personne peut toujours en changer."
   },
   "locker": {
+    "comingUp": "À venir",
+    "yourPeople": "Vos proches",
+    "greeting": "Bonjour, {name}",
     "signedOutTitle": "Votre casier",
     "signedOutBody": "Connectez-vous pour voir toutes les personnes à qui vous offrez des cadeaux.",
     "signIn": "Se connecter",

@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Text } from "react-native";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
 import { Sheet } from "@/components/Sheet";
-import { Button, ErrorText, styles } from "@/components/ui";
+import { Button, ClayHero, ErrorText, styles } from "@/components/ui";
 import { useT } from "@/lib/i18n";
+import { useDiscardGuard } from "@/lib/discard";
 import { savePerson, usePerson } from "@/lib/store";
 
 /** Edit someone's details. On a linked card, what they share stays theirs (shown as a note). */
@@ -35,6 +36,8 @@ function Editor({ person: p }: { person: Person }) {
     favorites: p.favorites,
     address: p.address,
   });
+  const [initial] = useState(value);
+  const allowLeave = useDiscardGuard(JSON.stringify(value) !== JSON.stringify(initial));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const live = p.linked && !p.linked.ended;
@@ -53,6 +56,7 @@ function Editor({ person: p }: { person: Person }) {
         favorites: v.favorites,
         address: v.address,
       });
+      allowLeave();
       router.back();
     } catch (e) {
       setError(e instanceof Error ? e.message : tc("somethingWrong"));
@@ -68,7 +72,7 @@ function Editor({ person: p }: { person: Person }) {
         </>
       }
     >
-      {live && <Text style={[styles.body, { marginBottom: 12 }]}>{t("live", { name: p.name })}</Text>}
+      <ClayHero title={p.name} body={live ? t("live", { name: p.name }) : undefined} icon="pencil" tone="sage" />
       <PersonForm value={value} onChange={setValue} />
     </Sheet>
   );

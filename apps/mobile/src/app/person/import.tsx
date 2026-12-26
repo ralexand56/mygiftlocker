@@ -10,7 +10,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AskButton } from "@/components/AskDetails";
 import { ReminderPrompt } from "@/components/PhoneReminders";
 import { Sheet } from "@/components/Sheet";
-import { Avatar, Button, Chip, ErrorText, Icon, Input, styles, tap } from "@/components/ui";
+import { ClayFace } from "@/components/ClayArt";
+import { Avatar, Button, Chip, ClayHero, ErrorText, Icon, Input, styles, tap } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
 import { askForContacts, chooseMoreContacts, readContactBirthdays } from "@/lib/contacts";
@@ -154,7 +155,8 @@ export default function ImportBirthdaysScreen() {
         <Message title={ta("listTitle")} body={ta("listBody")} />
         <View style={{ gap: 8 }}>
           {asks.map((p) => (
-            <View key={p.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#FFFDFB", borderRadius: 18, padding: 12 }}>
+            <View key={p.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.surface, borderRadius: 22, padding: 12 }}>
+              <ClayFace radius={22} depth={4} />
               <Avatar name={p.name} color={p.color} size={40} />
               <Text style={[styles.strong, { flex: 1 }]}>{p.name}</Text>
               <AskButton person={p} title={ta("ask")} />
@@ -179,8 +181,9 @@ export default function ImportBirthdaysScreen() {
           </>
         }
       >
-        <Text style={[styles.body, { marginBottom: 18 }]}>{t("intro")}</Text>
+        <ClayHero title={t("title")} body={t("intro")} icon="person.crop.rectangle.stack" tone="aqua" />
         <View style={{ flexDirection: "row", gap: 12, backgroundColor: colors.white, borderRadius: 20, padding: 16 }}>
+          <ClayFace tone="mint" radius={20} depth={4} />
           <Icon name="lock" size={18} color={colors.plum} />
           <Text style={[styles.body, { flex: 1, fontSize: 15 }]}>{t("private")}</Text>
         </View>
@@ -229,7 +232,8 @@ export default function ImportBirthdaysScreen() {
           const on = picked.has(r.key);
           const done = r.status === "done";
           return (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FFFDFB", borderRadius: 18, paddingRight: 12, opacity: done ? 0.55 : 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: on ? colors.mint : colors.surface, borderRadius: 20, borderCurve: "continuous", paddingRight: 12, opacity: done ? 0.55 : 1 }}>
+              <ClayFace tone={on ? "mint" : "porcelain"} radius={20} depth={4} />
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on && !done, disabled: done || busy }}
@@ -259,9 +263,6 @@ export default function ImportBirthdaysScreen() {
 
 function Message({ title, body }: { title: string; body: string }) {
   return (
-    <View style={{ gap: 8, marginTop: 8, marginBottom: 18 }}>
-      <Text style={styles.h2}>{title}</Text>
-      <Text style={styles.body}>{body}</Text>
-    </View>
+    <ClayHero title={title} body={body} icon="calendar" tone="sage" />
   );
 }

@@ -1,12 +1,12 @@
 import { pastelFor } from "@mgl/core";
 import { Stack, router } from "expo-router";
 import { useState } from "react";
-import { Text } from "react-native";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
 import { Sheet } from "@/components/Sheet";
-import { Button, ErrorText, styles } from "@/components/ui";
+import { Button, ClayHero, ErrorText } from "@/components/ui";
 import { useUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
+import { useDiscardGuard } from "@/lib/discard";
 import { saveSelf, useLocker } from "@/lib/store";
 
 /** Your own sizes, dates and wishes: shared into gift exchanges and with connections you choose. */
@@ -25,6 +25,8 @@ export default function MeScreen() {
     favorites: self?.favorites,
     address: self?.address,
   });
+  const [initial] = useState(value);
+  const allowLeave = useDiscardGuard(JSON.stringify(value) !== JSON.stringify(initial));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
@@ -41,6 +43,7 @@ export default function MeScreen() {
         payments: self?.payments,
         updatedAt: new Date().toISOString(),
       });
+      allowLeave();
       router.back();
     } catch (e) {
       setError(e instanceof Error ? e.message : tc("somethingWrong"));
@@ -58,7 +61,7 @@ export default function MeScreen() {
           </>
         }
       >
-        <Text style={[styles.body, { marginBottom: 12 }]}>{ts("addBody")}</Text>
+        <ClayHero title={t("title")} body={ts("addBody")} icon="person" tone="sage" />
         <PersonForm value={value} onChange={setValue} self />
       </Sheet>
     </>

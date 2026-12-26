@@ -11,6 +11,10 @@
     "someone": "Alguém",
     "loading": "Carregando…",
     "cancel": "Cancelar",
+    "discardTitle": "Descartar alterações?",
+    "discardBody": "Suas alterações não serão salvas.",
+    "keepEditing": "Continuar editando",
+    "discard": "Descartar",
     "save": "Salvar",
     "back": "Voltar",
     "next": "Próximo",
@@ -356,6 +360,9 @@
     "languageHint": "A mensagem e o formulário que a pessoa preenche usam este idioma. Ela ainda pode trocar."
   },
   "locker": {
+    "comingUp": "Em breve",
+    "yourPeople": "Suas pessoas",
+    "greeting": "Olá, {name}",
     "signedOutTitle": "Seu armário",
     "signedOutBody": "Entre para ver todas as pessoas que você presenteia.",
     "signIn": "Entrar",

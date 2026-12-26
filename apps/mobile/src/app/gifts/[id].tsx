@@ -8,7 +8,7 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from "react-native";
-import Animated, { FadeIn, FadeInDown, LinearTransition } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, LinearTransition, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, Button, Chip, ErrorText, Icon, Input, Rich, styles, tap } from "@/components/ui";
 import { GiftRunError } from "@mgl/data";
@@ -16,7 +16,8 @@ import { useUser } from "@/lib/auth";
 import { useLocale, useT } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
 import { giftAffiliate, runGiftIdeas, useLocker } from "@/lib/store";
-import { colors, fonts, shadow } from "@/lib/theme";
+import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { ClayFace, ClayShapes } from "@/components/ClayArt";
 import { BusyMark } from "@/components/LogoMark";
 
 const CHIPS = ["under50", "experience", "handmade", "lastMinute", "splurge"] as const;
@@ -84,17 +85,20 @@ export default function GiftsScreen() {
       <Stack.Screen options={{ title: forSelf ? t("titleSelf") : t("title", { name: first }) }} />
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.cream, paddingLeft: insets.left, paddingRight: insets.right }}>
         <ScrollView onLayout={(e) => setWidth(e.nativeEvent.layout.width)} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <Avatar name={p.name} color={p.color} size={48} />
+          <Animated.View entering={FadeInDown.duration(420).reduceMotion(ReduceMotion.System)} style={[shadow, clayEdge, { borderRadius: 28, borderCurve: "continuous", overflow: "hidden", padding: 18, backgroundColor: colors.surface, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 112 }]}>
+            <ClayFace radius={28} depth={5} />
+            <ClayShapes variant="sage" />
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>✨ {t("eyebrow")}</Text>
+              <Text style={[styles.h1, { fontSize: 31 }]}>{t("eyebrow")}</Text>
+              <Text style={styles.strong}>{forSelf ? t("titleSelf") : t("title", { name: first })}</Text>
               {!loading && !!shown && (
                 <Text style={[styles.body, { fontSize: 14 }]} numberOfLines={1}>
                   “{shown}”
                 </Text>
               )}
             </View>
-          </View>
+            <Avatar name={p.name} color={p.color} size={54} />
+          </Animated.View>
 
           {loading ? (
             <Animated.View entering={FadeIn} style={{ alignItems: "center", paddingVertical: 50, gap: 14 }}>
@@ -113,8 +117,8 @@ export default function GiftsScreen() {
           ) : (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
               {ideas.map((idea, i) => (
-                <Animated.View key={idea.id} entering={FadeInDown.delay(i * 60).springify().damping(18)} layout={LinearTransition.springify()} style={{ width: tileW ?? "100%" }}>
-                  <IdeaCard idea={idea} price={price(idea)} onHide={() => setIdeas((xs) => xs.filter((x) => x.id !== idea.id))} />
+                <Animated.View key={idea.id} entering={FadeInDown.delay(Math.min(i, 6) * 45).duration(440).reduceMotion(ReduceMotion.System)} layout={LinearTransition.duration(270).reduceMotion(ReduceMotion.System)} style={{ width: tileW ?? "100%" }}>
+                  <IdeaCard idea={idea} price={price(idea)} horizontal={cols === 1 && width >= 340} onHide={() => setIdeas((xs) => xs.filter((x) => x.id !== idea.id))} />
                 </Animated.View>
               ))}
             </View>
@@ -123,7 +127,7 @@ export default function GiftsScreen() {
         </ScrollView>
 
         {/* Ask for something else: quick chips or plain words. */}
-        <View style={{ borderTopWidth: 1, borderTopColor: "rgba(74,59,102,0.08)", backgroundColor: "rgba(255,250,247,0.97)", paddingTop: 10, paddingBottom: insets.bottom + 8, gap: 8 }}>
+        <View style={{ borderTopWidth: 1, borderTopColor: colors.outline, backgroundColor: colors.surface, paddingTop: 10, paddingBottom: insets.bottom + 8, gap: 8 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
             {CHIPS.map((c) => (
               <Chip key={c} label={t(`chips.${c}`)} active={false} onPress={() => run(t(`chips.${c}`))} />
@@ -148,7 +152,7 @@ export default function GiftsScreen() {
                 tap();
                 void run(request);
               }}
-              style={{ width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: request.trim() && !loading ? colors.plum : "#CFC6DB" }}
+              style={{ width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: request.trim() && !loading ? colors.plum : colors.outline }}
             >
               <Icon name="arrow.up" size={18} color={colors.white} />
             </Pressable>
@@ -160,29 +164,36 @@ export default function GiftsScreen() {
   );
 }
 
-function IdeaCard({ idea, price, onHide }: { idea: GiftIdea; price: string; onHide: () => void }) {
+function IdeaCard({ idea, price, onHide, horizontal }: { idea: GiftIdea; price: string; onHide: () => void; horizontal: boolean }) {
   const t = useT("gifts");
   const store = t(`stores.${idea.store}`);
   return (
-    <View style={[{ backgroundColor: colors.white, borderRadius: 22, overflow: "hidden" }, shadow, { shadowOpacity: 0.08 }]}>
-      {idea.image && (
-        <View style={{ aspectRatio: 16 / 9, backgroundColor: idea.image.color ?? "#f6eedc" }}>
+    <View style={[shadow, clayEdge, { backgroundColor: colors.surface, borderRadius: 25, borderCurve: "continuous" }]}>
+      <View style={{ borderRadius: 24, borderCurve: "continuous", overflow: "hidden", flexDirection: horizontal ? "row" : "column" }}>
+      <ClayFace radius={24} depth={5} />
+      <ClayShapes variant="peach" />
+      {idea.image ? (
+        <View style={{ margin: 7, borderRadius: 18, overflow: "hidden", ...(horizontal ? { width: "35%", minHeight: 144 } : { aspectRatio: 16 / 9 }), backgroundColor: idea.image.color ?? colors.shell }}>
           <Image source={{ uri: idea.image.url }} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={idea.image.alt ?? idea.title} transition={200} />
           <Pressable onPress={() => Linking.openURL(unsplashLink(idea.image!.byUrl))} style={{ position: "absolute", left: 8, bottom: 6, backgroundColor: "rgba(0,0,0,0.35)", borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
             <Rich text={t("photoBy", { name: idea.image.by })} style={{ color: colors.white, fontSize: 10, fontFamily: fonts.bold }} tags={{ who: { textDecorationLine: "underline" }, site: { textDecorationLine: "underline" } }} />
           </Pressable>
         </View>
-      )}
-      <View style={{ padding: 14, gap: 4 }}>
+      ) : horizontal ? (
+        <View accessible={false} style={{ width: "32%", margin: 7, borderRadius: 18, minHeight: 130, backgroundColor: colors.mint, alignItems: "center", justifyContent: "center" }}>
+          <Icon name="gift" size={36} color={colors.rose} />
+        </View>
+      ) : null}
+      <View style={{ flex: 1, minWidth: 0, padding: 13, gap: 6 }}>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Text style={[styles.h3, { flex: 1 }]}>{idea.title}</Text>
-          <Pressable accessibilityLabel={t("notThis", { title: idea.title })} hitSlop={10} onPress={onHide}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("notThis", { title: idea.title })} hitSlop={8} onPress={onHide} style={[clayEdge, { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }]}>
             <Icon name="xmark" size={14} color={colors.inkSoft} />
           </Pressable>
         </View>
-        <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: colors.inkSoft }}>
-          {price} · {store}
-        </Text>
+        <View style={[clayEdge, { alignSelf: "flex-start", backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }]}>
+          <Text style={{ fontFamily: fonts.black, fontSize: 13, color: colors.ink }}>{price} · {store}</Text>
+        </View>
         {!!idea.why && <Text style={[styles.body, { fontSize: 14 }]}>{idea.why}</Text>}
         <Button
           small
@@ -192,6 +203,7 @@ function IdeaCard({ idea, price, onHide }: { idea: GiftIdea; price: string; onHi
           style={{ alignSelf: "flex-start", marginTop: 6 }}
           onPress={() => Linking.openURL(giftShopUrl(idea, giftAffiliate))}
         />
+      </View>
       </View>
     </View>
   );

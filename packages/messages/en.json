@@ -11,6 +11,10 @@
     "someone": "Someone",
     "loading": "Loading…",
     "cancel": "Cancel",
+    "discardTitle": "Discard changes?",
+    "discardBody": "Your changes won't be saved.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
     "save": "Save",
     "back": "Back",
     "next": "Next",
@@ -356,6 +360,9 @@
     "languageHint": "The message and the form they fill in use this language. They can still switch."
   },
   "locker": {
+    "comingUp": "Coming up",
+    "yourPeople": "Your people",
+    "greeting": "Hello, {name}",
     "signedOutTitle": "Your locker",
     "signedOutBody": "Sign in to see everyone you shop for.",
     "signIn": "Sign in",

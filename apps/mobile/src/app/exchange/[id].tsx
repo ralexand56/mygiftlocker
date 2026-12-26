@@ -2,10 +2,10 @@ import { DrawError, drawNames, formatBudget, newId, pastelFor, type Exchange, ty
 import * as Haptics from "expo-haptics";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Linking, Pressable, ScrollView, Share, Text, TextInput, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, Share, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
-import { GiftIllo } from "@/components/Illos";
-import { Avatar, Button, Card, Chips, styles } from "@/components/ui";
+import { ClayFace, ClayGift } from "@/components/ClayArt";
+import { Avatar, Button, Card, Chips, Input, styles } from "@/components/ui";
 import { me, patchExchange, setWishlist, useExchange } from "@/lib/store";
 import { colors, fonts } from "@/lib/theme";
 
@@ -51,12 +51,13 @@ function Summary({ ex }: { ex: Exchange }) {
     ex.singleLoop && "⭕ One big circle",
   ].filter(Boolean) as string[];
   return (
-    <Card>
+    <Card tone="aqua" style={{ borderRadius: 30 }}>
       <Text style={[styles.eyebrow, ex.status === "drawn" && { color: colors.plum }]}>{ex.status === "drawn" ? "Names drawn" : "Collecting wishes"}</Text>
       <Text style={[styles.h1, { marginTop: 4 }]}>{ex.name}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
         {facts.map((f) => (
           <View key={f} style={{ backgroundColor: colors.cream, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}>
+            <ClayFace radius={999} depth={3} />
             <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: colors.ink }}>{f}</Text>
           </View>
         ))}
@@ -77,7 +78,7 @@ function Reveal({ giver, receiver }: { giver: Participant; receiver: Participant
   const who = giver.id === me.id ? "You're" : `${giver.name.split(" ")[0]} is`;
 
   return (
-    <Card style={{ alignItems: "center" }}>
+    <Card tone="sage" style={{ alignItems: "center", borderRadius: 30 }}>
       {!open ? (
         <Pressable
           onPress={() => {
@@ -87,7 +88,7 @@ function Reveal({ giver, receiver }: { giver: Participant; receiver: Participant
           style={{ alignItems: "center" }}
         >
           <Animated.View style={wobbleStyle}>
-            <GiftIllo c="#FBD3E3" a="#E9779F" size={130} />
+            <ClayGift />
           </Animated.View>
           <Text style={[styles.h2, { marginTop: 6, textAlign: "center" }]}>{giver.id === me.id ? "Tap to see who you're gifting" : `Tap to see who ${giver.name.split(" ")[0]} is gifting`}</Text>
         </Pressable>
@@ -102,6 +103,7 @@ function Reveal({ giver, receiver }: { giver: Participant; receiver: Participant
             {receiver.wishlist.length ? (
               receiver.wishlist.map((w, i) => (
                 <Animated.View key={w.id} entering={FadeInDown.delay(200 + i * 80)} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.cream, borderRadius: 16, padding: 12 }}>
+                  <ClayFace radius={16} depth={3} />
                   <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.rose }}>{w.rank}</Text>
                   <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 16, color: colors.ink }}>{w.title}</Text>
                   {w.url && (
@@ -163,10 +165,10 @@ function WishlistEditor({ ex, managed }: { ex: Exchange; managed: Participant[] 
           <View key={i} style={{ flexDirection: "row", gap: 10 }}>
             <Text style={{ width: 22, paddingTop: 12, fontFamily: fonts.display, fontSize: 22, color: colors.rose }}>{i + 1}</Text>
             <View style={{ flex: 1, gap: 6 }}>
-              <TextInput style={styles.input} value={w.title} placeholder="What would make you smile?" placeholderTextColor={colors.inkSoft} onChangeText={(t) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, title: t } : x)))} />
+              <Input value={w.title} placeholder="What would make you smile?" placeholderTextColor={colors.inkSoft} onChangeText={(t) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, title: t } : x)))} />
               {!!w.title && (
-                <TextInput
-                  style={[styles.input, { paddingVertical: 10, fontSize: 14 }]}
+                <Input
+                  style={{ paddingVertical: 10, fontSize: 14 }}
                   value={w.url}
                   placeholder="Link (optional)"
                   placeholderTextColor={colors.inkSoft}
@@ -237,7 +239,7 @@ function OrganizerTools({ ex }: { ex: Exchange }) {
 
   return (
     <Animated.View entering={FadeIn}>
-      <Card style={{ backgroundColor: "#F6F0FF" }}>
+      <Card tone="mint">
         <Text style={styles.eyebrow}>Organizer</Text>
         <Text style={[styles.h2, { marginTop: 4 }]}>Invite & draw</Text>
         <Text style={[styles.body, { fontSize: 14, marginTop: 4 }]}>

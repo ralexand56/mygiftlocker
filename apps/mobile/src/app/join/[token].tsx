@@ -47,9 +47,9 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { Easing, FadeIn, LinearTransition, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FlyingBackdrop } from "@/components/FlyingBackdrop";
+import { ClayBackdrop, ClayFace, ClayGift } from "@/components/ClayArt";
 import { AddressEditor, DateField, FavoritesEditor } from "@/components/PersonForm";
-import { Button, Chips, ErrorText, Field, Icon, Input, styles, tap } from "@/components/ui";
+import { Button, Card, Chips, ClayIcon, ErrorText, Field, Icon, Input, styles, tap } from "@/components/ui";
 import { useUser } from "@/lib/auth";
 import { useT, useTr } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
@@ -193,9 +193,9 @@ function Flow({ invite }: { invite: PublicInvite }) {
       body = (
         <>
           {!!invite.note && (
-            <View style={{ backgroundColor: colors.blush, borderRadius: 16, padding: 14, marginBottom: 6 }}>
+            <Card tone="mint" style={{ borderRadius: 18, padding: 14, marginBottom: 6 }}>
               <Text style={[styles.body, { color: colors.ink }]}>“{invite.note}” — {from}</Text>
-            </View>
+            </Card>
           )}
           <Field label={tb("name")} hint={tb("nameHint", { name: from })}>
             <Input value={form.name} onChangeText={(name) => set({ name })} placeholder={tb("namePlaceholder")} textContentType="name" autoComplete="name" />
@@ -305,11 +305,11 @@ function Flow({ invite }: { invite: PublicInvite }) {
   const canContinue = (step.id !== "welcome" || !!form.name.trim()) && (step.id !== "fit" || !!form.sizes.fit);
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingLeft: insets.left, paddingRight: insets.right }}>
-      <FlyingBackdrop scene={step.scene} />
+      <ClayBackdrop />
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, paddingTop: insets.top }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 18, paddingTop: 8 }}>
-          <Pressable accessibilityLabel={tr("common.cancel")} hitSlop={10} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
-            <Icon name="xmark" size={18} color={colors.inkSoft} />
+          <Pressable accessibilityRole="button" accessibilityLabel={tr("common.cancel")} hitSlop={10} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}>
+            <ClayIcon name="xmark" tone="porcelain" size={40} />
           </Pressable>
           <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.8)", overflow: "hidden" }}>
             <Animated.View layout={LinearTransition.springify()} style={{ width: `${((index + 1) / steps.length) * 100}%`, height: 6, backgroundColor: colors.rose }} />
@@ -326,8 +326,9 @@ function Flow({ invite }: { invite: PublicInvite }) {
             key={step.id}
             entering={(dir > 0 ? SlideInRight : SlideInLeft).duration(600).easing(EASE_OUT)}
             exiting={(dir > 0 ? SlideOutLeft : SlideOutRight).duration(220).easing(Easing.in(Easing.cubic))}
-            style={[{ backgroundColor: "rgba(255,253,251,0.97)", borderRadius: 28, padding: short ? 18 : 22 }, shadow]}
+            style={[{ backgroundColor: colors.surface, borderRadius: 30, borderCurve: "continuous", padding: short ? 18 : 22 }, shadow]}
           >
+            <ClayFace radius={30} depth={6} />
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <Text style={styles.eyebrow}>{head.eyebrow}</Text>
               {isSize && fit !== "kids" && (
@@ -400,7 +401,7 @@ function Kids({ kids, onChange }: { kids: Kid[]; onChange: (k: Kid[]) => void })
   return (
     <View style={{ gap: 12 }}>
       {kids.map((k) => (
-        <View key={k.id} style={{ backgroundColor: colors.white, borderRadius: 18, padding: 14 }}>
+        <Card key={k.id} tone="mint" style={{ borderRadius: 20, padding: 14 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Input style={{ flex: 1 }} value={k.name} onChangeText={(name) => up(k.id, { name })} placeholder={t("name")} />
             <Pressable accessibilityLabel={t("remove")} hitSlop={8} onPress={() => onChange(kids.filter((x) => x.id !== k.id))}>
@@ -414,7 +415,7 @@ function Kids({ kids, onChange }: { kids: Kid[]; onChange: (k: Kid[]) => void })
             <Chips options={shoeSizes("kids")} value={k.shoe} onChange={(shoe) => up(k.id, { shoe })} />
           </Field>
           <DateField label={tr("core.events.birthday")} value={k.birthday} onChange={(birthday) => up(k.id, { birthday })} />
-        </View>
+        </Card>
       ))}
       <Button variant="soft" icon="plus" title={t("add")} onPress={() => onChange([...kids, { id: newId("k_"), name: "" }])} />
       <Text style={[styles.body, { fontSize: 13 }]}>{t("note")}</Text>
@@ -438,6 +439,7 @@ function Review({ form, jump, ask }: { form: Form; jump: (id: StepId) => void; a
     <View style={{ gap: 8 }}>
       {rows.map(([label, value, id]) => (
         <Pressable key={label} accessibilityLabel={t("edit", { label })} onPress={() => jump(id)} style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.white, borderRadius: 14, padding: 12 }}>
+          <ClayFace radius={14} depth={3} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: colors.inkSoft }}>{label}</Text>
             <Text style={[styles.strong, !value && { color: colors.inkSoft, fontFamily: fonts.body }]} numberOfLines={2}>
@@ -459,7 +461,7 @@ function Success({ person, from, signedIn, onSaveMine }: { person: Person; from:
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.cream }} contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 22, paddingTop: insets.top + 20, paddingLeft: insets.left + 22, paddingRight: insets.right + 22, gap: 12, maxWidth: 560, width: "100%", alignSelf: "center" }}>
       <Animated.View entering={FadeIn.duration(400)} style={{ alignItems: "center", gap: 8 }}>
-        <Text style={{ fontSize: 64 }}>🎉</Text>
+        <Card tone="aqua" style={{ borderRadius: 30, alignItems: "center", alignSelf: "center", padding: 20 }}><ClayGift /></Card>
         <Text style={[styles.h1, { textAlign: "center" }]}>{t("title", { name: person.name.split(" ")[0]! })}</Text>
         <Text style={[styles.body, { textAlign: "center" }]}>{t("body", { name: from })}</Text>
       </Animated.View>
@@ -485,7 +487,7 @@ function Success({ person, from, signedIn, onSaveMine }: { person: Person; from:
           <Button variant="soft" title={t("openLocker")} onPress={() => router.replace("/")} />
         </View>
       ) : (
-        <View style={[{ backgroundColor: "rgba(255,255,255,0.85)", borderRadius: 24, padding: 18, gap: 8, marginTop: 10 }, shadow]}>
+        <Card tone="mint" style={{ borderRadius: 26, gap: 8, marginTop: 10 }}>
           <Text style={styles.h2}>{t("pitch")}</Text>
           {perks.map((p) => (
             <Text key={p} style={[styles.body, { color: colors.ink }]}>
@@ -493,7 +495,7 @@ function Success({ person, from, signedIn, onSaveMine }: { person: Person; from:
             </Text>
           ))}
           <Button style={{ marginTop: 8 }} title={t("create")} onPress={() => router.replace("/sign-in")} />
-        </View>
+        </Card>
       )}
     </ScrollView>
   );

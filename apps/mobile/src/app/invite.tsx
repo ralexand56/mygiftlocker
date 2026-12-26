@@ -11,11 +11,13 @@ import { useEffect, useState } from "react";
 import { Linking, Pressable, ScrollView, Share, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ClayFace } from "@/components/ClayArt";
 import { QrCode } from "@/components/QrCode";
-import { Button, Card, Chips, ErrorText, Field, Icon, Input, styles, tap } from "@/components/ui";
+import { Button, Card, Chips, ClayHero, ErrorText, Field, Icon, Input, styles, tap } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
 import { useT, useTr } from "@/lib/i18n";
+import { useDiscardGuard } from "@/lib/discard";
 import { useLayout } from "@/lib/layout";
 import { makeInvite } from "@/lib/store";
 import { colors, fonts, shadow } from "@/lib/theme";
@@ -37,6 +39,8 @@ export default function InviteScreen() {
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Only what they typed counts: "from" is filled in from the account.
+  useDiscardGuard(!url && !!(to.trim() || note.trim()));
 
   useEffect(() => {
     if (user?.hasName && !from) setFrom(user.name.split(" ")[0]!);
@@ -66,8 +70,7 @@ export default function InviteScreen() {
 
   const form = (
     <Card style={{ gap: 4 }}>
-      <Text style={styles.h1}>{t("title")}</Text>
-      <Text style={styles.body}>{t("lede")}</Text>
+      <ClayHero title={t("title")} body={t("lede")} icon="paperplane" tone="aqua" />
       <Pressable onPress={() => router.replace("/person/new")}>
         <Text style={[styles.strong, { color: colors.plum, fontSize: 14, textDecorationLine: "underline", marginTop: 6 }]}>{tr("addPerson.orAdd")}</Text>
       </Pressable>
@@ -106,9 +109,11 @@ export default function InviteScreen() {
                 tap();
                 setAsk((a) => ({ ...a, [id]: !a[id] }));
               }}
-              style={[{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, padding: 12, backgroundColor: on ? colors.white : "rgba(255,255,255,0.45)" }, on && shadow, on && { shadowOpacity: 0.06 }]}
+              style={[{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderCurve: "continuous", padding: 12, backgroundColor: on ? colors.mint : colors.surface }, on && shadow, on && { shadowOpacity: 0.13 }]}
             >
+              <ClayFace tone={on ? "mint" : "porcelain"} radius={20} depth={4} />
               <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.rose : colors.white, borderWidth: on ? 0 : 2, borderColor: colors.lavender }}>
+                {on && <ClayFace tone="primary" radius={13} depth={2} />}
                 {on && <Icon name="checkmark" size={13} color={colors.white} />}
               </View>
               <View style={{ flex: 1 }}>
@@ -181,9 +186,10 @@ function SharePanel({ url, lang, from, to, onAnother }: { url: string; lang?: Lo
   ];
   return (
     <Card style={{ gap: 12 }}>
-      <Text style={styles.h2}>{t("sendTitle")}</Text>
+      <ClayHero title={t("sendTitle")} icon="square.and.arrow.up" tone="sage" />
       <Button icon="square.and.arrow.up" title={mine("common.share")} onPress={() => Share.share({ message })} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.white, borderRadius: 16, padding: 8, paddingLeft: 14 }}>
+        <ClayFace radius={16} depth={3} />
         <Text style={[styles.body, { flex: 1, fontSize: 13 }]} numberOfLines={1}>
           {url.replace(/^https:\/\//, "")}
         </Text>
@@ -205,7 +211,9 @@ function SharePanel({ url, lang, from, to, onAnother }: { url: string; lang?: Lo
             onPress={() => Linking.openURL(c.href).catch(() => {})}
             style={{ flexGrow: 1, flexBasis: 140, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.white, borderRadius: 16, padding: 10 }}
           >
+            <ClayFace radius={16} depth={3} />
             <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: c.tint, alignItems: "center", justifyContent: "center" }}>
+              <ClayFace tone={c.tint === colors.butter ? "butter" : "mint"} radius={12} depth={3} />
               <Icon name={c.icon} size={17} />
             </View>
             <Text style={{ fontFamily: fonts.black, color: colors.ink }}>{c.label}</Text>
@@ -213,6 +221,7 @@ function SharePanel({ url, lang, from, to, onAnother }: { url: string; lang?: Lo
         ))}
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: "rgba(255,255,255,0.7)", borderRadius: 18, padding: 12 }}>
+        <ClayFace tone="mint" radius={18} depth={4} />
         <View style={{ backgroundColor: colors.white, borderRadius: 12, padding: 6 }}>
           <QrCode value={url} size={112} />
         </View>

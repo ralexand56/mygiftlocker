@@ -11,6 +11,10 @@
     "someone": "Alguien",
     "loading": "Cargando…",
     "cancel": "Cancelar",
+    "discardTitle": "¿Descartar los cambios?",
+    "discardBody": "Tus cambios no se guardarán.",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar",
     "save": "Guardar",
     "back": "Atrás",
     "next": "Siguiente",
@@ -356,6 +360,9 @@
     "languageHint": "El mensaje y el formulario que completen usarán este idioma. Aun así pueden cambiarlo."
   },
   "locker": {
+    "comingUp": "Próximamente",
+    "yourPeople": "Tus personas",
+    "greeting": "Hola, {name}",
     "signedOutTitle": "Tu casillero",
     "signedOutBody": "Inicia sesión para ver a todas las personas a las que les compras regalos.",
     "signIn": "Iniciar sesión",
