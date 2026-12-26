@@ -23,15 +23,6 @@ jobs:
     outputs:
       publish: ${{ steps.scope.outputs.publish }}
     steps:
-      - name: Verify owner approval for this production update
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
-            jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" \
-              'any(.[]; .state == "approved" and .user.login == $owner and any(.environments[]; .name == "eas-production"))' >/dev/null ||
-            { echo "::error::Require owner approval on eas-production before publishing. See docs/mobile-ota.md"; exit 1; }
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -86,6 +77,15 @@ jobs:
       group: eas-update-production
       cancel-in-progress: false
     steps:
+      - name: Verify owner approval for this production update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" \
+              'any(.[]; .state == "approved" and .user.login == $owner and any(.environments[]; .name == "eas-production"))' >/dev/null ||
+            { echo "::error::Require owner approval on eas-production before publishing. See docs/mobile-ota.md"; exit 1; }
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
