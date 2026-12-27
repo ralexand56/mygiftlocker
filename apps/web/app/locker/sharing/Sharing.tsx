@@ -4,8 +4,9 @@ import { pastelFor, type ConnectionShares } from "@mgl/core";
 import { ArrowLeft, Users } from "lucide-react";
 import { useState } from "react";
 import { Avatar, Button, Card } from "@/components/ui";
+import { PhotoSharing, previewPortrait } from "@/components/ProfilePhoto";
 import { ShareToggles } from "@/components/ShareToggles";
-import { useUser } from "@/lib/auth";
+import { useUser, type User } from "@/lib/auth";
 import { connectionsEnabled, endConnection, listSharingWith, setSharing, type MyConnection } from "@/lib/connections";
 import { useAsync } from "@/lib/exchanges";
 import { useTranslations } from "next-intl";
@@ -13,8 +14,13 @@ import { useIntlTag } from "@/lib/i18n";
 
 /** The people whose lockers get my profile updates, with what each one sees. */
 export function Sharing() {
-  const t = useTranslations("sharing");
   const user = useUser();
+  return <SharingForUser key={user?.sub} user={user} />;
+}
+
+function SharingForUser({ user }: { user: User | null | undefined }) {
+  const t = useTranslations("sharing");
+  const { data: preview } = useAsync(async () => user && connectionsEnabled ? previewPortrait(user).catch(() => null) : null, [user?.sub]);
   const { data, loading, reload } = useAsync(async () => (user ? listSharingWith(user.sub) : []), [user?.sub]);
 
   if (user === null)
@@ -54,14 +60,14 @@ export function Sharing() {
             <p className="mt-1 text-sm text-ink-soft">{t("emptyBody")}</p>
           </Card>
         ) : (
-          data.map((c) => <ConnectionCard key={c.id} c={c} onChanged={reload} />)
+          data.map((c) => <ConnectionCard key={c.id} c={c} preview={preview} onChanged={reload} />)
         )}
       </div>
     </div>
   );
 }
 
-function ConnectionCard({ c, onChanged }: { c: MyConnection; onChanged: () => void }) {
+function ConnectionCard({ c, preview, onChanged }: { c: MyConnection; preview?: string | null; onChanged: () => void }) {
   const [shares, setShares] = useState(c.shares);
   const [status, setStatus] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -102,6 +108,7 @@ function ConnectionCard({ c, onChanged }: { c: MyConnection; onChanged: () => vo
           </p>
         </div>
       </div>
+      <PhotoSharing connectionId={c.id} preview={preview} />
       <ShareToggles value={shares} onChange={change} />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {confirming ? (

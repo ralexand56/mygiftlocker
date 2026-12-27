@@ -895,6 +895,19 @@
       "3": "Choix d’idées qui vous plairont…"
     }
   },
+  "portraits": {
+    "private": "Photo privée du casier",
+    "hint": "Vous seul voyez cette photo. Elle remplace la photo partagée dans votre casier jusqu’à son retrait.",
+    "choose": "Choisir une photo",
+    "remove": "Retirer la photo privée",
+    "error": "Impossible d’accéder à la photo. Réessayez.",
+    "title": "Partage de la photo de profil",
+    "explain": "Partagez une copie de votre photo actuelle avec les personnes de votre choix. Les changements sont immédiats. Les nouvelles photos restent privées tant que vous ne les partagez pas.",
+    "upload": "Ajoutez une photo dans Mon profil pour la partager.",
+    "share": "Partager la photo",
+    "update": "Actualiser la photo partagée",
+    "stop": "Ne plus partager la photo"
+  },
   "photos": {
     "title": "Photos de {name}",
     "alt": "Photo de {name}",

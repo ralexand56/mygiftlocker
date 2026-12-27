@@ -1,3 +1,4 @@
+import { LockerAvatar } from "@/components/PhotoEditor";
 /**
  * "Find the perfect gift" for one person (or "Ideas for me", id "self"): AI ideas made from their
  * card, refined with quick chips or in plain words, each with a store link. Same as the website's
@@ -10,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, LinearTransition, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Avatar, Button, Chip, ErrorText, Icon, Input, Rich, styles, tap } from "@/components/ui";
+import { Button, Chip, ErrorText, Icon, Input, Rich, styles, tap } from "@/components/ui";
 import { GiftRunError } from "@mgl/data";
 import { useUser } from "@/lib/auth";
 import { useLocale, useT } from "@/lib/i18n";
@@ -97,7 +98,7 @@ export default function GiftsScreen() {
                 </Text>
               )}
             </View>
-            <Avatar name={p.name} color={p.color} size={54} />
+            <LockerAvatar person={p} size={54} />
           </Animated.View>
 
           {loading ? (

@@ -1,3 +1,4 @@
+import { LockerAvatar } from "@/components/PhotoEditor";
 /**
  * Everything about one person: sizes (with conversions), dates, the gift checklist, your private
  * holiday tags and note, where to ship, money gifts, favorites. Used full-screen on narrow
@@ -33,9 +34,9 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, Share, Text, View } from "react-native";
 import Animated, { FadeInDown, ReduceMotion } from "react-native-reanimated";
-import { useIntlTag, useT, useTr } from "@/lib/i18n";
+import { useIntlTag, useLocale, useT, useTr } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
-import { removePerson, saveOwner } from "@/lib/store";
+import { removePerson, saveOwner, useLocker } from "@/lib/store";
 import { clayEdge, colors, controlShadow, fonts, shadow } from "@/lib/theme";
 import { ClayFace, ClayShapes } from "./ClayArt";
 import { GiftLock } from "./GiftLock";
@@ -43,11 +44,9 @@ import { AskDetails } from "./AskDetails";
 import { PersonPhotos } from "./PersonPhotos";
 import { backendEnabled, photosEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
-import { useLocale } from "@/lib/i18n";
-import { useLocker } from "@/lib/store";
 import { PicksForPerson } from "./Picks";
 import { FAVORITE_COLORS } from "./PersonForm";
-import { Avatar, Button, Card, Chip, ErrorText, Icon, Input, SectionTitle, Swatch, styles, tap } from "./ui";
+import { Button, Card, Chip, ErrorText, Icon, Input, SectionTitle, Swatch, styles, tap } from "./ui";
 
 /** `topInset`: room for a transparent navigation bar; the hero color runs underneath it. */
 export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: { person: Person; paneWidth: number; onRemoved?: () => void; topInset?: number }) {
@@ -98,7 +97,7 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
         <ClayShapes variant="sage" />
         <View style={[shadow, clayEdge, { borderRadius: 80, borderCurve: "continuous", padding: 5, backgroundColor: colors.surface }]}>
           <ClayFace radius={80} depth={4} />
-          <Avatar name={p.name} color={p.color} size={short ? 72 : 108} />
+          <LockerAvatar person={p} edit size={short ? 72 : 108} />
         </View>
         <View style={{ alignItems: short ? "flex-start" : "center", flex: short ? 1 : undefined }}>
           <Text style={[styles.h1, { marginTop: short ? 0 : 12, textAlign: short ? "left" : "center" }]} numberOfLines={2}>

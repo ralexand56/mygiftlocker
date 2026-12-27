@@ -4,7 +4,7 @@ import { daysInMonth, eventLabel, eventsInMonth, isGifted, listJoin, monthNames,
 import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Avatar } from "@/components/ui";
+import { LockerAvatar } from "@/components/ProfilePhoto";
 import { GiftLock } from "@/components/GiftLock";
 import { EventIcon } from "./EventIcon";
 import { useTranslations } from "next-intl";
@@ -154,7 +154,7 @@ export function LockerCalendar({
                     <span className="flex -space-x-2">
                       {dayEvents.slice(0, 3).map((e) => (
                         <span key={`${e.personId}-${e.kind}-${e.label}`} className="rounded-full ring-2 ring-white">
-                          <Avatar name={e.personName} color={e.color} size={22} />
+                          <LockerAvatar person={byId.get(e.personId)!} size={22} />
                         </span>
                       ))}
                       {dayEvents.length > 3 && (
@@ -192,7 +192,7 @@ export function LockerCalendar({
                     <span className="flex shrink-0 -space-x-2">
                       {r.people.slice(0, 3).map((p) => (
                         <span key={p.id} className="rounded-full ring-2 ring-white">
-                          <Avatar name={p.name} color={p.color} size={36} />
+                          <LockerAvatar person={byId.get(p.id)!} size={36} />
                         </span>
                       ))}
                     </span>

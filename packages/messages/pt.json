@@ -895,6 +895,19 @@
       "3": "Escolhendo ideias que você vai amar…"
     }
   },
+  "portraits": {
+    "private": "Foto privada do armário",
+    "hint": "Só você vê esta foto. Ela substitui a foto compartilhada no seu armário até você removê-la.",
+    "choose": "Escolher foto",
+    "remove": "Remover foto privada",
+    "error": "Não foi possível acessar a foto. Tente novamente.",
+    "title": "Compartilhar foto de perfil",
+    "explain": "Compartilhe uma cópia da foto atual com quem quiser. As mudanças são imediatas. Novas fotos ficam privadas até você compartilhá-las.",
+    "upload": "Adicione uma foto em Meu perfil para compartilhá-la.",
+    "share": "Compartilhar foto",
+    "update": "Atualizar foto compartilhada",
+    "stop": "Parar de compartilhar a foto"
+  },
   "photos": {
     "title": "Fotos de {name}",
     "alt": "Foto de {name}",

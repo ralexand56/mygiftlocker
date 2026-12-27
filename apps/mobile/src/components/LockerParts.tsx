@@ -1,3 +1,4 @@
+import { LockerAvatar } from "@/components/PhotoEditor";
 import {
   describeDays,
   eventLabel,
@@ -53,7 +54,7 @@ export function PersonCard({ person: p, onOpen, compact, selected }: { person: P
         <ClayFace tone={selected ? "mint" : "porcelain"} radius={selected ? 24 : 25} />
         <LinearGradient colors={[colors.mint, "#D4E3D100"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: compact ? 64 : 84 }} />
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", minHeight: compact ? 38 : 46 }}>
-          <Avatar name={p.name} color={p.color} size={compact ? 38 : 46} />
+          <LockerAvatar person={p} size={compact ? 38 : 46} />
           {/* Small status dots here; the words sit under the sizes, where there's room. */}
           <View style={{ flexDirection: "row", gap: 4, marginTop: 4 }}>
             {live && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.white }} />}
@@ -131,7 +132,7 @@ export function PersonRow({ person: p, selected, onOpen, compact }: { person: Pe
     >
       <View style={{ borderRadius: selected ? 24 : 25, borderCurve: "continuous", overflow: "hidden", padding: compact ? 12 : 14, flexDirection: "row", alignItems: "center", gap: 12 }}>
         <ClayFace tone={selected ? "mint" : "porcelain"} radius={selected ? 24 : 25} depth={5} />
-        <Avatar name={p.name} color={p.color} size={compact ? 44 : 50} />
+        <LockerAvatar person={p} size={compact ? 44 : 50} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 19, color: colors.ink }} numberOfLines={1}>
             {p.name}
@@ -230,6 +231,7 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
   const today = new Date();
   const [cursor, setCursor] = useState({ y: today.getFullYear(), m: today.getMonth() + 1 });
   const [day, setDay] = useState<number | null>(null);
+  const byId = useMemo(() => new Map(people.map(person => [person.id, person])), [people]);
   const events = useMemo(() => eventsInMonth(people, cursor.y, cursor.m), [people, cursor]);
   const first = new Date(cursor.y, cursor.m - 1, 1);
   const days = new Date(cursor.y, cursor.m, 0).getDate();
@@ -321,7 +323,7 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
               <View style={{ width: 34, alignItems: "center" }}>
                 <Text style={{ fontFamily: fonts.display, fontSize: 18, color: colors.ink }}>{e.day}</Text>
               </View>
-              <Avatar name={e.personName} color={e.color} size={30} />
+              <LockerAvatar person={byId.get(e.personId)!} size={30} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.strong, { fontSize: 15 }]} numberOfLines={1}>
                   {e.personName}

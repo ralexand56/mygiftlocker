@@ -895,6 +895,19 @@
       "3": "Picking ideas you'll love…"
     }
   },
+  "portraits": {
+    "private": "Private locker photo",
+    "hint": "Only you see this photo. It replaces the shared picture in your locker until you remove it.",
+    "choose": "Choose photo",
+    "remove": "Remove private photo",
+    "error": "Couldn’t access the photo. Please try again.",
+    "title": "Profile photo sharing",
+    "explain": "Share a copy of your current photo with each person you choose. Changes take effect immediately. Future photos stay private until you share again.",
+    "upload": "Add a profile photo in My Profile to share it.",
+    "share": "Share photo",
+    "update": "Update shared photo",
+    "stop": "Stop sharing photo"
+  },
   "photos": {
     "title": "Photos of {name}",
     "alt": "Photo of {name}",

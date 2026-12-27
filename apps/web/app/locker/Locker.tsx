@@ -1,6 +1,6 @@
 "use client";
 
-import { ProfilePhoto } from "@/components/ProfilePhoto";
+import { LockerAvatar, LockerViewer, ProfilePhoto } from "@/components/ProfilePhoto";
 
 import {
   HOLIDAYS,
@@ -43,7 +43,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { Maximize2, Minimize2, Baby, Check, Trash2, ImagePlus, Sparkles, Wallet, CalendarHeart, Copy, ExternalLink, Gift, Link2, Lock, MessageCircle, Share2, Unlink, MapPin, Pencil, Plus, Ruler, Search, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ClayGift } from "@/components/ClayGift";
-import { Avatar, Button, ChipGroup, inputCls } from "@/components/ui";
+import { Button, ChipGroup, inputCls } from "@/components/ui";
 import { AskDetails } from "./AskDetails";
 import { EventIcon } from "./EventIcon";
 import { HolidayLists } from "./HolidayLists";
@@ -147,6 +147,7 @@ export function Locker() {
     );
 
   return (
+    <LockerViewer.Provider value={user}>
     <div className="mx-auto max-w-6xl px-5 pb-36">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -332,6 +333,7 @@ export function Locker() {
       )}
       <PicksShelf />
     </div>
+    </LockerViewer.Provider>
   );
 }
 
@@ -385,7 +387,7 @@ function PersonCard({
       <div className="relative flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
           <motion.div layoutId={`avatar-${p.id}`} transition={hero} className="shrink-0">
-            <Avatar name={p.name} color={p.color} size={60} />
+            <LockerAvatar person={p} size={60} />
           </motion.div>
           <div className="flex flex-wrap justify-end gap-1.5 text-xs font-bold text-ink-soft">
             {p.kind === "child" && <span className="rounded-full bg-mint px-2.5 py-1">{t("managed")}</span>}
@@ -472,7 +474,7 @@ function PersonRow({
         style={{ background: `linear-gradient(120deg, ${p.color}, color-mix(in srgb, ${p.color}, #fcf3e7 65%))` }}
       />
       <motion.div layoutId={`avatar-${p.id}`} transition={hero} className="relative shrink-0">
-        <Avatar name={p.name} color={p.color} size={52} />
+        <LockerAvatar person={p} size={52} />
       </motion.div>
       <div className="relative min-w-0 flex-1">
         <motion.h3 layoutId={`name-${p.id}`} transition={hero} className="truncate font-display text-xl font-semibold">
@@ -648,7 +650,7 @@ function PersonDetail({
         <span className="clay absolute top-[14%] left-[14%] h-8 w-8" style={{ ["--clay" as string]: "#F9EFE2" }} />
         <span className="clay absolute right-[16%] bottom-[18%] h-5 w-5" style={{ ["--clay" as string]: "#A7C8C7" }} />
         <motion.div layoutId={`avatar-${p.id}`} transition={hero} className="relative drop-shadow-[0_24px_30px_rgba(120,90,90,0.25)]">
-          <Avatar name={p.name} color="#FCF3E7" size={148} />
+          <LockerAvatar person={p} editable size={148} />
         </motion.div>
         <motion.h2 layoutId={`name-${p.id}`} transition={hero} className="relative mt-6 font-display text-4xl font-semibold md:text-5xl">
           {p.name}

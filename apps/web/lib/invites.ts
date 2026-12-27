@@ -6,6 +6,7 @@
  * mode the link carries the whole invite (encoded) and answers stay in this browser.
  */
 import {
+  lockerAvatarPath,
   MAX_PERSON_PHOTOS,
   cleanGiftIdeas,
   cleanPayments,
@@ -180,6 +181,10 @@ export async function updateLockerPerson(id: string, f: EditableFields): Promise
 export async function removeLockerPerson(p: Person): Promise<void> {
   if (!backendEnabled) return removePerson(p.id);
   if (p.linked && !p.linked.ended) await endConnection(p.linked.connectionId);
+  if (p.kind === "adult" && p.linked) {
+    const { remove } = await import("aws-amplify/storage");
+    await remove({ path: lockerAvatarPath(p.id) }).catch(() => {});
+  }
   if (p.photos?.length) {
     const { remove } = await import("aws-amplify/storage");
     await Promise.all(p.photos.map((path) => remove({ path }).catch(() => {})));
