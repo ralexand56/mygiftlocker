@@ -101,6 +101,10 @@ export const handler = async (event: ResolverEvent) => {
         return await setMyLocale(str(args.locale), callerSub);
       case "syncMyProfile":
         return await syncMyProfile(callerSub);
+      case "connectionPortrait":
+        return await connectionPortrait(str(args.connectionId), callerSub);
+      case "setConnectionPortrait":
+        return await connectionPortrait(str(args.connectionId), callerSub, str(args.jpeg));
       case "setConnectionSharing":
         return await setConnectionSharing(str(args.connectionId), parseJson(args.shares), callerSub);
       case "endConnection":
@@ -458,7 +462,7 @@ async function pushTo(conn: Connection, self: NonNullable<Awaited<ReturnType<typ
 
 async function endConnections(conns: Connection[], now: string) {
   for (const c of conns) {
-    await client.models.Connection.update({ id: c.id, status: "ended", endedAt: now });
+    await endLink(c.id, now);
     const { data: card } = await client.models.Profile.get({ id: c.profileId });
     if (card && card.ownerSub === c.ownerSub && card.connectionId === c.id) await client.models.Profile.update({ id: card.id, connectionEnded: true });
   }
@@ -527,7 +531,7 @@ async function connectProfile(
 
   // One live connection per card: replace any earlier one of mine.
   for (const c of mine.filter((c) => c.status === "active" && c.profileId === profileId))
-    await client.models.Connection.update({ id: c.id, status: "ended", endedAt: new Date().toISOString() });
+    await endLink(c.id, new Date().toISOString());
 
   const fallback = sharesFromAsk(parseJson(inv.ask) as Partial<ConnectionShares> | undefined);
   const shares = cleanShares(sharesIn, fallback);
@@ -565,6 +569,47 @@ async function loadConnection(id: string, sub: string): Promise<Connection> {
   const { data } = await client.models.Connection.get({ id });
   if (!data || (data.memberSub !== sub && data.ownerSub !== sub)) throw serverError("connectionNotFound");
   return data;
+}
+
+async function clearPortrait(connectionId: string) {
+  const model = client.models.ConnectionPortrait;
+  const existing = await model.get({ connectionId }, { selectionSet: ["connectionId"] });
+  if (existing.errors?.length) throw new Error("Cannot check portrait");
+  if (!existing.data) return;
+  const { errors } = await model.delete({ connectionId });
+  if (errors?.length) throw new Error("Could not remove portrait");
+}
+
+async function endLink(id: string, endedAt: string) {
+  const { data, errors } = await client.models.Connection.update({ id, status: "ended", endedAt });
+  if (!data || errors?.length) throw new Error("Could not close connection");
+  await clearPortrait(id);
+}
+
+// Only the member can publish or withdraw their own thumbnail. Never accept
+// storage paths, external URLs, or a member identity supplied by the viewer.
+async function connectionPortrait(connectionId: string, caller: string | undefined, jpeg?: string) {
+  const sub = needSignIn(caller);
+  const conn = await loadConnection(connectionId, sub);
+  if (conn.status !== "active") throw serverError("connectionEnded");
+  if (jpeg !== undefined && conn.memberSub !== sub) throw serverError("onlyThey");
+  if (jpeg === "remove") {
+    await clearPortrait(connectionId);
+    return { jpeg: null };
+  }
+  const model = client.models.ConnectionPortrait;
+  const { data, errors } = await model.get({ connectionId });
+  if (errors?.length || (data && data.memberSub !== conn.memberSub)) throw new Error("Cannot read portrait");
+  if (jpeg === undefined) return { jpeg: data?.jpeg ?? null };
+  if (jpeg.length > 48000 || !jpeg.startsWith("/9j/") || !/^[A-Za-z0-9+/]+={0,2}$/.test(jpeg))
+    throw serverError("missingInfo");
+  const bytes = Buffer.from(jpeg, "base64");
+  if (bytes.toString("base64") !== jpeg || bytes.at(-2) !== 255 || bytes.at(-1) !== 217)
+    throw serverError("missingInfo");
+  const fields = { connectionId, memberSub: sub, jpeg };
+  const saved = data ? await model.update(fields) : await model.create(fields);
+  if (!saved.data || saved.errors?.length) throw new Error("Cannot save portrait");
+  return { jpeg };
 }
 
 async function setConnectionSharing(id: string, sharesIn: unknown, callerSub: string | undefined) {
@@ -636,7 +681,10 @@ async function deleteMyAccount(callerSub: string | undefined) {
   const asMember = await connectionsOf(sub);
   await endConnections(asMember.filter((c) => c.status !== "ended"), now);
   const asOwner = await listAll((o) => m.Connection.list(o), own);
-  for (const c of [...asMember, ...asOwner]) await m.Connection.delete({ id: c.id });
+  for (const c of [...asMember, ...asOwner]) {
+    await clearPortrait(c.id);
+    await m.Connection.delete({ id: c.id });
+  }
   count.connections = asMember.length + asOwner.length;
 
   const profiles = await listAll((o) => m.Profile.list(o), own);
