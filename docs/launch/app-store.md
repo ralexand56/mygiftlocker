@@ -55,15 +55,14 @@ Data linked to the user, not used for tracking. Purpose for all: App Functionali
 - Contact Info: Email Address, Name
 - User Content: Photos (optional, private), Other User Content (sizes, dates, notes, wish lists)
 - Contact Info: Physical Address (optional shipping address)
-- Contacts (from the build with "Import birthdays"): name and birthday of the contacts the user picks. App
-  Functionality, linked, no tracking. Apple wants the answers to match the version on sale, and changes go public at
-  once, so publish this when 1.1.1 is released (choose manual release), not before.
+- Contacts (added for "Import birthdays" in 1.1.1): name and birthday of the contacts the user picks. App
+  Functionality, linked, no tracking. **Done:** published 2026-12-27, while 1.1.1 was waiting for review.
 - Contact Info: Other User Contact Info
 - Identifiers: User ID
 No tracking, no third-party advertising, no analytics SDK.
 
 ## Screenshots
-`docs/launch/app-store/` — iPhone 6.9" (1320×2868) and iPad 13" (2064×2752), demo data only (clay design, retaken 2026-12-26 from a Release simulator build with `amplify_outputs.json` set to `{}`). App Store Connect scales the 6.9" set down for smaller iPhones.
+`docs/launch/app-store/` — iPhone 6.9" (1320×2868) and iPad 13" (2064×2752), demo data only (clay design, retaken 2026-12-26 from a Release simulator build with `amplify_outputs.json` set to `{}`). App Store Connect now also requires a 6.3" iPhone set (1206×2622): `docs/launch/app-store/iphone-6.3/`, scaled down from the 6.9" shots with `sips -z 2622 1206`.
 
 ## Status
 - 2026-11-27: version 1.0, build 1.0.0 (1) submitted for review. Free; 174 countries (China mainland removed: no ICP filing).
@@ -73,5 +72,7 @@ No tracking, no third-party advertising, no analytics SDK.
 - Next: build 7 adds connect by email, the request inbox, profile gap nudges and Our Picks.
 - 2026-12-15: 1.1.1 (build 8) uploaded: sign-in screen fix and the "too many codes" message. 1.1.0 was approved, so
   its train is closed; every new upload needs a higher version as well as a higher build number.
+- 2026-12-27: 1.1.1 (build 12: clay icon and screenshots, contacts import, reminders, photos) submitted for review,
+  set to release automatically once approved.
 - EU Digital Services Act: trader (contact details verified in App Store Connect; email shown is hello@).
 - Age rating 4+; App Privacy published (7 types, app functionality, linked, no tracking); content rights: yes (Unsplash).
