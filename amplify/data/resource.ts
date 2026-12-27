@@ -180,6 +180,17 @@ const schema = a
       })
       .authorization((allow) => [allow.publicApiKey().to(["read"]), allow.authenticated().to(["read"]), allow.groups(["admins"])]),
 
+    // A member-selected snapshot for one connection. Recipients can only
+    // read via connectionPortrait, which checks the live connection each time.
+    ConnectionPortrait: a
+      .model({
+        connectionId: a.id().required(),
+        memberSub: a.string().required(),
+        jpeg: a.string().required(),
+      })
+      .identifier(["connectionId"])
+      .authorization((allow) => [allow.ownerDefinedIn("memberSub").identityClaim("sub").to(["read"])]),
+
     ConnectionStatus: a.enum(["active", "ended"]),
 
     /**
@@ -392,6 +403,20 @@ const schema = a
     /** Copy the caller's own profile onto every card they're connected to. */
     syncMyProfile: a
       .mutation()
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(exchangeApi)),
+
+    connectionPortrait: a
+      .query()
+      .arguments({ connectionId: a.id().required() })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(exchangeApi)),
+
+    setConnectionPortrait: a
+      .mutation()
+      .arguments({ connectionId: a.id().required(), jpeg: a.string().required() })
       .returns(a.json())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(exchangeApi)),
