@@ -40,7 +40,7 @@ export default function LockerScreen() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<PeopleSort>("next");
   const [refreshing, setRefreshing] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(true);
   const [filtering, setFiltering] = useState(false);
   const [calendarActive, setCalendarActive] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
