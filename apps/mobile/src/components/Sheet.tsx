@@ -1,5 +1,5 @@
-import { type ComponentRef, useEffect, useRef, useState, type ReactNode } from "react";
-import { Keyboard, LayoutAnimation, Platform, ScrollView, View, type KeyboardEvent } from "react-native";
+import { type ComponentRef, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Keyboard, Platform, ScrollView, View, type KeyboardEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ClayFace } from "./ClayArt";
 import { colors, shadow } from "@/lib/theme";
@@ -16,10 +16,16 @@ import { colors, shadow } from "@/lib/theme";
  */
 export function Sheet({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const insets = useSafeAreaInsets();
-  const covered = useKeyboardOverlap();
+  const { ref, height, measure } = useKeyboardOverlap();
   return (
-    <View ref={covered.ref} style={{ flex: 1, backgroundColor: colors.cream, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: covered.height }}>
+    <View
+      ref={ref}
+      collapsable={false}
+      onLayout={measure}
+      style={{ flex: 1, backgroundColor: colors.cream, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: height }}
+    >
       <ScrollView
+        style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         contentInsetAdjustmentBehavior="automatic"
@@ -29,7 +35,7 @@ export function Sheet({ children, footer }: { children: ReactNode; footer?: Reac
       </ScrollView>
       {footer && (
         // With the keyboard up, the home-indicator inset is under the keyboard: don't add it again.
-        <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: (covered.height ? 0 : insets.bottom) + 10, maxWidth: 640, width: "100%", alignSelf: "center" }}>
+        <View style={{ flexShrink: 0, paddingHorizontal: 12, paddingTop: 8, paddingBottom: (height ? 0 : insets.bottom) + 10, maxWidth: 640, width: "100%", alignSelf: "center" }}>
           <View style={[{ backgroundColor: colors.surface, borderRadius: 28, borderCurve: "continuous", padding: 9, gap: 4 }, shadow]}>
             <ClayFace radius={28} depth={4} />
             {footer}
@@ -44,26 +50,63 @@ export function Sheet({ children, footer }: { children: ReactNode; footer?: Reac
 function useKeyboardOverlap() {
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [height, setHeight] = useState(0);
-  useEffect(() => {
-    const show = (e: KeyboardEvent) => {
-      const top = e.endCoordinates.screenY;
-      ref.current?.measureInWindow((_x, y, _w, h) => {
-        // The lift is padding inside this view, so its frame (and bottom edge) never moves.
-        const bottom = y + h;
-        if (e.duration) LayoutAnimation.configureNext(LayoutAnimation.create(e.duration, LayoutAnimation.Types.keyboard, "opacity"));
-        setHeight(Math.max(0, bottom - top));
-      });
+  const keyboard = useRef<{ top?: number; revision: number }>({ revision: 0 });
+
+  // Measure in window coordinates after a resize as well as on keyboard changes.
+  // Android may already have resized the window, leaving no overlap to lift.
+  const measure = useCallback(() => {
+    const frame = keyboard.current;
+    const top = frame.top;
+    if (top == null) return;
+    const request = ++frame.revision;
+    ref.current?.measureInWindow((_x, y, _w, h) => {
+      // A different keyboard or a dismissal can win the race with this callback.
+      if (request !== frame.revision || h <= 0) return;
+      setHeight(Math.min(h, Math.max(0, y + h - top)));
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    const frame = keyboard.current;
+    const show = (event: KeyboardEvent) => {
+      frame.top = event.endCoordinates.screenY;
+      measure();
     };
-    const hide = (e: KeyboardEvent) => {
-      if (e.duration) LayoutAnimation.configureNext(LayoutAnimation.create(e.duration, LayoutAnimation.Types.keyboard, "opacity"));
+    const hide = () => {
+      frame.top = undefined;
+      ++frame.revision;
       setHeight(0);
     };
-    const ios = Platform.OS === "ios";
     const subs = [
-      Keyboard.addListener(ios ? "keyboardWillChangeFrame" : "keyboardDidShow", show),
-      Keyboard.addListener(ios ? "keyboardWillHide" : "keyboardDidHide", hide),
+      Keyboard.addListener("keyboardDidShow", show),
+      Keyboard.addListener("keyboardDidHide", hide),
     ];
-    return () => subs.forEach((s) => s.remove());
-  }, []);
-  return { ref, height };
+    if (Platform.OS === "ios") {
+      // Follow the animation, then reconcile with the settled frame. Switching
+      // between text and number pads can resize a keyboard without hiding it.
+      const willShow = (event: KeyboardEvent) => {
+        Keyboard.scheduleLayoutAnimation(event);
+        show(event);
+      };
+      subs.push(
+        Keyboard.addListener("keyboardWillShow", willShow),
+        Keyboard.addListener("keyboardWillChangeFrame", willShow),
+        Keyboard.addListener("keyboardWillHide", event => {
+          Keyboard.scheduleLayoutAnimation(event);
+          hide();
+        }),
+        Keyboard.addListener("keyboardDidChangeFrame", event => {
+          if (frame.top != null) show(event);
+        }),
+      );
+    }
+    // The sheet can mount while a field already has focus.
+    frame.top = Keyboard.metrics()?.screenY;
+    measure();
+    return () => {
+      ++frame.revision;
+      subs.forEach(sub => sub.remove());
+    };
+  }, [measure]);
+  return { ref, height, measure };
 }
