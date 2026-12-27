@@ -307,6 +307,7 @@
     "anytime": "You can change this or disconnect anytime."
   },
   "inviteBuilder": {
+    "action": "Invite",
     "failed": "Couldn't create the invite",
     "title": "Invite someone",
     "lede": "They'll fill in a quick, playful form — and their details land in your locker.",
@@ -1057,6 +1058,7 @@
     "done": "Your account has been deleted."
   },
   "addPerson": {
+    "action": "Add",
     "button": "Add someone yourself",
     "title": "Add someone to your locker",
     "lede": "Fill in what you know now. You can add more later, or send them an invite to fill in the rest.",

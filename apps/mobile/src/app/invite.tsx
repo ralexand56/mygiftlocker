@@ -6,14 +6,15 @@
 import { DEFAULT_ASK, LOCALES, LOCALE_NAMES, createTr, inviteShareLinks, newId, withInviteLang, type InvitePayload, type InviteSection, type Locale } from "@mgl/core";
 import { CORE_CATALOGS } from "@mgl/core/catalogs";
 import * as Clipboard from "expo-clipboard";
-import { Stack, router } from "expo-router";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, ScrollView, Share, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ClayFace } from "@/components/ClayArt";
+import { FormHeader } from "@/components/Sheet";
 import { QrCode } from "@/components/QrCode";
-import { Button, Card, Chips, ClayHero, ErrorText, Field, Icon, Input, styles, tap } from "@/components/ui";
+import { Button, Card, Chips, ClayHero, Field, Icon, Input, styles, tap } from "@/components/ui";
 import { backendEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
 import { useT, useTr } from "@/lib/i18n";
@@ -127,22 +128,21 @@ export default function InviteScreen() {
       <Field label={t("note")}>
         <Input multiline value={note} onChangeText={setNote} placeholder={t("notePlaceholder")} />
       </Field>
-      <ErrorText>{error}</ErrorText>
-      <Button
-        style={{ marginTop: 14 }}
-        icon="paperplane"
-        busy={busy}
-        title={busy ? t("creating") : backendEnabled && !user ? t("signInCreate") : t("create")}
-        disabled={!from.trim() || !Object.values(ask).some(Boolean)}
-        onPress={create}
-      />
     </Card>
   );
 
   return (
     <>
-      <Stack.Screen options={{ title: t("title") }} />
+      <FormHeader
+        title={t("title")}
+        label={url && !split ? undefined : backendEnabled && !user ? tr("common.signIn") : t("action")}
+        busy={busy}
+        disabled={!from.trim() || !Object.values(ask).some(Boolean)}
+        onPress={create}
+        error={error}
+      />
       <ScrollView
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: insets.bottom + 30, maxWidth: split ? 1000 : 640, width: "100%", alignSelf: "center" }}

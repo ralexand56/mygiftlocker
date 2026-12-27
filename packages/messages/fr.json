@@ -307,6 +307,7 @@
     "anytime": "Vous pouvez modifier cela ou vous déconnecter à tout moment."
   },
   "inviteBuilder": {
+    "action": "Inviter",
     "failed": "Impossible de créer l’invitation",
     "title": "Inviter quelqu’un",
     "lede": "La personne remplit un formulaire rapide et ludique, et ses informations arrivent dans votre casier.",
@@ -1057,6 +1058,7 @@
     "done": "Votre compte a été supprimé."
   },
   "addPerson": {
+    "action": "Ajouter",
     "button": "Ajouter quelqu'un vous-même",
     "title": "Ajouter quelqu'un à votre casier",
     "lede": "Indiquez ce que vous savez maintenant. Vous pourrez compléter plus tard ou lui envoyer une invitation pour qu'il remplisse le reste.",

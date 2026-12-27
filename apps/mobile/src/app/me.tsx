@@ -1,10 +1,10 @@
 import { PhotoEditor, PhotoSharing } from "@/components/PhotoEditor";
 import { pastelFor } from "@mgl/core";
-import { Stack, router, useNavigation } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import { useRef, useState } from "react";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
-import { Sheet } from "@/components/Sheet";
-import { Button, ClayHero, ErrorText } from "@/components/ui";
+import { FormHeader, Sheet } from "@/components/Sheet";
+import { ClayHero } from "@/components/ui";
 import { useUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useDiscardGuard } from "@/lib/discard";
@@ -60,15 +60,8 @@ export default function MeScreen() {
   };
   return (
     <>
-      <Stack.Screen options={{ title: t("title") }} />
-      <Sheet
-        footer={
-          <>
-            <ErrorText>{error}</ErrorText>
-            <Button title={tc("save")} busy={busy} onPress={save} />
-          </>
-        }
-      >
+      <FormHeader title={t("title")} label={tc("save")} busy={busy} onPress={save} error={error} />
+      <Sheet>
         <ClayHero title={t("title")} body={ts("addBody")} icon="person" tone="sage" artwork={<PhotoEditor />} />
         {user && <PhotoSharing key={user.sub} sub={user.sub} picture={user.picture} />}
         <PersonForm value={value} onChange={(next) => { latest.current = next; setValue(next); }} self />

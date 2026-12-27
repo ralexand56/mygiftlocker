@@ -3,13 +3,13 @@
  * favorites, address). Nothing is sent to them; invite them later to fill in the rest.
  */
 import { newId, pastelFor, type Person } from "@mgl/core";
-import { Stack, router } from "expo-router";
+import { router } from "expo-router";
 import { useState, type ComponentProps } from "react";
 import { Pressable, Text, View } from "react-native";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
-import { Sheet } from "@/components/Sheet";
+import { FormHeader, Sheet } from "@/components/Sheet";
 import { ClayFace } from "@/components/ClayArt";
-import { Button, ClayHero, ErrorText, Icon, styles, tap } from "@/components/ui";
+import { ClayHero, Icon, styles, tap } from "@/components/ui";
 import { useUser } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useDiscardGuard } from "@/lib/discard";
@@ -57,17 +57,8 @@ export default function NewPersonScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: t("title") }} />
-      <Sheet
-        footer={
-          kind ? (
-            <>
-              <ErrorText>{error}</ErrorText>
-              <Button title={busy ? t("saving") : t("save")} busy={busy} onPress={save} />
-            </>
-          ) : undefined
-        }
-      >
+      <FormHeader title={t("title")} label={kind ? t("action") : undefined} busy={busy} onPress={save} error={error} />
+      <Sheet>
         <ClayHero title={t("title")} body={t("lede")} icon="person.badge.plus" tone="aqua" />
         <Pressable onPress={() => router.replace("/invite")}>
           <Text style={[styles.strong, { color: colors.plum, fontSize: 14, textDecorationLine: "underline", marginBottom: 16 }]}>{t("orInvite")}</Text>
