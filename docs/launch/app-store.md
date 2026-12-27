@@ -63,7 +63,7 @@ Data linked to the user, not used for tracking. Purpose for all: App Functionali
 No tracking, no third-party advertising, no analytics SDK.
 
 ## Screenshots
-`docs/launch/app-store/` — iPhone 6.9" (1320×2868) and iPad 13" (2064×2752), demo data only.
+`docs/launch/app-store/` — iPhone 6.9" (1320×2868) and iPad 13" (2064×2752), demo data only (clay design, retaken 2026-12-26 from a Release simulator build with `amplify_outputs.json` set to `{}`). App Store Connect scales the 6.9" set down for smaller iPhones.
 
 ## Status
 - 2026-11-27: version 1.0, build 1.0.0 (1) submitted for review. Free; 174 countries (China mainland removed: no ICP filing).
