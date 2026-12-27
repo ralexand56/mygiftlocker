@@ -54,7 +54,7 @@
         "expo-notifications",
         {
           "icon": "./assets/android-icon-monochrome.png",
-          "color": "#E9779F",
+          "color": "#486952",
           "enableRemoteNotifications": false
         }
       ],
