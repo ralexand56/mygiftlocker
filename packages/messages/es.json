@@ -307,6 +307,7 @@
     "anytime": "Puedes cambiar esto o desconectarte cuando quieras."
   },
   "inviteBuilder": {
+    "action": "Invitar",
     "failed": "No se pudo crear la invitación",
     "title": "Invitar a alguien",
     "lede": "Llenará un formulario rápido y divertido, y sus datos llegarán a tu casillero.",
@@ -1057,6 +1058,7 @@
     "done": "Tu cuenta se eliminó."
   },
   "addPerson": {
+    "action": "Agregar",
     "button": "Agregar a alguien tú mismo",
     "title": "Agrega a alguien a tu casillero",
     "lede": "Completa lo que sepas ahora. Puedes agregar más después o enviarle una invitación para que complete el resto.",

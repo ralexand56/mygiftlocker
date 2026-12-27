@@ -1,10 +1,10 @@
 import { type Person } from "@mgl/core";
-import { Stack, router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
 import { PersonForm, cleanForm, type FormValue } from "@/components/PersonForm";
-import { Sheet } from "@/components/Sheet";
-import { Button, ClayHero, ErrorText, styles } from "@/components/ui";
+import { FormHeader, Sheet } from "@/components/Sheet";
+import { ClayHero, styles } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useDiscardGuard } from "@/lib/discard";
 import { savePerson, usePerson } from "@/lib/store";
@@ -15,12 +15,7 @@ export default function EditPersonScreen() {
   const p = usePerson(id);
   const t = useT("editPerson");
   if (!p) return <Text style={[styles.body, { padding: 24 }]}>{t("notFound")}</Text>;
-  return (
-    <>
-      <Stack.Screen options={{ title: p.name }} />
-      <Editor person={p} />
-    </>
-  );
+  return <Editor person={p} />;
 }
 
 function Editor({ person: p }: { person: Person }) {
@@ -64,16 +59,12 @@ function Editor({ person: p }: { person: Person }) {
     }
   };
   return (
-    <Sheet
-      footer={
-        <>
-          <ErrorText>{error}</ErrorText>
-          <Button title={tc("save")} busy={busy} onPress={save} />
-        </>
-      }
-    >
-      <ClayHero title={p.name} body={live ? t("live", { name: p.name }) : undefined} icon="pencil" tone="sage" />
-      <PersonForm value={value} onChange={setValue} />
-    </Sheet>
+    <>
+      <FormHeader title={p.name} label={tc("save")} busy={busy} onPress={save} error={error} />
+      <Sheet>
+        <ClayHero title={p.name} body={live ? t("live", { name: p.name }) : undefined} icon="pencil" tone="sage" />
+        <PersonForm value={value} onChange={setValue} />
+      </Sheet>
+    </>
   );
 }

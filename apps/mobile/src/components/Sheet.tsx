@@ -1,19 +1,51 @@
-import { type ComponentRef, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Stack } from "expo-router";
+import { type ComponentRef, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Keyboard, Platform, ScrollView, View, type KeyboardEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button, ErrorText } from "./ui";
 import { ClayFace } from "./ClayArt";
 import { colors, shadow } from "@/lib/theme";
 
-/**
- * Body of a modal screen: a scrolling form with a footer bar (Save) that stays above the keyboard.
- * Modals are presented outside the root view, so they apply the side insets themselves (the folded
- * iPhone Duo's camera strip on the right edge).
- *
- * KeyboardAvoidingView measures itself inside the sheet but the keyboard in screen coordinates, so in
- * an iOS sheet it lifts too little and Save ends up under the keyboard (worst on the Duo's short
- * screens). Here the sheet's real position on screen is measured and it's lifted by exactly the
- * part the keyboard covers.
- */
+/** Native header actions stay reachable even when the keyboard covers a modal. */
+export function FormHeader({ title, label, onPress, busy, disabled, error }: {
+  title: string;
+  label?: string;
+  onPress: () => void;
+  busy: boolean;
+  disabled?: boolean;
+  error: string | null;
+}) {
+  const insets = useSafeAreaInsets();
+  // Keep native toolbar items stable while typing, but submit the latest form values.
+  const submit = useRef(onPress);
+  useLayoutEffect(() => { submit.current = onPress; }, [onPress]);
+  const options = useMemo(() => {
+    const action = label ? (
+      <Button small title={label} busy={busy} disabled={disabled} onPress={() => submit.current()} />
+    ) : null;
+    return {
+      title,
+      headerTitleAlign: "center" as const,
+      headerRight: () => action,
+      // Match Cancel on iOS without adding a second glass pill around the clay button.
+      unstable_headerRightItems: () => action
+        ? [{ type: "custom" as const, element: action, hidesSharedBackground: true }]
+        : [],
+    };
+  }, [title, label, busy, disabled]);
+  return (
+    <>
+      <Stack.Screen options={options} />
+      {error && (
+        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ paddingLeft: insets.left + 16, paddingRight: insets.right + 16, paddingBottom: 8, backgroundColor: colors.cream }}>
+          <ErrorText>{error}</ErrorText>
+        </View>
+      )}
+    </>
+  );
+}
+
+/** Scrollable modal body. Keep fields and optional import controls above the keyboard. */
 export function Sheet({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const insets = useSafeAreaInsets();
   const { ref, height, measure } = useKeyboardOverlap();
@@ -29,7 +61,7 @@ export function Sheet({ children, footer }: { children: ReactNode; footer?: Reac
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 12, maxWidth: 640, width: "100%", alignSelf: "center" }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 24 + (footer || height ? 0 : insets.bottom), gap: 12, maxWidth: 640, width: "100%", alignSelf: "center" }}
       >
         {children}
       </ScrollView>

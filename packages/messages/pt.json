@@ -307,6 +307,7 @@
     "anytime": "Você pode mudar isso ou se desconectar quando quiser."
   },
   "inviteBuilder": {
+    "action": "Convidar",
     "failed": "Não foi possível criar o convite",
     "title": "Convidar alguém",
     "lede": "A pessoa preenche um formulário rápido e divertido, e os dados dela chegam ao seu armário.",
@@ -1057,6 +1058,7 @@
     "done": "Sua conta foi excluída."
   },
   "addPerson": {
+    "action": "Adicionar",
     "button": "Adicionar alguém você mesmo",
     "title": "Adicione alguém ao seu armário",
     "lede": "Preencha o que você sabe agora. Dá para completar depois ou enviar um convite para a pessoa preencher o resto.",
