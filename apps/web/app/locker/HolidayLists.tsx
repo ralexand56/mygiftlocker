@@ -4,7 +4,7 @@ import { HOLIDAYS, holidayName, nextHoliday, type HolidayId, type Person } from 
 import { AnimatePresence, motion } from "motion/react";
 import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Avatar } from "@/components/ui";
+import { LockerAvatar } from "@/components/ProfilePhoto";
 import { useTranslations } from "next-intl";
 import { useIntlTag, useTr } from "@/lib/i18n";
 
@@ -97,7 +97,7 @@ export function HolidayLists({ open, people, onClose, onSave }: { open: boolean;
                       <tr key={p.id} className="bg-white/80">
                         <td className="rounded-l-2xl py-2 pr-2 pl-3">
                           <span className="flex items-center gap-2.5">
-                            <Avatar name={p.name} color={p.color} size={32} />
+                            <LockerAvatar person={p} size={32} />
                             <span className="truncate font-bold">{p.name}</span>
                           </span>
                         </td>

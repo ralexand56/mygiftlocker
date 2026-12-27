@@ -4,7 +4,7 @@
  *
  * Exchanges are still demo data here; Secret Santa moves to the backend in a later phase.
  */
-import { askSections, newId, DEMO_EXCHANGES, DEMO_ME, DEMO_PEOPLE, cleanGiftIdeas, decodeInvite, encodeInvite, type AffiliateConfig, type GiftIdea, type Locale, type Exchange, type InvitePayload, type Person, type PublicInvite, type WishItem } from "@mgl/core";
+import { lockerAvatarPath, askSections, newId, DEMO_EXCHANGES, DEMO_ME, DEMO_PEOPLE, cleanGiftIdeas, decodeInvite, encodeInvite, type AffiliateConfig, type GiftIdea, type Locale, type Exchange, type InvitePayload, type Person, type PublicInvite, type WishItem } from "@mgl/core";
 import {
   addLockerPerson,
   addPersonPhoto,
@@ -104,6 +104,7 @@ export async function addPerson(ownerSub: string | undefined, p: Person): Promis
 export async function removePerson(p: Person): Promise<void> {
   if (backendEnabled) {
     const { remove } = await import("aws-amplify/storage");
+    if (p.kind === "adult" && p.linked) await remove({ path: lockerAvatarPath(p.id) }).catch(() => {});
     await removeLockerPerson(p, (path) => remove({ path }));
   }
   setState({ people: (state.people ?? []).filter((x) => x.id !== p.id) });

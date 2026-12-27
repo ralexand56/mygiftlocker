@@ -3,7 +3,7 @@
  * Google through Cognito's hosted page, which returns to mygiftlocker://auth. Demo mode simulates it.
  * Mirrors apps/web/lib/auth.ts.
  */
-import { avatarPath } from "@mgl/core";
+import { avatarPath, lockerAvatarPath } from "@mgl/core";
 import { setMyLocale } from "@mgl/data";
 import { useEffect, useSyncExternalStore } from "react";
 import { backendEnabled, photosEnabled } from "./amplify";
@@ -66,13 +66,13 @@ function imageDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-async function readAvatar() {
+export async function readAvatar(cardId?: string) {
   const { downloadData } = await import("aws-amplify/storage");
-  const { body } = await downloadData({ path: avatarPath }).result;
+  const { body } = await downloadData({ path: cardId ? lockerAvatarPath(cardId) : avatarPath }).result;
   return imageDataUrl(await body.blob());
 }
 
-export async function changeAvatar(sub: string) {
+export async function changeAvatar(sub: string, cardId?: string) {
   const picker = await import("expo-image-picker");
   const result = await picker.launchImageLibraryAsync({
     mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 1,
@@ -92,7 +92,7 @@ export async function changeAvatar(sub: string) {
   const task = uploadData({
     path: ({ identityId }) => {
       if (user?.sub !== sub) throw new Error("Account changed");
-      return avatarPath({ identityId });
+      return (cardId ? lockerAvatarPath(cardId) : avatarPath)({ identityId });
     },
     data, options: { contentType: "image/jpeg", cacheControl: "private, no-store" },
   });
@@ -100,6 +100,7 @@ export async function changeAvatar(sub: string) {
   try {
     await task.result;
     if (user?.sub === sub) {
+      if (cardId) return "data:image/jpeg;base64," + photo.base64;
       ++revision;
       set({ ...user, picture: "data:image/jpeg;base64," + photo.base64 });
     }

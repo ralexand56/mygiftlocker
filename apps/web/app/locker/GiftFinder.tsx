@@ -6,7 +6,7 @@ import { ArrowUp, ExternalLink, RotateCcw, Sparkles, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/Logo";
-import { Avatar } from "@/components/ui";
+import { LockerAvatar } from "@/components/ProfilePhoto";
 import { GiftRunError, findGifts, giftAffiliate, type GiftError } from "@/lib/gifts";
 
 const EMOJI: Record<GiftCategory, string> = {
@@ -129,7 +129,7 @@ export function GiftFinder({
           <header className="relative flex shrink-0 items-center gap-4 overflow-hidden px-6 pt-6 pb-4 sm:px-8">
             <div className="absolute inset-0 -z-0" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${p.color}, transparent 60%)` }} />
             <div className="relative">
-              <Avatar name={p.name} color="#fffaf6" size={52} />
+              <LockerAvatar person={p} size={52} />
             </div>
             <div className="relative min-w-0 flex-1">
               <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-rose uppercase">

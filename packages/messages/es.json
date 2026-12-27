@@ -895,6 +895,19 @@
       "3": "Eligiendo ideas que te encantarán…"
     }
   },
+  "portraits": {
+    "private": "Foto privada del casillero",
+    "hint": "Solo tú ves esta foto. Sustituye la foto compartida en tu casillero hasta que la quites.",
+    "choose": "Elegir foto",
+    "remove": "Quitar foto privada",
+    "error": "No se pudo acceder a la foto. Inténtalo de nuevo.",
+    "title": "Compartir foto de perfil",
+    "explain": "Comparte una copia de tu foto actual con quien elijas. Los cambios son inmediatos. Las fotos nuevas serán privadas hasta que las compartas.",
+    "upload": "Añade una foto en Mi perfil para compartirla.",
+    "share": "Compartir foto",
+    "update": "Actualizar foto compartida",
+    "stop": "Dejar de compartir la foto"
+  },
   "photos": {
     "title": "Fotos de {name}",
     "alt": "Foto de {name}",
