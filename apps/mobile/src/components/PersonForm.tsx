@@ -78,11 +78,9 @@ export function PersonForm({ value, onChange, self }: { value: FormValue; onChan
         <FavoritesEditor value={value.favorites ?? {}} onChange={(f) => set("favorites", f)} self={self} />
       </Section>
 
-      {value.kind !== "child" && (
-        <Section icon="shippingbox" title={td("shipTo")}>
-          <AddressEditor value={value.address} onChange={(a) => set("address", a)} />
-        </Section>
-      )}
+      <Section icon="shippingbox" title={td("shipTo")}>
+        <AddressEditor value={value.address} onChange={(a) => set("address", a)} />
+      </Section>
     </View>
   );
 }
@@ -272,10 +270,8 @@ export function AddressEditor({ value, onChange }: { value?: Address; onChange: 
   const a: Address = value ?? { line1: "", city: "", region: "", postalCode: "", country: "US" };
   const fmt = addressFormat(a.country);
   const labels = addressLabels(a.country, tr);
-  const set = (patch: Partial<Address>) => {
-    const next = { ...a, ...patch };
-    onChange(next.line1 || next.city || next.postalCode ? next : undefined);
-  };
+  // Keep country and region when entered first. Save handlers omit empty addresses.
+  const set = (patch: Partial<Address>) => onChange({ ...a, ...patch });
   const [showAll, setShowAll] = useState(!PRIORITY_COUNTRIES.includes(a.country as (typeof PRIORITY_COUNTRIES)[number]));
   return (
     <View>
