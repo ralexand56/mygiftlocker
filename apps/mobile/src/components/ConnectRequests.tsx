@@ -40,7 +40,7 @@ export function ConnectRequests({ sub }: { sub: string | undefined }) {
             entering={FadeInDown.springify().damping(18)}
             exiting={FadeOut}
             layout={LinearTransition}
-            style={[{ backgroundColor: colors.surface, borderRadius: 24, borderCurve: "continuous", padding: 16, gap: 10 }, shadow, { shadowOpacity: 0.16 }]}
+            style={[{ backgroundColor: colors.surface, borderRadius: 24, borderCurve: "continuous", padding: 16, gap: 10 }, shadow]}
           >
             <ClayFace radius={24} depth={5} />
             <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>

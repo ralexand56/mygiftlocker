@@ -6,7 +6,7 @@ import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { Fragment, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextStyle, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, useReducedMotion, withSpring } from "react-native-reanimated";
-import { clayEdge, colors, fonts, shadow, springs } from "@/lib/theme";
+import { avatarShadow, clayEdge, colors, controlShadow, fonts, primaryShadow, recessed, shadow, springs } from "@/lib/theme";
 
 import { ClayFace, type ClayTone } from "./ClayArt";
 
@@ -55,7 +55,7 @@ export function Button({
           tap();
           onPress();
         }}
-        style={[styles.btn, small && styles.btnSmall, { backgroundColor: bg }, variant !== "ghost" && [shadow, clayEdge]]}
+        style={[styles.btn, small && styles.btnSmall, { backgroundColor: bg }, variant !== "ghost" && [variant === "soft" || variant === "danger" ? controlShadow : primaryShadow, clayEdge]]}
       >
         {variant !== "ghost" && <ClayFace tone={variant === "soft" ? "porcelain" : variant === "gradient" ? "teal" : variant === "danger" ? "danger" : "primary"} radius={999} depth={3} />}
         {busy ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={small ? 14 : 16} color={fg} /> : null}
@@ -107,7 +107,7 @@ export function Chip({ label, active, onPress, swatch }: { label: string; active
         onPress();
       }}
     >
-      <Animated.View style={[styles.chip, style, swatch ? { flexDirection: "row", alignItems: "center", gap: 7 } : null]}>
+      <Animated.View style={[styles.chip, active ? primaryShadow : controlShadow, style, swatch ? { flexDirection: "row", alignItems: "center", gap: 7 } : null]}>
         <ClayFace tone={active ? "primary" : "porcelain"} radius={999} depth={3} />
         {swatch && <Swatch color={swatch} size={16} ring={active} />}
         <Text style={[styles.chipText, { color: active ? colors.white : colors.ink }]}>{label}</Text>
@@ -147,7 +147,7 @@ export function Card({ children, style, tone }: { children: ReactNode; style?: V
 export function ClayIcon({ name, tone = "mint", size = 46, color = colors.ink }: { name: SymbolViewProps["name"]; tone?: ClayTone; size?: number; color?: string }) {
   const radius = Math.round(size * 0.36);
   return (
-    <View style={[{ width: size, height: size, borderRadius: radius, borderCurve: "continuous", backgroundColor: toneColors[tone], alignItems: "center", justifyContent: "center" }, shadow, { shadowOpacity: 0.12, shadowRadius: 5, shadowOffset: { width: 1, height: 3 }, elevation: 2 }]}>
+    <View style={[{ width: size, height: size, borderRadius: radius, borderCurve: "continuous", backgroundColor: toneColors[tone], alignItems: "center", justifyContent: "center" }, controlShadow]}>
       <ClayFace tone={tone} radius={radius} depth={3} />
       <Icon name={name} size={Math.round(size * 0.45)} color={color} />
     </View>
@@ -198,7 +198,7 @@ export function ClayHero({ title, body, icon, artwork, tone = "aqua", children }
 
 export function Avatar({ name, color, size = 48 }: { name: string; color: string; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, ...avatarShadow, alignItems: "center", justifyContent: "center" }}>
       <Text style={{ fontFamily: fonts.display, fontSize: size * 0.38, color: colors.ink }}>{initials(name)}</Text>
     </View>
   );
@@ -206,7 +206,7 @@ export function Avatar({ name, color, size = 48 }: { name: string; color: string
 
 export function Tag({ bg, children }: { bg: string; children: ReactNode }) {
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+    <View style={{ backgroundColor: bg, ...controlShadow, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
       <Text style={{ fontFamily: fonts.black, fontSize: 12, color: colors.inkSoft }}>{children}</Text>
     </View>
   );
@@ -269,11 +269,10 @@ export const styles = StyleSheet.create({
   btnSmall: { paddingHorizontal: 14, paddingVertical: 9 },
   btnText: { fontFamily: fonts.black, fontSize: 16, flexShrink: 1, textAlign: "center" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 999, borderCurve: "continuous", paddingHorizontal: 14, paddingVertical: 10, minWidth: 48, alignItems: "center", ...clayEdge, ...shadow, shadowOpacity: 0.14, shadowRadius: 5, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  chip: { borderRadius: 999, borderCurve: "continuous", paddingHorizontal: 14, paddingVertical: 10, minWidth: 48, alignItems: "center", ...clayEdge },
   chipText: { fontFamily: fonts.black, fontSize: 15 },
-  // Solid (not translucent) so iOS can compute the shadow path cheaply.
   card: { backgroundColor: colors.surface, borderRadius: 24, borderCurve: "continuous", padding: 18, ...clayEdge },
-  tile: { backgroundColor: colors.surface, borderRadius: 20, borderCurve: "continuous", padding: 14, ...clayEdge, ...shadow, shadowOpacity: 0.18 },
+  tile: { backgroundColor: colors.surface, borderRadius: 20, borderCurve: "continuous", padding: 14, ...clayEdge, ...controlShadow },
   eyebrow: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
   h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, color: colors.ink },
   h2: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
@@ -281,5 +280,5 @@ export const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 16, color: colors.inkSoft, lineHeight: 22 },
   strong: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
   label: { fontFamily: fonts.bold, fontSize: 13, color: colors.inkSoft, marginBottom: 8, marginTop: 16 },
-  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: "#E6D8C6", borderTopColor: "#D6C3AD", borderBottomColor: "#F2E5D5", borderRadius: 19, borderCurve: "continuous", paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
+  input: { ...recessed, backgroundColor: "#FFFAF2", borderRadius: 19, borderCurve: "continuous", paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
 });

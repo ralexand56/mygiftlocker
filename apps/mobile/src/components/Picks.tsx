@@ -17,7 +17,7 @@ import { ClayFace } from "./ClayArt";
 import { Icon, tap } from "@/components/ui";
 import { useT, useTr } from "@/lib/i18n";
 import { openPick, usePickImage, usePicks, usePicksName } from "@/lib/picks";
-import { colors, fonts, shadow } from "@/lib/theme";
+import { colors, controlShadow, fonts, primaryShadow, shadow } from "@/lib/theme";
 
 const TUCK_KEY = "mgl:picksShelf";
 
@@ -53,7 +53,7 @@ function PriceChip({ pick }: { pick: GiftPick }) {
   const price = formatPickPrice(pick, locale);
   if (!price) return null;
   return (
-    <View style={{ backgroundColor: colors.surface, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 }}>
+    <View style={{ backgroundColor: colors.surface, ...controlShadow, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 }}>
       <ClayFace radius={999} depth={2} />
       <Text style={{ fontFamily: fonts.black, fontSize: 13, color: colors.ink }}>{price}</Text>
     </View>
@@ -137,7 +137,7 @@ export function PicksPeek({ bottom, inline = false }: { bottom: number; inline?:
           accessibilityRole="button"
           accessibilityLabel={t("open")}
           onPress={() => tuck(false)}
-          style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.plum, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 }}
+          style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.plum, ...primaryShadow, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 }}
         >
           <ClayFace tone="teal" radius={999} depth={3} />
           <Icon name="sparkles" size={15} color={colors.white} />
@@ -148,7 +148,7 @@ export function PicksPeek({ bottom, inline = false }: { bottom: number; inline?:
 
   return (
     <Animated.View entering={FadeInDown.duration(350).reduceMotion(ReduceMotion.System)} exiting={FadeOutDown.duration(250).reduceMotion(ReduceMotion.System)} style={inline ? { marginHorizontal: 12, marginBottom: 10, alignItems: "center" } : { position: "absolute", left: 12, right: 12, bottom, alignItems: "center" }}>
-      <View style={{ width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.plum, borderRadius: 26, borderCurve: "continuous", padding: 8, paddingRight: 8, ...shadow }}>
+      <View style={{ width: "100%", maxWidth: 560, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.plum, borderRadius: 26, borderCurve: "continuous", padding: 8, paddingRight: 8, ...primaryShadow }}>
         <ClayFace tone="teal" radius={26} depth={4} />
         <Pressable
           accessibilityRole="button"
@@ -171,7 +171,7 @@ export function PicksPeek({ bottom, inline = false }: { bottom: number; inline?:
               {current.title}
             </Animated.Text>
           </View>
-          <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" }}>
+          <View style={{ ...controlShadow, width: 38, height: 38, borderRadius: 19, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" }}>
             <ClayFace radius={19} depth={3} />
             <Icon name="chevron.up" size={15} />
           </View>

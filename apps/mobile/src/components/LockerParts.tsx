@@ -47,7 +47,7 @@ export function PersonCard({ person: p, onOpen, compact, selected }: { person: P
         tap();
         onOpen();
       }}
-      style={({ pressed }) => [{ flex: 1, backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 25, borderCurve: "continuous", borderWidth: selected ? 1 : 0, borderColor: "rgba(72,105,82,0.55)" }, shadow, { shadowOpacity: 0.21 }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+      style={({ pressed }) => [{ flex: 1, backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 25, borderCurve: "continuous", borderWidth: selected ? 1 : 0, borderColor: "rgba(72,105,82,0.55)" }, shadow, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
     >
       <View style={{ flex: 1, borderRadius: selected ? 24 : 25, borderCurve: "continuous", overflow: "hidden", padding: compact ? 10 : 12, gap: compact ? 1 : 2 }}>
         <ClayFace tone={selected ? "mint" : "porcelain"} radius={selected ? 24 : 25} />
@@ -126,7 +126,6 @@ export function PersonRow({ person: p, selected, onOpen, compact }: { person: Pe
       style={({ pressed }) => [
         { backgroundColor: selected ? colors.mint : colors.surface, borderRadius: 25, borderCurve: "continuous", borderWidth: selected ? 1 : 0, borderColor: "rgba(72,105,82,0.55)" },
         shadow,
-        { shadowOpacity: 0.21 },
         pressed && { opacity: 0.85 },
       ]}
     >
@@ -250,7 +249,7 @@ export function LockerCalendar({ people, onOpen }: { people: Person[]; onOpen: (
   const monthName = first.toLocaleDateString(tag, { month: "long", year: "numeric" });
 
   return (
-    <View style={[{ backgroundColor: colors.surface, ...clayEdge, borderRadius: 28, borderCurve: "continuous", padding: 16 }, shadow, { shadowOpacity: 0.16 }]}>
+    <View style={[{ backgroundColor: colors.surface, ...clayEdge, borderRadius: 28, borderCurve: "continuous", padding: 16 }, shadow]}>
       <ClayFace radius={28} depth={5} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Icon name="calendar" size={18} color={colors.rose} />

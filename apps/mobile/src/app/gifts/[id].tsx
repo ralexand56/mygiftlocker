@@ -16,7 +16,7 @@ import { useUser } from "@/lib/auth";
 import { useLocale, useT } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
 import { giftAffiliate, runGiftIdeas, useLocker } from "@/lib/store";
-import { clayEdge, colors, fonts, shadow } from "@/lib/theme";
+import { clayEdge, colors, controlShadow, fonts, shadow } from "@/lib/theme";
 import { ClayFace, ClayShapes } from "@/components/ClayArt";
 import { BusyMark } from "@/components/LogoMark";
 
@@ -187,11 +187,13 @@ function IdeaCard({ idea, price, onHide, horizontal }: { idea: GiftIdea; price: 
       <View style={{ flex: 1, minWidth: 0, padding: 13, gap: 6 }}>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Text style={[styles.h3, { flex: 1 }]}>{idea.title}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={t("notThis", { title: idea.title })} hitSlop={8} onPress={onHide} style={[clayEdge, { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("notThis", { title: idea.title })} hitSlop={8} onPress={onHide} style={[controlShadow, clayEdge, { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }]}>
+            <ClayFace radius={16} depth={3} />
             <Icon name="xmark" size={14} color={colors.inkSoft} />
           </Pressable>
         </View>
-        <View style={[clayEdge, { alignSelf: "flex-start", backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }]}>
+        <View style={[controlShadow, clayEdge, { alignSelf: "flex-start", backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 }]}>
+          <ClayFace radius={999} depth={3} />
           <Text style={{ fontFamily: fonts.black, fontSize: 13, color: colors.ink }}>{price} · {store}</Text>
         </View>
         {!!idea.why && <Text style={[styles.body, { fontSize: 14 }]}>{idea.why}</Text>}
