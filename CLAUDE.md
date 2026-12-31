@@ -77,6 +77,13 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
   `planPhoneReminders` in `@mgl/core` uses the email lead times; `lib/reminders.ts` replaces the whole plan whenever the
   locker loads or changes (max 60: iOS allows 64). On/off is per phone. They show on locked screens: never add sizes,
   wishes or notes to them.
+- **Gallery** (`@mgl/core` gallery.ts): links saved from the web as a picture board. Stored in `gallery` on SelfProfile
+  (and on Profile cards, synced), never inside `favorites`, so profile forms can't wipe it. Each item is `me` or
+  `people`; `syncedFields` copies only `people` items, under the "favorites" share. Edited in the app (`app/gallery.tsx`);
+  the website shows shared galleries on person cards. Page details come from the `linkPreview` query
+  (exchange-api `linkPreview.ts`): it fetches public addresses only (DNS checked at connect time), so keep that check.
+  Never show Amazon's images (`cleanGalleryImage` drops them). Next: the share-sheet entry (native, needs a store build)
+  and "Anyone with the link" (needs report/remove for App Store rule 1.2).
 - **Connect by email**: `sendConnectRequest` emails a connect link (SES, capped 20/day per sender via `SendUsage`) and
   stores `toEmail` on the Invite; `myConnectRequests` lists pending ones for the caller's Cognito email (in-app inbox);
   `declineConnectRequest` sets status `declined`. Never reveal whether an address has an account.

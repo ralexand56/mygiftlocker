@@ -6,6 +6,7 @@
  * mode the link carries the whole invite (encoded) and answers stay in this browser.
  */
 import {
+  cleanGallery,
   lockerAvatarPath,
   MAX_PERSON_PHOTOS,
   cleanGiftIdeas,
@@ -119,6 +120,7 @@ export async function listLockerPeople(): Promise<Person[]> {
     payments: cleanPayments(parseJson(p.payments ?? "null")),
     photos: p.photos?.filter((x): x is string => !!x),
     giftIdeas: savedIdeas(p.giftIdeas),
+    gallery: cleanGallery(parseJson(p.gallery ?? "null")),
     updatedAt: p.updatedAt,
   }));
 }

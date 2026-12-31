@@ -1163,5 +1163,38 @@
   },
   "appStore": {
     "alt": "Télécharger dans l’App Store"
+  },
+  "gallery": {
+    "title": "Ma galerie",
+    "button": "Ma galerie",
+    "lede": "Enregistrez ce que vous aimez sur n'importe quelle boutique ou site. Vos proches le verront comme des idées pour vous.",
+    "add": "Ajouter un lien",
+    "linkLabel": "Lien",
+    "linkPlaceholder": "Collez un lien de n'importe quelle boutique ou site",
+    "paste": "Coller",
+    "lookUp": "Voir les détails",
+    "loading": "Recherche des détails…",
+    "titleLabel": "Nom",
+    "noteLabel": "Note (facultatif)",
+    "notePlaceholder": "Taille M, en vert…",
+    "whoSees": "Qui le voit",
+    "me": "Moi seul",
+    "meHint": "Vous seulement",
+    "people": "Mes proches",
+    "peopleHint": "Les personnes avec qui vous êtes connecté",
+    "save": "Enregistrer dans la galerie",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "empty": "Rien d'enregistré pour l'instant. Collez un lien d'une boutique pour commencer votre galerie.",
+    "invalid": "Cela ne ressemble pas à un lien web.",
+    "full": "Votre galerie est pleine ({max} éléments). Retirez-en un pour en ajouter.",
+    "open": "Ouvrir",
+    "remove": "Retirer",
+    "makePrivate": "Moi seul",
+    "makeShared": "Montrer à mes proches",
+    "private": "Moi seul",
+    "theirs": "La galerie de {name}",
+    "theirsBody": "Ce qu'il ou elle a enregistré et adorerait.",
+    "amazonNoPhoto": "Amazon n'autorise pas l'affichage de ses photos ici."
   }
 }

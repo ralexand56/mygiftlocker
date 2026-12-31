@@ -48,6 +48,8 @@ export interface Person {
   /** Occasions the owner has already bought a gift for (see gifts.ts). Owner-only. */
   gifted?: string[];
   favorites?: Favorites;
+  /** Things saved from the web, shown as a picture grid (see gallery.ts). */
+  gallery?: import("./gallery").GalleryItem[];
   /** Set when this card stays in sync with the person's own profile (see connections.ts). */
   linked?: { connectionId: string; syncedAt?: string; ended?: boolean };
   /** Payment apps they can receive money gifts on (see payments.ts). Private unless shared. */

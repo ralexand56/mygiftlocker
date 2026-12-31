@@ -59,6 +59,8 @@ const schema = a
         photos: a.string().array(),
         /** The last gift list ({ ideas, request, at }), so reopening it is free. */
         giftIdeas: a.json(),
+        /** GalleryItem[] from @mgl/core: saved by the owner, or synced (their "people" items only). */
+        gallery: a.json(),
       })
       .authorization((allow) => [allow.ownerDefinedIn("ownerSub").identityClaim("sub"), allow.ownersDefinedIn("guardians").identityClaim("sub")]),
 
@@ -78,6 +80,8 @@ const schema = a
         photos: a.string().array(),
         /** Their last "ideas for me" list. */
         giftIdeas: a.json(),
+        /** GalleryItem[] from @mgl/core. Items marked "me" never leave this row. */
+        gallery: a.json(),
       })
       .identifier(["ownerSub"])
       .authorization((allow) => [allow.ownerDefinedIn("ownerSub").identityClaim("sub")]),
@@ -433,6 +437,14 @@ const schema = a
     endConnection: a
       .mutation()
       .arguments({ connectionId: a.id().required(), both: a.boolean() })
+      .returns(a.json())
+      .authorization((allow) => [allow.authenticated()])
+      .handler(a.handler.function(exchangeApi)),
+
+    /** Title, photo and price of a web page, for saving it to a gallery. Fetches public pages only. */
+    linkPreview: a
+      .query()
+      .arguments({ url: a.string().required() })
       .returns(a.json())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(exchangeApi)),

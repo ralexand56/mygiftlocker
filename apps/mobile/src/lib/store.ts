@@ -4,7 +4,7 @@
  *
  * Exchanges are still demo data here; Secret Santa moves to the backend in a later phase.
  */
-import { lockerAvatarPath, askSections, newId, DEMO_EXCHANGES, DEMO_ME, DEMO_PEOPLE, cleanGiftIdeas, decodeInvite, encodeInvite, type AffiliateConfig, type GiftIdea, type Locale, type Exchange, type InvitePayload, type Person, type PublicInvite, type WishItem } from "@mgl/core";
+import { linkHost, siteFromHost, titleFromLink, lockerAvatarPath, askSections, newId, DEMO_EXCHANGES, DEMO_ME, DEMO_PEOPLE, cleanGiftIdeas, decodeInvite, encodeInvite, type AffiliateConfig, type GalleryItem, type GiftIdea, type LinkPreview, type Locale, type Exchange, type InvitePayload, type Person, type PublicInvite, type WishItem } from "@mgl/core";
 import {
   addLockerPerson,
   addPersonPhoto,
@@ -18,6 +18,8 @@ import {
   listLockerPeople,
   removeLockerPerson,
   saveSelfProfile,
+  saveSelfGallery,
+  fetchLinkPreview,
   updateLockerPerson,
   updateOwnerFields,
   type EditableFields,
@@ -25,6 +27,7 @@ import {
 } from "@mgl/data";
 import { useSyncExternalStore } from "react";
 import { backendEnabled } from "./amplify";
+import { colors } from "./theme";
 
 type Locker = {
   /** undefined while loading. */
@@ -113,6 +116,30 @@ export async function removePerson(p: Person): Promise<void> {
 export async function saveSelf(sub: string, p: Person): Promise<void> {
   if (backendEnabled) await saveSelfProfile(sub, p, state.loadedFor === sub && state.self !== null);
   setState({ self: { ...p, id: "self" } });
+}
+
+/**
+ * Saves your gallery (shown at once, rolled back if the save fails). Creates your profile first
+ * when you don't have one yet, since the gallery lives on it.
+ */
+export async function saveGallery(sub: string | undefined, name: string, gallery: GalleryItem[]): Promise<void> {
+  const before = state.self;
+  const base: Person = before ?? { id: "self", name: name || "Me", kind: "adult", color: colors.lavender, sizes: {}, updatedAt: new Date().toISOString() };
+  setState({ self: { ...base, gallery } });
+  if (!backendEnabled || !sub) return;
+  try {
+    if (!before) await saveSelfProfile(sub, base, false);
+    await saveSelfGallery(sub, gallery);
+  } catch (e) {
+    setState({ self: before });
+    throw e;
+  }
+}
+
+/** A page's title, photo and price; in demo mode, a guess from the link itself. */
+export async function previewLink(url: string): Promise<LinkPreview> {
+  if (backendEnabled) return fetchLinkPreview(url);
+  return { url, title: titleFromLink(url), site: siteFromHost(linkHost(url)) };
 }
 
 // ---- Exchanges (demo until the Secret Santa phase) ----

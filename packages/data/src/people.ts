@@ -8,8 +8,11 @@ import {
   cleanGiftIdeas,
   cleanGifted,
   cleanHolidays,
+  cleanGallery,
   cleanPayments,
   pastelFor,
+  type GalleryItem,
+  type LinkPreview,
   type HolidayId,
   type Locale,
   type Person,
@@ -50,8 +53,15 @@ export async function listLockerPeople(): Promise<Person[]> {
     payments: cleanPayments(parseJson(p.payments ?? "null")),
     photos: p.photos?.filter((x): x is string => !!x),
     giftIdeas: savedIdeas(p.giftIdeas),
+    gallery: galleryOf(p.gallery),
     updatedAt: p.updatedAt,
   }));
+}
+
+/** A stored gallery, checked; undefined when empty. */
+function galleryOf(v: unknown): GalleryItem[] | undefined {
+  const g = cleanGallery(parseJson(v ?? "null"));
+  return g.length ? g : undefined;
 }
 
 export type OwnerFields = { holidays?: HolidayId[]; ownerNote?: string; gifted?: string[]; photos?: string[] };
@@ -135,6 +145,7 @@ export async function getSelfProfile(sub: string): Promise<Person | null> {
     payments: cleanPayments(parseJson(p.payments ?? "null")),
     photos: p.photos?.filter((x): x is string => !!x),
     giftIdeas: savedIdeas(p.giftIdeas),
+    gallery: galleryOf(p.gallery),
     updatedAt: p.updatedAt,
   };
 }
@@ -167,4 +178,19 @@ export async function saveSelfProfile(sub: string, p: Person, knownExisting = fa
 /** Tells the backend which language to email in (reminders, codes). Best effort. */
 export async function setMyLocale(locale: Locale): Promise<void> {
   await api().mutations.setMyLocale({ locale }).catch(() => {});
+}
+
+/**
+ * Saves your gallery on its own (the profile form never touches it), then updates connected
+ * lockers: they get only the items marked for your people. Your profile must exist.
+ */
+export async function saveSelfGallery(sub: string, gallery: GalleryItem[]): Promise<void> {
+  const c = api();
+  unwrap(await c.models.SelfProfile.update({ ownerSub: sub, gallery: JSON.stringify(cleanGallery(gallery)) }, { selectionSet: ["ownerSub"] }));
+  await c.mutations.syncMyProfile().catch(() => {});
+}
+
+/** Title, photo and price of a web page (read by the backend). */
+export async function fetchLinkPreview(url: string): Promise<LinkPreview> {
+  return unwrap<LinkPreview | null>(await api().queries.linkPreview({ url })) ?? { url };
 }

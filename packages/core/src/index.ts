@@ -23,3 +23,4 @@ export * from "./connectEmail";
 export * from "./contacts";
 export * from "./askDetails";
 export * from "./profile";
+export * from "./gallery";

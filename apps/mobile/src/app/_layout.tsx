@@ -71,6 +71,7 @@ export default function RootLayout() {
         <Stack.Screen name="gifts/[id]" options={{ ...cancel, title: t("gifts.eyebrow"), presentation: "modal", animation: reducedMotion ? "none" : "fade_from_bottom" }} />
         <Stack.Screen name="invite" options={{ ...cancel, title: t("inviteBuilder.title"), presentation: "modal" }} />
         <Stack.Screen name="picks" options={{ headerShown: false, presentation: "modal", contentStyle: { backgroundColor: colors.cream } }} />
+        <Stack.Screen name="gallery" options={{ headerShown: false, presentation: "modal", contentStyle: { backgroundColor: colors.cream } }} />
         <Stack.Screen name="connect/[id]" options={{ ...cancel, title: "", presentation: "modal" }} />
         <Stack.Screen name="exchange/index" options={{ title: t("common.giftExchange") }} />
         <Stack.Screen name="exchange/[id]" options={{ title: "" }} />

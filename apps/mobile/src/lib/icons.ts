@@ -6,6 +6,9 @@
 import type { AndroidSymbol } from "expo-symbols";
 
 export const MATERIAL: Record<string, AndroidSymbol> = {
+  "doc.on.clipboard": "content_paste",
+  ellipsis: "more_horiz",
+  "photo.on.rectangle": "photo_library",
   "apple.logo": "phone_iphone",
   "arrow.clockwise": "refresh",
   "arrow.up": "arrow_upward",
