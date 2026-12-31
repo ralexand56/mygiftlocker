@@ -1195,6 +1195,7 @@
     "private": "Solo yo",
     "theirs": "Galería de {name}",
     "theirsBody": "Cosas que ha guardado y le encantarían.",
-    "amazonNoPhoto": "Amazon no permite mostrar sus fotos aquí."
+    "amazonNoPhoto": "Amazon no permite mostrar sus fotos aquí.",
+    "tab": "Galería"
   }
 }

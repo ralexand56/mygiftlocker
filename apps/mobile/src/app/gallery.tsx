@@ -1,49 +1,24 @@
 /**
- * My gallery: things you've saved from the web, as a picture board. Add a link at the top; each
- * item is "Just me" or "My people" (connected lockers see only those). Lives on your own profile.
+ * My gallery as its own screen: for wide layouts (no tab bar there) and the button on your card.
+ * On phones the locker's Gallery tab shows the same thing in place (components/Gallery.tsx).
  */
-import { addToGallery, type GalleryItem, type GalleryVisibility } from "@mgl/core";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ClayFace } from "@/components/ClayArt";
-import { GalleryAdd, GalleryGrid, galleryMenu } from "@/components/Gallery";
-import { ClayHero, ErrorText, Icon, styles, tap } from "@/components/ui";
-import { useUser } from "@/lib/auth";
+import { MyGallery } from "@/components/Gallery";
+import { Icon, tap } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useLayout } from "@/lib/layout";
-import { saveGallery, useLocker } from "@/lib/store";
 import { colors, controlShadow, fonts } from "@/lib/theme";
 
 export default function GalleryScreen() {
   const t = useT("gallery");
   const insets = useSafeAreaInsets();
   const { width } = useLayout();
-  const user = useUser();
-  const { self } = useLocker();
-  const gallery = self?.gallery ?? [];
-  const [error, setError] = useState<string | null>(null);
-  const name = self?.name ?? (user?.hasName ? user.name : "");
   const pad = 20;
   const inner = Math.min(width - insets.left - insets.right, 1100) - pad * 2;
-
-  const save = async (next: GalleryItem[]) => {
-    setError(null);
-    try {
-      await saveGallery(user?.sub, name, next);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  };
-  const menu = (item: GalleryItem) =>
-    galleryMenu(item, t, {
-      setVisibility: (visibility: GalleryVisibility) => void save(gallery.map((g) => (g.id === item.id ? { ...g, visibility } : g))),
-      remove: () => void save(gallery.filter((g) => g.id !== item.id)),
-    });
-  // New items start with whatever they picked last time.
-  const lastVisibility = gallery[0]?.visibility ?? "people";
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
@@ -67,14 +42,7 @@ export default function GalleryScreen() {
                 <Icon name="xmark" size={15} />
               </Pressable>
             </View>
-            <ClayHero title={t("title")} body={t("lede")} icon="photo.on.rectangle" tone="peach" />
-            <GalleryAdd key={lastVisibility} count={gallery.length} initialVisibility={lastVisibility} onSave={(item) => saveGallery(user?.sub, name, addToGallery(gallery, item))} />
-            <ErrorText>{error}</ErrorText>
-            {gallery.length ? (
-              <GalleryGrid items={gallery} width={inner} own onMenu={menu} />
-            ) : (
-              <Text style={[styles.body, { textAlign: "center", paddingVertical: 24 }]}>{t("empty")}</Text>
-            )}
+            <MyGallery width={inner} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -1195,6 +1195,7 @@
     "private": "Just me",
     "theirs": "{name}'s gallery",
     "theirsBody": "Things they've saved and would love.",
-    "amazonNoPhoto": "Amazon doesn't allow its photos to be shown here."
+    "amazonNoPhoto": "Amazon doesn't allow its photos to be shown here.",
+    "tab": "Gallery"
   }
 }
