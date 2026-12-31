@@ -113,7 +113,8 @@ active users, no overage billing). CI prepares eligible merged mobile changes fo
   `cd apps/mobile && npx eas-cli@latest update --channel production --environment production --message "…"`.
   `runtimeVersion` uses the **fingerprint** policy, so an update only reaches builds with the same native code.
 - **Native changes** (packages with native code, permissions, plugins, icons) need a store build on Expo's servers:
-  `cd apps/mobile && npx eas-cli@latest build --platform all --profile production --auto-submit`.
+  `cd apps/mobile && EXPO_NO_CAPABILITY_SYNC=1 npx eas-cli@latest build --platform all --profile production --auto-submit`.
+  The app `version` in app.json must be higher than the last approved one, or Apple turns the upload away (ITMS-90186).
   EAS keeps the build numbers (`appVersionSource: remote`, auto-increment), so don't bump `ios.buildNumber` or
   `android.versionCode` by hand; they're ignored. Nothing goes to store review automatically: submit sends iOS to
   **TestFlight** (internal testers get it without Apple's review) and Android to the Play **internal testing** track
@@ -126,6 +127,10 @@ active users, no overage billing). CI prepares eligible merged mobile changes fo
   the Mac with live outputs; `apps/mobile/scripts/eas-outputs.mjs` fails a build without them. **When a `.gitignore`
   changes, update `.easignore` to match**, and keep every key, password and `.env` rule in it. `EXPO_PUBLIC_AMAZON_TAG`
   / `_SOVRN_KEY` are EAS variables: `scripts/eas-env-sync.sh` uploads them from `.env.local`.
+- **iOS builds and `eas credentials` need `EXPO_NO_CAPABILITY_SYNC=1`**: Apple refuses EAS''s attempt to turn off Sign in with
+  Apple / Associated Domains on `com.mygiftlocker.app` (both left on in the portal; harmless). Capabilities are set by hand
+  in the developer portal: App Groups (`group.com.mygiftlocker.app`) is on for the app and the share extension
+  (`com.mygiftlocker.app.share-extension`). A new capability invalidates the profiles: rerun `eas credentials` (production → All).
 - Credentials live at Expo, added by the owner with `eas credentials` (never by Claude): the Android upload key
   (`~/.mgl-keys/mygiftlockers-upload.jks`), the Play service account `play-upload@my-gift-locker.iam.gserviceaccount.com`
   (key at `~/.mgl-keys/play-upload.json`, release to testing tracks only) and an App Store Connect API key.
