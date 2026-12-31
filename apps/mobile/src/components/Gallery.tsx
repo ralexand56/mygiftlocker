@@ -9,7 +9,7 @@ import { addToGallery, formatPickPrice, isAmazonLink, MAX_GALLERY_ITEMS, normali
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActionSheetIOS, Alert, Linking, Platform, Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown, LinearTransition, ReduceMotion } from "react-native-reanimated";
 import { useLocale, useT } from "@/lib/i18n";
@@ -144,9 +144,9 @@ export function galleryMenu(item: GalleryItem, t: (k: string) => string, actions
 }
 
 /** Paste a link → the backend reads the page → pick who sees it → save. */
-export function GalleryAdd({ count, onSave, onCancel, initialVisibility = "people" }: { count: number; onSave: (item: Omit<GalleryItem, "id" | "addedAt">) => Promise<void>; onCancel?: () => void; initialVisibility?: GalleryVisibility }) {
+export function GalleryAdd({ count, onSave, onCancel, initialVisibility = "people", shared }: { count: number; onSave: (item: Omit<GalleryItem, "id" | "addedAt">) => Promise<void>; onCancel?: () => void; initialVisibility?: GalleryVisibility; shared?: SharedLink }) {
   const t = useT("gallery");
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState(shared?.url ?? "");
   const [preview, setPreview] = useState<LinkPreview | null>(null);
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
@@ -171,6 +171,12 @@ export function GalleryAdd({ count, onSave, onCancel, initialVisibility = "peopl
       setBusy(false);
     }
   };
+  // Shared from another app: look the page up straight away, keeping their app's title as a fallback.
+  useEffect(() => {
+    if (!shared) return;
+    void lookUp(shared.url).then(() => setTitle((x) => x || shared.title || ""));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shared?.url]);
   const paste = async () => {
     tap();
     const text = (await Clipboard.getStringAsync().catch(() => "")).trim();
@@ -278,7 +284,10 @@ export function PersonGallery({ person: p, width }: { person: Person; width: num
  * Your gallery: the hero, "Add a link" and your board. Shown as the locker's Gallery tab on phones
  * and as the /gallery screen (wide layouts, the button on your card). `width` is the content width.
  */
-export function MyGallery({ width }: { width: number }) {
+/** A link shared to the app from another app's share sheet. */
+export type SharedLink = { url: string; title?: string };
+
+export function MyGallery({ width, shared }: { width: number; shared?: SharedLink }) {
   const t = useT("gallery");
   const user = useUser();
   const { self } = useLocker();
@@ -303,7 +312,7 @@ export function MyGallery({ width }: { width: number }) {
   return (
     <View style={{ gap: 14 }}>
       <ClayHero title={t("title")} body={t("lede")} icon="photo.on.rectangle" tone="peach" />
-      <GalleryAdd key={lastVisibility} count={gallery.length} initialVisibility={lastVisibility} onSave={(item) => saveGallery(user?.sub, name, addToGallery(gallery, item))} />
+      <GalleryAdd key={`${lastVisibility} ${shared?.url ?? ""}`} count={gallery.length} initialVisibility={lastVisibility} shared={shared} onSave={(item) => saveGallery(user?.sub, name, addToGallery(gallery, item))} />
       <ErrorText>{error}</ErrorText>
       {gallery.length ? (
         <GalleryGrid items={gallery} width={width} own onMenu={menu} />

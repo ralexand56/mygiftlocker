@@ -241,3 +241,22 @@ export function parseLinkPreview(html: string, url: string): LinkPreview {
   const site = clip(meta.get("og:site_name"), 40) || siteFromHost(linkHost(url));
   return { url, title: title || undefined, image, site, price, currency: price !== undefined ? currency : undefined };
 }
+
+/**
+ * The link to save from something shared to the app (the share sheet): the page's address when the
+ * other app sent one, else the first web address in the shared text (apps like Etsy share
+ * "Look at this! https://…"). Null when there's no web link.
+ */
+export function linkFromShare(webUrl: string | null | undefined, text: string | null | undefined): string | null {
+  for (const raw of [webUrl, ...(text?.match(/https?:\/\/[^\s<>"]+/gi) ?? [])]) {
+    const url = raw?.trim().replace(/[).,!?;:'"\]]+$/, "");
+    if (!url) continue;
+    try {
+      const u = new URL(url);
+      if (u.protocol === "https:" || u.protocol === "http:") return u.toString();
+    } catch {
+      // not a link
+    }
+  }
+  return null;
+}

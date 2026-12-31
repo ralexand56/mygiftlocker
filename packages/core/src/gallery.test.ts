@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addToGallery, cleanGallery, cleanGalleryItem, DEFAULT_SHARES, MAX_GALLERY_ITEMS, parseLinkPreview, sharedGallery, siteFromHost, syncedFields, titleFromLink } from "./index";
+import { addToGallery, linkFromShare, cleanGallery, cleanGalleryItem, DEFAULT_SHARES, MAX_GALLERY_ITEMS, parseLinkPreview, sharedGallery, siteFromHost, syncedFields, titleFromLink } from "./index";
 
 const item = (over: Record<string, unknown> = {}) => ({ id: "g1", url: "https://www.etsy.com/listing/1/blue-linen-shirt", title: "Blue linen shirt", visibility: "people", addedAt: "2026-12-30T10:00:00.000Z", ...over });
 
@@ -56,5 +56,18 @@ describe("gallery", () => {
     expect(plain.title).toBe("Just a page");
     expect(plain.image).toBeUndefined();
     expect(parseLinkPreview(`<meta property="og:image" content="https://m.media-amazon.com/i.jpg">`, "https://www.amazon.com/dp/B0").image).toBeUndefined();
+  });
+});
+
+describe("linkFromShare", () => {
+  it("prefers the page address the other app sent", () => {
+    expect(linkFromShare("https://quince.com/a", "see https://other.com/b")).toBe("https://quince.com/a");
+  });
+  it("finds the link inside shared text and drops trailing punctuation", () => {
+    expect(linkFromShare(null, "Look at this! https://www.etsy.com/listing/123/mug).")).toBe("https://www.etsy.com/listing/123/mug");
+  });
+  it("returns null when nothing shared is a web link", () => {
+    expect(linkFromShare(null, "just some words")).toBeNull();
+    expect(linkFromShare("mailto:a@b.co", null)).toBeNull();
   });
 });

@@ -1,8 +1,9 @@
 /**
- * My gallery as its own screen: for wide layouts (no tab bar there) and the button on your card.
+ * My gallery as its own screen: for wide layouts (no tab bar there), the button on your card, and
+ * links shared to the app from other apps (?add=<link>&title=<their title>).
  * On phones the locker's Gallery tab shows the same thing in place (components/Gallery.tsx).
  */
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,6 +18,8 @@ export default function GalleryScreen() {
   const t = useT("gallery");
   const insets = useSafeAreaInsets();
   const { width } = useLayout();
+  // Opened by the share sheet (components/ShareHandler.tsx) with the shared link.
+  const { add, title } = useLocalSearchParams<{ add?: string; title?: string }>();
   const pad = 20;
   const inner = Math.min(width - insets.left - insets.right, 1100) - pad * 2;
 
@@ -42,7 +45,7 @@ export default function GalleryScreen() {
                 <Icon name="xmark" size={15} />
               </Pressable>
             </View>
-            <MyGallery width={inner} />
+            <MyGallery width={inner} shared={add ? { url: add, title } : undefined} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
