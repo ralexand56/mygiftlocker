@@ -4,6 +4,7 @@
  */
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PicksBody } from "@/components/PicksBody";
@@ -18,10 +19,12 @@ export default function PicksScreen() {
   const t = useT("picks");
   const name = usePicksName();
   const insets = useSafeAreaInsets();
-  const { width } = useLayout();
+  const { width: windowWidth } = useLayout();
+  // A modal sheet on iPad and the unfolded Duo is narrower than the window: size to the sheet itself.
+  const [width, setWidth] = useState(windowWidth);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.cream }}>
+    <View style={{ flex: 1, backgroundColor: colors.cream }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom + 40 }}>
         <View style={{ paddingHorizontal: 20, paddingBottom: 8, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
