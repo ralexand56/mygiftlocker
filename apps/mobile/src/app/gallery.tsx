@@ -5,6 +5,7 @@
  */
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ClayFace } from "@/components/ClayArt";
@@ -17,14 +18,16 @@ import { colors, controlShadow, fonts } from "@/lib/theme";
 export default function GalleryScreen() {
   const t = useT("gallery");
   const insets = useSafeAreaInsets();
-  const { width } = useLayout();
+  const { width: windowWidth } = useLayout();
+  // A modal sheet on iPad and the unfolded Duo is narrower than the window: size to the sheet itself.
+  const [width, setWidth] = useState(windowWidth);
   // Opened by the share sheet (components/ShareHandler.tsx) with the shared link.
   const { add, title } = useLocalSearchParams<{ add?: string; title?: string }>();
   const pad = 20;
   const inner = Math.min(width - insets.left - insets.right, 1100) - pad * 2;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.cream }}>
+    <View style={{ flex: 1, backgroundColor: colors.cream }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 12, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom + 40 }}>
