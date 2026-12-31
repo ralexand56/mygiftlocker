@@ -59,7 +59,21 @@
         }
       ],
       "expo-image",
-      "./plugins/withUploadSigning"
+      "./plugins/withUploadSigning",
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+            "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
+            "NSExtensionActivationSupportsText": true
+          },
+          "iosShareExtensionDisplayName": "My Gift Lockers",
+          "androidIntentFilters": [
+            "text/*"
+          ]
+        }
+      ]
     ],
     "scheme": "mygiftlocker",
     "experiments": {

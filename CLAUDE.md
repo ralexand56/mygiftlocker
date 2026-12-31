@@ -82,8 +82,10 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
   `people`; `syncedFields` copies only `people` items, under the "favorites" share. Edited in the app (`app/gallery.tsx`);
   the website shows shared galleries on person cards. Page details come from the `linkPreview` query
   (exchange-api `linkPreview.ts`): it fetches public addresses only (DNS checked at connect time), so keep that check.
-  Never show Amazon's images (`cleanGalleryImage` drops them). Next: the share-sheet entry (native, needs a store build)
-  and "Anyone with the link" (needs report/remove for App Store rule 1.2).
+  Never show Amazon's images (`cleanGalleryImage` drops them). **Share to the app**: expo-share-intent (iOS share
+  extension `com.mygiftlocker.app.share-extension`, App Group `group.com.mygiftlocker.app`; Android `text/*`). `ShareHandler.tsx`
+  opens `/gallery?add=…`; `app/+native-intent.ts` swallows its `dataUrl=` hand-off link. Next: "Anyone with the link"
+  (needs report/remove for App Store rule 1.2).
 - **Connect by email**: `sendConnectRequest` emails a connect link (SES, capped 20/day per sender via `SendUsage`) and
   stores `toEmail` on the Invite; `myConnectRequests` lists pending ones for the caller's Cognito email (in-app inbox);
   `declineConnectRequest` sets status `declined`. Never reveal whether an address has an account.
