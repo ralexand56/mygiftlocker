@@ -5,19 +5,19 @@
  *  - GalleryAdd: paste a link, check what the backend found, pick who sees it, save.
  *  - PersonGallery: "Ana's gallery" on a person's card (only what they shared with you).
  */
-import { formatPickPrice, isAmazonLink, MAX_GALLERY_ITEMS, normalizeLink, pickGradient, pickShopUrl, type GalleryItem, type GalleryVisibility, type GiftPick, type LinkPreview, type Person } from "@mgl/core";
+import { addToGallery, formatPickPrice, isAmazonLink, MAX_GALLERY_ITEMS, normalizeLink, pickGradient, pickShopUrl, type GalleryItem, type GalleryVisibility, type GiftPick, type LinkPreview, type Person } from "@mgl/core";
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
 import { useState } from "react";
 import { ActionSheetIOS, Alert, Linking, Platform, Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown, LinearTransition, ReduceMotion } from "react-native-reanimated";
 import { useLocale, useT } from "@/lib/i18n";
-import { giftAffiliate, previewLink } from "@/lib/store";
+import { useUser } from "@/lib/auth";
+import { giftAffiliate, previewLink, saveGallery, useLocker } from "@/lib/store";
 import { colors, controlShadow, fonts, shadow } from "@/lib/theme";
 import { ClayFace } from "./ClayArt";
-import { Button, Card, Chip, ErrorText, Field, Icon, Input, SectionTitle, styles, tap } from "./ui";
+import { Button, Card, Chip, ClayHero, ErrorText, Field, Icon, Input, SectionTitle, styles, tap } from "./ui";
 
 const GAP = 12;
 
@@ -274,5 +274,42 @@ export function PersonGallery({ person: p, width }: { person: Person; width: num
   );
 }
 
-/** Opens your gallery screen. */
-export const openGallery = () => router.push("/gallery");
+/**
+ * Your gallery: the hero, "Add a link" and your board. Shown as the locker's Gallery tab on phones
+ * and as the /gallery screen (wide layouts, the button on your card). `width` is the content width.
+ */
+export function MyGallery({ width }: { width: number }) {
+  const t = useT("gallery");
+  const user = useUser();
+  const { self } = useLocker();
+  const gallery = self?.gallery ?? [];
+  const [error, setError] = useState<string | null>(null);
+  const name = self?.name ?? (user?.hasName ? user.name : "");
+  const save = async (next: GalleryItem[]) => {
+    setError(null);
+    try {
+      await saveGallery(user?.sub, name, next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+  const menu = (item: GalleryItem) =>
+    galleryMenu(item, t, {
+      setVisibility: (visibility) => void save(gallery.map((g) => (g.id === item.id ? { ...g, visibility } : g))),
+      remove: () => void save(gallery.filter((g) => g.id !== item.id)),
+    });
+  // New items start with whatever they picked last time.
+  const lastVisibility = gallery[0]?.visibility ?? "people";
+  return (
+    <View style={{ gap: 14 }}>
+      <ClayHero title={t("title")} body={t("lede")} icon="photo.on.rectangle" tone="peach" />
+      <GalleryAdd key={lastVisibility} count={gallery.length} initialVisibility={lastVisibility} onSave={(item) => saveGallery(user?.sub, name, addToGallery(gallery, item))} />
+      <ErrorText>{error}</ErrorText>
+      {gallery.length ? (
+        <GalleryGrid items={gallery} width={width} own onMenu={menu} />
+      ) : (
+        <Text style={[styles.body, { textAlign: "center", paddingVertical: 24 }]}>{t("empty")}</Text>
+      )}
+    </View>
+  );
+}

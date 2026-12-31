@@ -23,6 +23,7 @@ import { clayEdge, colors, controlShadow, fonts, primaryShadow, shadow } from "@
 import { ClayBackdrop, ClayFace, ClayGift, ClayShapes } from "@/components/ClayArt";
 import { LogoMark } from "@/components/LogoMark";
 import { ConnectRequests } from "@/components/ConnectRequests";
+import { MyGallery } from "@/components/Gallery";
 import { PicksPeek } from "@/components/Picks";
 
 const CARD_GAP = 12;
@@ -36,13 +37,17 @@ export default function LockerScreen() {
   const insets = useSafeAreaInsets();
   const layout = useLayout();
   const { split, listWidth, width, canFold, foldX } = layout;
-  const { id: selectedId } = useLocalSearchParams<{ id?: string }>();
+  const { id: selectedId, tab: tabParam } = useLocalSearchParams<{ id?: string; tab?: string }>();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<PeopleSort>("next");
   const [refreshing, setRefreshing] = useState(false);
   const [adding, setAdding] = useState(true);
   const [filtering, setFiltering] = useState(false);
-  const [calendarActive, setCalendarActive] = useState(false);
+  const [tab, setTab] = useState<"locker" | "calendar" | "gallery">("locker");
+  // com.mygiftlocker.app://?tab=gallery opens a tab (links, and later the share sheet).
+  useEffect(() => {
+    if (tabParam === "gallery" || tabParam === "calendar" || tabParam === "locker") setTab(tabParam);
+  }, [tabParam]);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const reducedMotion = useReducedMotion();
 
@@ -229,7 +234,8 @@ export default function LockerScreen() {
 
   // Keep the phone's status bar and navigation dock outside the scrollable region.
   const peekRoom = 84;
-  const showCalendar = calendarActive && people.length > 0;
+  const showCalendar = tab === "calendar" && people.length > 0;
+  const showGallery = tab === "gallery";
   if (!split)
     return (
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom + 8 }}>
@@ -241,14 +247,15 @@ export default function LockerScreen() {
           refreshControl={backendEnabled ? refresh : undefined}
           contentContainerStyle={{ padding: 20, paddingTop: 8, maxWidth: layout.contentMax, width: "100%", alignSelf: "center" }}
         >
-          {showCalendar ? <LockerCalendar people={people} onOpen={open} /> : list}
+          {showGallery ? <MyGallery width={Math.min(width, layout.contentMax) - 40} /> : showCalendar ? <LockerCalendar people={people} onOpen={open} /> : list}
         </ScrollView>
         <PicksPeek inline bottom={0} />
         <View style={[shadow, clayEdge, { marginHorizontal: 12, borderRadius: 25, borderCurve: "continuous", padding: 6, backgroundColor: colors.surface, flexDirection: "row", justifyContent: "space-between" }]}>
           <ClayFace radius={25} depth={4} />
-          <NavItem icon="gift" label={tr("common.myLocker")} active={!showCalendar} onPress={() => { setCalendarActive(false); scroll.current?.scrollTo({ y: 0, animated: !reducedMotion }); }} />
-          <NavItem icon="calendar" label={tr("calendar.title")} active={showCalendar} disabled={!people.length} onPress={() => { setCalendarActive(true); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
+          <NavItem icon="gift" label={tr("common.myLocker")} active={!showCalendar && !showGallery} onPress={() => { setTab("locker"); scroll.current?.scrollTo({ y: 0, animated: !reducedMotion }); }} />
+          <NavItem icon="calendar" label={tr("calendar.title")} active={showCalendar} disabled={!people.length} onPress={() => { setTab("calendar"); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
           <NavItem icon="heart" label={tr("picks.tab")} onPress={() => router.push("/picks")} />
+          <NavItem icon="photo.on.rectangle" label={tr("gallery.tab")} active={showGallery} onPress={() => { setTab("gallery"); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
           <NavItem icon="person" label={tr("locker.self.title")} onPress={() => router.push("/me")} />
         </View>
       </View>
@@ -312,7 +319,7 @@ export default function LockerScreen() {
   );
 }
 
-function NavItem({ icon, label, onPress, active, disabled }: { icon: "gift" | "calendar" | "heart" | "person"; label: string; onPress: () => void; active?: boolean; disabled?: boolean }) {
+function NavItem({ icon, label, onPress, active, disabled }: { icon: "gift" | "calendar" | "heart" | "photo.on.rectangle" | "person"; label: string; onPress: () => void; active?: boolean; disabled?: boolean }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ ...(active && controlShadow), flex: 1, minHeight: 53, borderRadius: 20, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: active ? colors.mint : "transparent", opacity: disabled ? 0.45 : pressed ? 0.75 : 1, padding: 3, gap: 3 })}>
       {active && <ClayFace tone="mint" radius={20} depth={3} />}
