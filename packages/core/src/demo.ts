@@ -12,6 +12,13 @@ export const DEMO_PEOPLE: Person[] = [
     sizes: { fit: "womens", top: "S", womensNumeric: "4", dress: "4", outerwear: "S", shoe: 7.5, ring: 6 },
     birthday: { month: 3, day: 14 },
     favorites: { colors: ["sage", "cream"], likes: "Pottery, matcha, anything linen", avoid: "No scented candles please" },
+    // What a connected person's gallery looks like (demo: no photos, so the tiles use their colors).
+    gallery: [
+      { id: "g_maya1", url: "https://www.etsy.com/search?q=handmade+matcha+bowl", title: "Handmade matcha bowl", site: "Etsy", price: 48, currency: "USD", note: "Speckled glaze, please", visibility: "people", addedAt: "2026-12-20T10:00:00.000Z" },
+      { id: "g_maya2", url: "https://www.target.com/s?searchTerm=linen+apron", title: "Linen cross-back apron", site: "Target", price: 29, currency: "USD", note: "Size M, in sage", visibility: "people", addedAt: "2026-12-18T10:00:00.000Z" },
+      { id: "g_maya3", url: "https://www.uncommongoods.com/search?q=pottery+class", title: "Pottery wheel class for two", site: "Uncommon Goods", price: 120, currency: "USD", visibility: "people", addedAt: "2026-12-12T10:00:00.000Z" },
+      { id: "g_maya4", url: "https://www.etsy.com/search?q=linen+throw+blanket", title: "Stonewashed linen throw", site: "Etsy", note: "Oatmeal or cream", visibility: "people", addedAt: "2026-12-05T10:00:00.000Z" },
+    ],
     address: { line1: "41 Willow Lane", city: "Portland", region: "OR", postalCode: "97205", country: "US" },
     updatedAt: new Date().toISOString(),
   },

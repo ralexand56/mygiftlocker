@@ -1163,5 +1163,38 @@
   },
   "appStore": {
     "alt": "Download on the App Store"
+  },
+  "gallery": {
+    "title": "My gallery",
+    "button": "My gallery",
+    "lede": "Save things you love from any shop or site. Your people see them as ideas for you.",
+    "add": "Add a link",
+    "linkLabel": "Link",
+    "linkPlaceholder": "Paste a link from any shop or site",
+    "paste": "Paste",
+    "lookUp": "Get details",
+    "loading": "Getting the details…",
+    "titleLabel": "Name",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "Size M, in green…",
+    "whoSees": "Who sees it",
+    "me": "Just me",
+    "meHint": "Only you",
+    "people": "My people",
+    "peopleHint": "The people you're connected with",
+    "save": "Save to gallery",
+    "cancel": "Cancel",
+    "close": "Close",
+    "empty": "Nothing saved yet. Paste a link from any shop to start your gallery.",
+    "invalid": "That doesn't look like a web link.",
+    "full": "Your gallery is full ({max} things). Remove something to add more.",
+    "open": "Open",
+    "remove": "Remove",
+    "makePrivate": "Only me",
+    "makeShared": "Show my people",
+    "private": "Just me",
+    "theirs": "{name}'s gallery",
+    "theirsBody": "Things they've saved and would love.",
+    "amazonNoPhoto": "Amazon doesn't allow its photos to be shown here."
   }
 }

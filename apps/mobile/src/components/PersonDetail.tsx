@@ -45,6 +45,7 @@ import { PersonPhotos } from "./PersonPhotos";
 import { backendEnabled, photosEnabled } from "@/lib/amplify";
 import { useUser } from "@/lib/auth";
 import { PicksForPerson } from "./Picks";
+import { PersonGallery } from "./Gallery";
 import { FAVORITE_COLORS } from "./PersonForm";
 import { Button, Card, Chip, ErrorText, Icon, Input, SectionTitle, Swatch, styles, tap } from "./ui";
 
@@ -287,6 +288,8 @@ export function PersonDetail({ person: p, paneWidth, onRemoved, topInset = 0 }: 
             </Card>
           </Animated.View>
         )}
+
+        <PersonGallery person={p} width={paneWidth - 40} />
 
         <PicksForPerson person={p} />
 

@@ -6,6 +6,7 @@
  */
 import { cleanAddress } from "./addresses";
 import { cleanWishlistLinks } from "./links";
+import { sharedGallery, type GalleryItem } from "./gallery";
 import { cleanPayments, type PaymentHandles } from "./payments";
 import type { PartialDate } from "./dates";
 import type { Address, Favorites, Person } from "./people";
@@ -40,6 +41,8 @@ export function sharesFromAsk(ask: Partial<Record<"sizes" | "address" | "dates" 
 export interface SyncedFields {
   sizes?: SizeProfile;
   favorites?: Favorites;
+  /** Only the items they marked for their people. */
+  gallery?: GalleryItem[];
   birthday?: PartialDate | null;
   anniversary?: PartialDate | null;
   address?: Address | null;
@@ -47,12 +50,13 @@ export interface SyncedFields {
 }
 
 /** The card fields to overwrite from the member's own profile; sections not shared are left alone. */
-export function syncedFields(self: Pick<Person, "sizes" | "favorites" | "birthday" | "anniversary" | "address" | "payments">, shares: ConnectionShares): SyncedFields {
+export function syncedFields(self: Pick<Person, "sizes" | "favorites" | "gallery" | "birthday" | "anniversary" | "address" | "payments">, shares: ConnectionShares): SyncedFields {
   const out: SyncedFields = {};
   if (shares.sizes) out.sizes = self.sizes ?? {};
   if (shares.favorites) {
     const f = self.favorites ?? {};
     out.favorites = { ...f, wishlists: cleanWishlistLinks(f.wishlists) };
+    out.gallery = sharedGallery(self.gallery);
   }
   if (shares.dates) {
     out.birthday = self.birthday ?? null;

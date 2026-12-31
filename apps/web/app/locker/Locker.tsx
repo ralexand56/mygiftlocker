@@ -55,6 +55,7 @@ import { askToConnect, connectionsEnabled, endConnection, sendConnectRequest, sh
 import { ConnectRequests } from "@/components/ConnectRequests";
 import { ProfileNudge } from "@/components/ProfileNudge";
 import { PicksForPerson, PicksShelf } from "@/components/picks/Picks";
+import { PersonGallery } from "@/components/gallery/PersonGallery";
 import { ShareToggles } from "@/components/ShareToggles";
 import { GiftLock } from "@/components/GiftLock";
 import { useDB } from "@/lib/store";
@@ -800,6 +801,12 @@ function PersonDetail({
                   </ol>
                 )}
               </div>
+            </motion.section>
+          )}
+
+          {!!p.gallery?.length && (
+            <motion.section variants={item}>
+              <PersonGallery person={p} />
             </motion.section>
           )}
 

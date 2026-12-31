@@ -10,6 +10,7 @@ import { getAmplifyDataClientConfig } from "@aws-amplify/backend/function/runtim
 import { CognitoIdentityProviderClient, ListUsersCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { CORE_CATALOGS } from "@mgl/core/catalogs";
+import { linkPreview } from "./linkPreview";
 import {
   DrawError,
   cleanAddress,
@@ -117,6 +118,9 @@ export const handler = async (event: ResolverEvent) => {
         return await sendConnectRequest(str(args.inviteId), str(args.email), optStr(args.locale), callerSub);
       case "myConnectRequests":
         return await myConnectRequests(callerSub);
+      case "linkPreview":
+        needSignIn(callerSub);
+        return await linkPreview(args.url);
       case "declineConnectRequest":
         return await declineConnectRequest(str(args.inviteId), callerSub);
       default:
@@ -417,7 +421,7 @@ const needSignIn = (sub: string | undefined): string => {
   return sub;
 };
 
-async function loadSelf(sub: string): Promise<(Pick<Person, "sizes" | "favorites" | "birthday" | "anniversary" | "address" | "payments"> & { name: string }) | null> {
+async function loadSelf(sub: string): Promise<(Pick<Person, "sizes" | "favorites" | "gallery" | "birthday" | "anniversary" | "address" | "payments"> & { name: string }) | null> {
   const { data: p } = await client.models.SelfProfile.get({ ownerSub: sub });
   if (!p) return null;
   const d = (x: { month: number; day: number; year?: number | null } | null | undefined) => (x ? { month: x.month, day: x.day, year: x.year ?? undefined } : undefined);
@@ -425,6 +429,7 @@ async function loadSelf(sub: string): Promise<(Pick<Person, "sizes" | "favorites
     name: p.name,
     sizes: (parseJson(p.sizes) ?? {}) as Person["sizes"],
     favorites: parseJson(p.favorites) as Person["favorites"],
+    gallery: parseJson(p.gallery) as Person["gallery"],
     birthday: d(p.birthday),
     anniversary: d(p.anniversary),
     address: parseJson(p.address) as Person["address"],
@@ -448,6 +453,8 @@ async function pushTo(conn: Connection, self: NonNullable<Awaited<ReturnType<typ
     id: card.id,
     ...(f.sizes !== undefined && { sizes: json(f.sizes) }),
     ...(f.favorites !== undefined && { favorites: json(f.favorites) }),
+    // Not cut off like the others: sharedGallery caps it, and a cut would break the JSON.
+    ...(f.gallery !== undefined && { gallery: JSON.stringify(f.gallery) }),
     ...(f.birthday !== undefined && { birthday: f.birthday }),
     ...(f.anniversary !== undefined && { anniversary: f.anniversary }),
     ...(f.address !== undefined && { address: json(f.address) }),

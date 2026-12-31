@@ -1163,5 +1163,38 @@
   },
   "appStore": {
     "alt": "Baixar na App Store"
+  },
+  "gallery": {
+    "title": "Minha galeria",
+    "button": "Minha galeria",
+    "lede": "Salve o que você ama de qualquer loja ou site. Sua gente verá como ideias para você.",
+    "add": "Adicionar um link",
+    "linkLabel": "Link",
+    "linkPlaceholder": "Cole um link de qualquer loja ou site",
+    "paste": "Colar",
+    "lookUp": "Ver detalhes",
+    "loading": "Buscando os detalhes…",
+    "titleLabel": "Nome",
+    "noteLabel": "Nota (opcional)",
+    "notePlaceholder": "Tamanho M, em verde…",
+    "whoSees": "Quem vê",
+    "me": "Só eu",
+    "meHint": "Só você",
+    "people": "Minha gente",
+    "peopleHint": "As pessoas com quem você está conectado",
+    "save": "Salvar na galeria",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "empty": "Nada salvo ainda. Cole um link de qualquer loja para começar sua galeria.",
+    "invalid": "Isso não parece um link da web.",
+    "full": "Sua galeria está cheia ({max} itens). Remova algo para adicionar mais.",
+    "open": "Abrir",
+    "remove": "Remover",
+    "makePrivate": "Só eu",
+    "makeShared": "Mostrar para minha gente",
+    "private": "Só eu",
+    "theirs": "Galeria de {name}",
+    "theirsBody": "Coisas que salvou e adoraria ganhar.",
+    "amazonNoPhoto": "A Amazon não permite mostrar as fotos dela aqui."
   }
 }
