@@ -24,6 +24,7 @@ import { ClayBackdrop, ClayFace, ClayGift, ClayShapes } from "@/components/ClayA
 import { LogoMark } from "@/components/LogoMark";
 import { ConnectRequests } from "@/components/ConnectRequests";
 import { MyGallery } from "@/components/Gallery";
+import { PicksBody } from "@/components/PicksBody";
 import { PicksPeek } from "@/components/Picks";
 
 const CARD_GAP = 12;
@@ -43,10 +44,10 @@ export default function LockerScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [adding, setAdding] = useState(true);
   const [filtering, setFiltering] = useState(false);
-  const [tab, setTab] = useState<"locker" | "calendar" | "gallery">("locker");
+  const [tab, setTab] = useState<"locker" | "calendar" | "picks" | "gallery">("locker");
   // com.mygiftlocker.app://?tab=gallery opens a tab (links, and later the share sheet).
   useEffect(() => {
-    if (tabParam === "gallery" || tabParam === "calendar" || tabParam === "locker") setTab(tabParam);
+    if (tabParam === "gallery" || tabParam === "picks" || tabParam === "calendar" || tabParam === "locker") setTab(tabParam);
   }, [tabParam]);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const reducedMotion = useReducedMotion();
@@ -236,6 +237,7 @@ export default function LockerScreen() {
   const peekRoom = 84;
   const showCalendar = tab === "calendar" && people.length > 0;
   const showGallery = tab === "gallery";
+  const showPicks = tab === "picks";
   if (!split)
     return (
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom + 8 }}>
@@ -247,14 +249,14 @@ export default function LockerScreen() {
           refreshControl={backendEnabled ? refresh : undefined}
           contentContainerStyle={{ padding: 20, paddingTop: 8, maxWidth: layout.contentMax, width: "100%", alignSelf: "center" }}
         >
-          {showGallery ? <MyGallery width={Math.min(width, layout.contentMax) - 40} /> : showCalendar ? <LockerCalendar people={people} onOpen={open} /> : list}
+          {showGallery ? <MyGallery width={Math.min(width, layout.contentMax) - 40} /> : showPicks ? <View style={{ marginHorizontal: -20 }}><PicksBody width={Math.min(width, layout.contentMax)} /></View> : showCalendar ? <LockerCalendar people={people} onOpen={open} /> : list}
         </ScrollView>
-        <PicksPeek inline bottom={0} />
+        {!showPicks && <PicksPeek inline bottom={0} />}
         <View style={[shadow, clayEdge, { marginHorizontal: 12, borderRadius: 25, borderCurve: "continuous", padding: 6, backgroundColor: colors.surface, flexDirection: "row", justifyContent: "space-between" }]}>
           <ClayFace radius={25} depth={4} />
-          <NavItem icon="gift" label={tr("common.myLocker")} active={!showCalendar && !showGallery} onPress={() => { setTab("locker"); scroll.current?.scrollTo({ y: 0, animated: !reducedMotion }); }} />
+          <NavItem icon="gift" label={tr("common.myLocker")} active={tab === "locker" || (tab === "calendar" && !showCalendar)} onPress={() => { setTab("locker"); scroll.current?.scrollTo({ y: 0, animated: !reducedMotion }); }} />
           <NavItem icon="calendar" label={tr("calendar.title")} active={showCalendar} disabled={!people.length} onPress={() => { setTab("calendar"); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
-          <NavItem icon="heart" label={tr("picks.tab")} onPress={() => router.push("/picks")} />
+          <NavItem icon="heart" label={tr("picks.tab")} active={showPicks} onPress={() => { setTab("picks"); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
           <NavItem icon="photo.on.rectangle" label={tr("gallery.tab")} active={showGallery} onPress={() => { setTab("gallery"); scroll.current?.scrollTo({ y: 0, animated: false }); }} />
           <NavItem icon="person" label={tr("locker.self.title")} onPress={() => router.push("/me")} />
         </View>
