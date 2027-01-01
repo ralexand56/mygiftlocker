@@ -4,7 +4,7 @@
  * Connections: locker cards that stay in sync with someone's own profile.
  * Needs the backend (signed-in users on both sides); in demo mode everything here is a no-op.
  */
-import { cleanShares, type ConnectionShares, type Person } from "@mgl/core";
+import { DEFAULT_SHARES, cleanShares, type ConnectionShares, type Person } from "@mgl/core";
 import { api, backendEnabled, parseJson, unwrap } from "./amplify";
 import { currentTr } from "./i18n-current";
 
@@ -101,6 +101,23 @@ export async function askToConnect(person: Person, ownerSub: string, fromName: s
     purpose: "connect",
     targetProfileId: person.id,
     shareBack: shareBack ? JSON.stringify(shareBack) : undefined,
+  });
+  if (!data) throw new Error(errors?.[0]?.message ?? currentTr()("errors.createLink"));
+  return `${window.location.origin}/connect/${data.id}`;
+}
+
+/**
+ * A "Connect with me" code (a connect link with no card), for a QR code shown in person. Everyone
+ * who scans it within OPEN_CONNECT_HOURS gets their own card; shareBack offers my profile back.
+ */
+export async function makeConnectCode(ownerSub: string, fromName: string, shareBack: ConnectionShares = DEFAULT_SHARES): Promise<string> {
+  const { data, errors } = await api().models.Invite.create({
+    ownerSub,
+    fromName,
+    ask: JSON.stringify({ sizes: true, favorites: true, dates: true, address: false, kids: false }),
+    status: "pending",
+    purpose: "connect",
+    shareBack: JSON.stringify(shareBack),
   });
   if (!data) throw new Error(errors?.[0]?.message ?? currentTr()("errors.createLink"));
   return `${window.location.origin}/connect/${data.id}`;

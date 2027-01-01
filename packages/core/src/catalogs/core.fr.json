@@ -213,6 +213,7 @@
       "exchangeFull": "Cet échange est complet.",
       "inviteInactive": "Ce lien d’invitation n’est plus actif.",
       "linkUsed": "Ce lien a déjà été utilisé. Demandez-en un nouveau.",
+      "linkExpired": "Ce code a expiré. Demandez-lui de vous en montrer un nouveau.",
       "connectOnly": "Ce lien sert à relier des profils.",
       "linkInactive": "Ce lien n’est plus actif.",
       "exchangeNotFound": "Nous n’avons pas trouvé cet échange de cadeaux.",

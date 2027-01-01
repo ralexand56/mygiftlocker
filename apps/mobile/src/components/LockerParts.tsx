@@ -168,6 +168,7 @@ export function SelfCard({ self, stacked }: { self: Person | null; stacked?: boo
   const t = useT("locker.self");
   const tg = useT("gifts");
   const tgal = useT("gallery");
+  const tcc = useT("connectCode");
   const tr = useTr();
   const sizes = self ? summarizeSizes(self.sizes, tr) : "";
   return (
@@ -190,6 +191,7 @@ export function SelfCard({ self, stacked }: { self: Person | null; stacked?: boo
           {stacked && <Button small variant="soft" title={self ? t("edit") : t("add")} onPress={() => router.push("/me")} />}
           {self && <Button small variant="gradient" icon="sparkles" title={tg("forMe")} onPress={() => router.push({ pathname: "/gifts/[id]", params: { id: "self" } })} />}
           {self && <Button small variant="soft" icon="photo.on.rectangle" title={tgal("button")} onPress={() => router.push("/gallery")} />}
+          {self && backendEnabled && <Button small variant="soft" icon="qrcode" title={tcc("button")} onPress={() => router.push("/connect-code")} />}
         </View>
       )}
       {self && <ProfileNudge self={self} />}

@@ -27,6 +27,17 @@ export const SHARE_SECTIONS: { id: ShareSection; label: string; hint: string }[]
 /** Address and payment apps stay off unless they choose them. */
 export const DEFAULT_SHARES: ConnectionShares = { sizes: true, favorites: true, dates: true, address: false, payments: false };
 
+/**
+ * "Connect with me" codes: a connect link with no card behind it, shown as a QR code for people
+ * nearby. Anyone who scans it within this many hours can connect; each gets their own card.
+ */
+export const OPEN_CONNECT_HOURS = 24;
+
+export function openConnectExpired(createdAt: string | null | undefined, now = Date.now()): boolean {
+  const at = createdAt ? Date.parse(createdAt) : NaN;
+  return !Number.isFinite(at) || now - at > OPEN_CONNECT_HOURS * 3_600_000;
+}
+
 export function cleanShares(input: unknown, fallback: ConnectionShares = DEFAULT_SHARES): ConnectionShares {
   const s = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const pick = (k: ShareSection) => (typeof s[k] === "boolean" ? (s[k] as boolean) : fallback[k]);

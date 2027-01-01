@@ -165,6 +165,14 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
+            name="connect-code"
+            options={{
+              headerShown: false,
+              presentation: "modal",
+              contentStyle: { backgroundColor: colors.cream }
+            }}
+          />
+          <Stack.Screen
             name="gallery"
             options={{
               headerShown: false,

@@ -89,6 +89,10 @@ cd apps/mobile && pnpm ios --device "iPhone 17 Pro"
 - **Connect by email**: `sendConnectRequest` emails a connect link (SES, capped 20/day per sender via `SendUsage`) and
   stores `toEmail` on the Invite; `myConnectRequests` lists pending ones for the caller's Cognito email (in-app inbox);
   `declineConnectRequest` sets status `declined`. Never reveal whether an address has an account.
+- **Connect with me (QR code)**: `makeConnectCode` makes a connect Invite with **no** `targetProfileId`, shown as a QR
+  code (app `app/connect-code.tsx`, button on your own card; web `/locker/connect`). Anyone who scans it within
+  `OPEN_CONNECT_HOURS` (24) can connect: `connectProfile` adds a card for them to the owner's locker (or reuses the
+  card already linked to them) and never marks the code used. Per-person connect links also show a QR code.
 - The section name (default "Our Picks", translated) can be overridden in /admin/picks: `SiteSetting` id `picksName`,
   one value for every language.
 

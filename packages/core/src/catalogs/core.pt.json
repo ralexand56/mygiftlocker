@@ -213,6 +213,7 @@
       "exchangeFull": "Este amigo secreto está lotado.",
       "inviteInactive": "Este link de convite não está mais ativo.",
       "linkUsed": "Este link já foi usado. Peça um novo.",
+      "linkExpired": "Este código expirou. Peça para mostrarem um novo.",
       "connectOnly": "Este link serve para conectar perfis.",
       "linkInactive": "Este link não está mais ativo.",
       "exchangeNotFound": "Não encontramos esse amigo secreto.",

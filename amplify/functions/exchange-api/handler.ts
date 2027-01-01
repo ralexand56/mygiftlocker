@@ -26,6 +26,7 @@ import {
   cleanWishlist,
   drawNames,
   isPlausibleToken,
+  openConnectExpired,
   pastelFor,
   type JoinResult,
   type MyExchangeView,
@@ -305,6 +306,7 @@ async function setReminders(token: string, on: boolean) {
 async function getPublicInvite(inviteId: string): Promise<PublicInvite> {
   const { data: inv } = await client.models.Invite.get({ id: inviteId });
   if (!inv || inv.status === "revoked" || inv.status === "declined") throw serverError("inviteInactive");
+  if (inv.purpose === "connect" && !inv.targetProfileId && openConnectExpired(inv.createdAt)) throw serverError("linkExpired");
   return {
     id: inv.id,
     from: { name: inv.fromName },
@@ -521,20 +523,40 @@ async function connectProfile(
   if (!inv || inv.status === "revoked" || inv.status === "declined") throw serverError("linkInactive");
   if (inv.ownerSub === sub) throw serverError("ownLink");
   const isConnectLink = inv.purpose === "connect";
-  const profileId = isConnectLink ? inv.targetProfileId : inv.acceptedProfileId;
-  if (!profileId) throw serverError("answerFirst");
+  // A "Connect with me" code: no card yet; everyone who scans it in time gets their own.
+  const isOpenCode = isConnectLink && !inv.targetProfileId;
+  if (isOpenCode && openConnectExpired(inv.createdAt)) throw serverError("linkExpired");
+  let profileId = isConnectLink ? inv.targetProfileId : inv.acceptedProfileId;
+  if (!profileId && !isOpenCode) throw serverError("answerFirst");
   const mine = await connectionsOf(sub);
   const alreadyMine = mine.some((c) => c.profileId === profileId && c.ownerSub === inv.ownerSub);
-  if (isConnectLink) {
+  if (isOpenCode) {
+    // Reused by many people, so it is never spent.
+  } else if (isConnectLink) {
     // Single use: once accepted, only the person who accepted can reconnect.
     if (inv.status === "accepted" && !alreadyMine) throw serverError("linkUsed");
   } else if (!claimToken || !inv.claimToken || !tokensMatch(inv.claimToken, claimToken)) {
     throw serverError("onlyAnswerer");
   }
-  const { data: card } = await client.models.Profile.get({ id: profileId });
-  if (!card || card.ownerSub !== inv.ownerSub) throw serverError("cardGone");
   const self = await loadSelf(sub);
   if (!self) throw serverError("createProfileFirst");
+  let backCardId = addBack?.profileId;
+  if (isOpenCode) {
+    // Already connected to them (scanned before, or they have a card for me): keep that card.
+    profileId = mine.find((c) => c.status === "active" && c.ownerSub === inv.ownerSub)?.profileId ?? null;
+    if (!profileId) {
+      const { data: made } = await client.models.Profile.create({ ownerSub: inv.ownerSub!, name: self.name, kind: "adult", color: pastelFor(self.name) });
+      if (!made) throw new Error("Couldn't add you to their locker");
+      profileId = made.id;
+    }
+    // And their card in my locker, if I already have one linked to them.
+    if (addBack && !backCardId) {
+      const { data: onMine } = await client.models.Connection.listConnectionByOwnerSub({ ownerSub: sub }, { limit: 500 });
+      backCardId = onMine.find((c) => c.status === "active" && c.memberSub === inv.ownerSub)?.profileId ?? undefined;
+    }
+  }
+  const { data: card } = await client.models.Profile.get({ id: profileId! });
+  if (!card || card.ownerSub !== inv.ownerSub) throw serverError("cardGone");
 
   // One live connection per card: replace any earlier one of mine.
   for (const c of mine.filter((c) => c.status === "active" && c.profileId === profileId))
@@ -546,7 +568,7 @@ async function connectProfile(
   const { data: conn, errors } = await client.models.Connection.create({
     ownerSub: inv.ownerSub!,
     memberSub: sub,
-    profileId,
+    profileId: profileId!,
     ownerName: inv.fromName,
     memberName: self.name,
     shares: JSON.stringify(shares),
@@ -556,9 +578,9 @@ async function connectProfile(
   await pushTo(conn, self, now);
   // Two-way: only if the sender offered it on this connect link and the caller asked for it.
   const offered = isConnectLink && inv.shareBack ? cleanShares(parseJson(inv.shareBack)) : null;
-  const backProfileId = offered && addBack ? await connectBack(sub, self.name, inv.ownerSub!, inv.fromName, offered, addBack.profileId, now) : null;
-  // Spent either way: the claim code and the connect link each work once.
-  await client.models.Invite.update({ id: inv.id, status: "accepted", claimToken: null });
+  const backProfileId = offered && addBack ? await connectBack(sub, self.name, inv.ownerSub!, inv.fromName, offered, backCardId, now) : null;
+  // Spent either way: the claim code and the connect link each work once ("Connect with me" codes expire instead).
+  if (!isOpenCode) await client.models.Invite.update({ id: inv.id, status: "accepted", claimToken: null });
   return { ok: true, connectionId: conn.id, ownerName: inv.fromName, shares, backProfileId };
 }
 

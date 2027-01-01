@@ -491,7 +491,8 @@
       "emailLabel": "{name}'s email (optional)",
       "emailPlaceholder": "name@example.com",
       "emailHint": "We'll email them the request. We never show whether someone has an account.",
-      "sendRequest": "Send request"
+      "sendRequest": "Send request",
+      "scan": "Or let {name} scan this code"
     },
     "restoreWindow": "Restore window",
     "expandDetail": "Expand profile",
@@ -1197,5 +1198,24 @@
     "theirsBody": "Things they've saved and would love.",
     "amazonNoPhoto": "Amazon doesn't allow its photos to be shown here.",
     "tab": "Gallery"
+  },
+  "connectCode": {
+    "button": "Connect with a QR code",
+    "title": "Connect with me",
+    "lede": "Let someone nearby scan this with their phone's camera. Once they sign in and connect, you each get a card for the other that stays up to date.",
+    "theySee": "They'll see your {shares}. They choose what they share with you.",
+    "expires": "Anyone who scans it in the next 24 hours can connect. Show a new code after that.",
+    "making": "Making your code…",
+    "failed": "Couldn't make a code. Try again.",
+    "retry": "Try again",
+    "needProfileTitle": "Add your own details first",
+    "needProfileBody": "People who scan your code get your sizes, favorites and dates, so fill in your profile first.",
+    "fillIn": "Fill in my profile",
+    "share": "Share link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "message": "Let's connect on My Gift Lockers, so we always have each other's sizes and wishes: {link}",
+    "close": "Close",
+    "needsBackend": "Connecting needs an account on the live site."
   }
 }

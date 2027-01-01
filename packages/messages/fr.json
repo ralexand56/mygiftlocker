@@ -491,7 +491,8 @@
       "emailLabel": "E-mail de {name} (facultatif)",
       "emailPlaceholder": "nom@exemple.com",
       "emailHint": "Nous lui enverrons la demande par e-mail. Nous n’indiquons jamais si quelqu’un a un compte.",
-      "sendRequest": "Envoyer la demande"
+      "sendRequest": "Envoyer la demande",
+      "scan": "Ou laissez {name} scanner ce code"
     },
     "restoreWindow": "Restaurer la fenêtre",
     "expandDetail": "Agrandir le profil",
@@ -1197,5 +1198,24 @@
     "theirsBody": "Ce qu'il ou elle a enregistré et adorerait.",
     "amazonNoPhoto": "Amazon n'autorise pas l'affichage de ses photos ici.",
     "tab": "Galerie"
+  },
+  "connectCode": {
+    "button": "Se connecter avec un code QR",
+    "title": "Connectez-vous avec moi",
+    "lede": "Laissez quelqu'un à côté de vous le scanner avec l'appareil photo de son téléphone. Une fois connecté, chacun de vous a une fiche de l'autre, toujours à jour.",
+    "theySee": "Cette personne verra vos {shares}. Elle choisit ce qu'elle partage avec vous.",
+    "expires": "Toute personne qui le scanne dans les prochaines 24 heures peut se connecter. Ensuite, affichez un nouveau code.",
+    "making": "Création de votre code…",
+    "failed": "Impossible de créer le code. Réessayez.",
+    "retry": "Réessayer",
+    "needProfileTitle": "Ajoutez d'abord vos informations",
+    "needProfileBody": "Les personnes qui scannent votre code reçoivent vos tailles, vos favoris et vos dates : remplissez d'abord votre profil.",
+    "fillIn": "Remplir mon profil",
+    "share": "Partager le lien",
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "message": "Connectons-nous sur My Gift Lockers pour toujours avoir les tailles et les envies de l'autre : {link}",
+    "close": "Fermer",
+    "needsBackend": "Pour vous connecter, il faut un compte sur le site en ligne."
   }
 }

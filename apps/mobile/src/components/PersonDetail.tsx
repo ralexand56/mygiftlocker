@@ -28,6 +28,7 @@ import {
   type PaymentApp,
   type Person,
 } from "@mgl/core";
+import { QrCode } from "./QrCode";
 import { askToConnect, connectUrl, sendConnectRequest } from "@mgl/data";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
@@ -356,6 +357,12 @@ function ConnectSection({ person: p }: { person: Person }) {
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
             <Button small icon="square.and.arrow.up" title={t("share")} onPress={() => Share.share({ message: t("message", { name: first, link: sent.url }) })} />
             <CopyButton label={t("copy")} done={t("copied")} text={sent.url} />
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 }}>
+            <View style={{ backgroundColor: colors.white, borderRadius: 12, padding: 6 }}>
+              <QrCode value={sent.url} size={112} />
+            </View>
+            <Text style={[styles.body, { flex: 1, fontSize: 13 }]}>{t("scan", { name: first })}</Text>
           </View>
         </>
       ) : (
