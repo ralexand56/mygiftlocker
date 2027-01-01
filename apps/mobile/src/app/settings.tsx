@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Card, Chips, ClayHero, ErrorText, Field, Input, SectionTitle, styles } from "@/components/ui";
 import { PhoneReminderSettings } from "@/components/PhoneReminders";
 import { backendEnabled } from "@/lib/amplify";
-import { reloadUser, saveDisplayName, signOut, useUser } from "@/lib/auth";
+import { isAdmin, reloadUser, saveDisplayName, signOut, useUser } from "@/lib/auth";
 import { chooseLocale, useLocale, useT } from "@/lib/i18n";
 import { clearReminders } from "@/lib/reminders";
 import { loadLocker } from "@/lib/store";
@@ -20,6 +20,16 @@ export default function SettingsScreen() {
   const tc = useT("common");
   const tn = useT("namePrompt");
   const user = useUser();
+  const [admin, setAdmin] = useState(false);
+  const sub = user?.sub;
+  useEffect(() => {
+    if (!sub) return setAdmin(false);
+    let live = true;
+    void isAdmin().then((ok) => live && setAdmin(ok));
+    return () => {
+      live = false;
+    };
+  }, [sub]);
   const locale = useLocale();
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(user?.hasName ? user.name : "");
@@ -103,6 +113,10 @@ export default function SettingsScreen() {
 
         <Card style={{ gap: 10 }}>
           <Button small variant="soft" icon="hand.raised" title={tc("privacy")} style={{ alignSelf: "flex-start" }} onPress={() => Linking.openURL("https://www.mygiftlockers.com/privacy")} />
+          {admin && (
+            // English only, like the website's admin page; only admins see it.
+            <Button small variant="soft" icon="wrench.and.screwdriver" title="Admin: edit Picks" style={{ alignSelf: "flex-start" }} onPress={() => Linking.openURL("https://www.mygiftlockers.com/admin/picks")} />
+          )}
           <Button small variant="soft" icon="safari" title={t("website")} style={{ alignSelf: "flex-start" }} onPress={() => Linking.openURL("https://www.mygiftlockers.com")} />
           <Text style={{ color: colors.inkSoft, fontSize: 12 }}>My Gift Lockers 0.1.0</Text>
         </Card>
