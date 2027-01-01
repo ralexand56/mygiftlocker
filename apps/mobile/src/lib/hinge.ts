@@ -15,7 +15,9 @@ const FULLY_PARTED = 110;
 
 /** 0 flat … 1 folded enough to fully separate the panes. */
 export function foldAmount(h: HingeState): number {
-  if (h.angle === null) return h.status === "partial" ? 1 : 0;
+  // The hinge can report NaN (seen when a share wakes the app); NaN here reaches Reanimated as
+  // "rgba(…,NaN)", which throws and closes a release build.
+  if (h.angle === null || !Number.isFinite(h.angle)) return h.status === "partial" ? 1 : 0;
   if (h.status === "closed") return 0;
   return Math.max(0, Math.min(1, (FLAT - h.angle) / (FLAT - FULLY_PARTED)));
 }

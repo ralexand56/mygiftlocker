@@ -68,7 +68,7 @@ export default function LockerScreen() {
   // iPhone Duo: as it folds, the list slides to the fold and the panes part at the crease.
   const GAP = 28;
   const listPane = useAnimatedStyle(() => {
-    const p = canFold ? foldProgress.value : 0;
+    const p = canFold && Number.isFinite(foldProgress.value) ? foldProgress.value : 0;
     const paneWidth = interpolate(p, [0, 1], [listWidth, foldX - GAP / 2]);
     return {
       // Slide the mounted list intact so its rows never reflow or lose scroll position.
@@ -77,7 +77,10 @@ export default function LockerScreen() {
       borderRightColor: `rgba(73,94,74,${0.08 * (1 - p)})`,
     };
   });
-  const detailPane = useAnimatedStyle(() => ({ marginLeft: interpolate(canFold ? foldProgress.value : 0, [0, 1], [0, GAP]) * (1 - expansion.value) }));
+  const detailPane = useAnimatedStyle(() => {
+    const p = canFold && Number.isFinite(foldProgress.value) ? foldProgress.value : 0;
+    return { marginLeft: interpolate(p, [0, 1], [0, GAP]) * (1 - expansion.value) };
+  });
 
   useEffect(() => {
     if (user !== undefined) void loadLocker(user?.sub ?? null);
