@@ -491,7 +491,8 @@
       "emailLabel": "Correo de {name} (opcional)",
       "emailPlaceholder": "nombre@ejemplo.com",
       "emailHint": "Le enviaremos la solicitud por correo. Nunca mostramos si alguien tiene cuenta.",
-      "sendRequest": "Enviar solicitud"
+      "sendRequest": "Enviar solicitud",
+      "scan": "O deja que {name} escanee este código"
     },
     "restoreWindow": "Restaurar ventana",
     "expandDetail": "Ampliar perfil",
@@ -1197,5 +1198,24 @@
     "theirsBody": "Cosas que ha guardado y le encantarían.",
     "amazonNoPhoto": "Amazon no permite mostrar sus fotos aquí.",
     "tab": "Galería"
+  },
+  "connectCode": {
+    "button": "Conectar con un código QR",
+    "title": "Conecta conmigo",
+    "lede": "Deja que alguien cerca lo escanee con la cámara de su teléfono. Cuando inicie sesión y se conecte, cada uno tendrá una tarjeta del otro que se mantiene al día.",
+    "theySee": "Verá tus {shares}. Esa persona elige qué comparte contigo.",
+    "expires": "Cualquiera que lo escanee en las próximas 24 horas puede conectarse. Después, muestra un código nuevo.",
+    "making": "Creando tu código…",
+    "failed": "No se pudo crear el código. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "needProfileTitle": "Primero añade tus datos",
+    "needProfileBody": "Quien escanee tu código recibe tus tallas, favoritos y fechas, así que completa primero tu perfil.",
+    "fillIn": "Completar mi perfil",
+    "share": "Compartir enlace",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "message": "Conectemos en My Gift Lockers para tener siempre las tallas y deseos del otro: {link}",
+    "close": "Cerrar",
+    "needsBackend": "Para conectarte necesitas una cuenta en el sitio real."
   }
 }

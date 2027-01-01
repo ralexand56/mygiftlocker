@@ -2,7 +2,7 @@
  * Connections for the app: ask someone to connect (by link and email), the request inbox, and
  * accepting one. Same operations as apps/web/lib/connections.ts (backend only).
  */
-import { cleanShares, type ConnectionShares, type Person } from "@mgl/core";
+import { DEFAULT_SHARES, cleanShares, type ConnectionShares, type Person } from "@mgl/core";
 import { api, parseJson, t, unwrap } from "./client";
 
 export interface ConnectRequest {
@@ -30,6 +30,24 @@ export async function askToConnect(person: Person, ownerSub: string, fromName: s
     purpose: "connect",
     targetProfileId: person.id,
     shareBack: shareBack ? JSON.stringify(shareBack) : undefined,
+  });
+  if (!data) throw new Error(errors?.[0]?.message ?? t("errors.createLink"));
+  return data.id;
+}
+
+/**
+ * A "Connect with me" code: a connect link with no card behind it, for a QR code shown in person.
+ * Everyone who scans it within OPEN_CONNECT_HOURS gets their own card in my locker; shareBack
+ * offers my profile in return. Returns its id.
+ */
+export async function makeConnectCode(ownerSub: string, fromName: string, shareBack: ConnectionShares = DEFAULT_SHARES): Promise<string> {
+  const { data, errors } = await api().models.Invite.create({
+    ownerSub,
+    fromName,
+    ask: JSON.stringify({ sizes: true, favorites: true, dates: true, address: false, kids: false }),
+    status: "pending",
+    purpose: "connect",
+    shareBack: JSON.stringify(shareBack),
   });
   if (!data) throw new Error(errors?.[0]?.message ?? t("errors.createLink"));
   return data.id;

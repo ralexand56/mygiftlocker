@@ -40,9 +40,10 @@ import {
   type Person,
 } from "@mgl/core";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { Maximize2, Minimize2, Baby, Check, Trash2, ImagePlus, Sparkles, Wallet, CalendarHeart, Copy, ExternalLink, Gift, Link2, Lock, MessageCircle, Share2, Unlink, MapPin, Pencil, Plus, Ruler, Search, UserPlus, X } from "lucide-react";
+import { Maximize2, Minimize2, Baby, Check, Trash2, ImagePlus, Sparkles, Wallet, CalendarHeart, Copy, ExternalLink, Gift, Link2, Lock, MessageCircle, Share2, Unlink, MapPin, Pencil, Plus, QrCode, Ruler, Search, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ClayGift } from "@/components/ClayGift";
+import { QrSvg } from "@/components/QrSvg";
 import { Button, ChipGroup, inputCls } from "@/components/ui";
 import { AskDetails } from "./AskDetails";
 import { EventIcon } from "./EventIcon";
@@ -532,6 +533,7 @@ function PersonRow({
 function SelfCard({ self: loaded }: { self: Person | null }) {
   const t = useTranslations("locker");
   const tg = useTranslations("gifts");
+  const tcc = useTranslations("connectCode");
   const tr = useTr(); // hooks run on every render, never only once the profile has loaded
   const user = useUser();
   // Local copy so new photos, wishes and idea lists show without a reload.
@@ -569,6 +571,11 @@ function SelfCard({ self: loaded }: { self: Person | null }) {
           <Button href="/locker/me" variant="soft">
             <Pencil className="h-4 w-4" /> {self ? t("self.edit") : t("self.add")}
           </Button>
+          {self && connectionsEnabled && (
+            <Button href="/locker/connect" variant="soft">
+              <QrCode className="h-4 w-4" /> {tcc("button")}
+            </Button>
+          )}
         </div>
       </div>
       {self && <ProfileNudge self={self} />}
@@ -1167,6 +1174,10 @@ function ConnectionPanel({ person: p, onChanged }: { person: Person; onChanged: 
                 <Share2 className="h-3.5 w-3.5" /> {t("share")}
               </button>
             )}
+          </div>
+          <div className="mt-3 flex items-center justify-center gap-3">
+            <QrSvg value={link} className="h-24 w-24 ring-1 ring-lavender/60" />
+            <p className="max-w-40 text-left text-xs text-ink-soft">{t("scan", { name: first })}</p>
           </div>
         </>
       ) : setup ? (

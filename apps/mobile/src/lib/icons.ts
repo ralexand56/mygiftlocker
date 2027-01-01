@@ -8,6 +8,7 @@ import type { AndroidSymbol } from "expo-symbols";
 export const MATERIAL: Record<string, AndroidSymbol> = {
   "doc.on.clipboard": "content_paste",
   ellipsis: "more_horiz",
+  "exclamationmark.triangle": "warning",
   "photo.on.rectangle": "photo_library",
   "apple.logo": "phone_iphone",
   "arrow.clockwise": "refresh",
@@ -33,6 +34,7 @@ export const MATERIAL: Record<string, AndroidSymbol> = {
   "hand.raised": "back_hand",
   heart: "favorite",
   link: "link",
+  qrcode: "qr_code_2",
   lock: "lock",
   "lock.fill": "lock",
   "lock.open": "lock_open",

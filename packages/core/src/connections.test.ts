@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanShares, DEFAULT_SHARES, describeShares, likelyCardFor, sharesFromAsk, syncedFields } from "./index";
+import { cleanShares, DEFAULT_SHARES, describeShares, likelyCardFor, OPEN_CONNECT_HOURS, openConnectExpired, sharesFromAsk, syncedFields } from "./index";
 
 const self = {
   sizes: { top: "M" },
@@ -59,5 +59,21 @@ describe("payments", () => {
     expect(syncedFields(me, DEFAULT_SHARES).payments).toBeUndefined();
     expect(syncedFields(me, { ...DEFAULT_SHARES, payments: true }).payments).toEqual({ venmo: "maya" });
     expect(sharesFromAsk({}).payments).toBe(false);
+  });
+});
+
+describe("openConnectExpired", () => {
+  const made = "2026-12-31T10:00:00.000Z";
+  const at = (iso: string) => Date.parse(iso);
+  it("works for a day", () => {
+    expect(openConnectExpired(made, at("2026-12-31T10:00:01.000Z"))).toBe(false);
+    expect(openConnectExpired(made, at("2027-01-01T09:59:59.000Z"))).toBe(false);
+  });
+  it("expires after OPEN_CONNECT_HOURS", () => {
+    expect(openConnectExpired(made, at(made) + OPEN_CONNECT_HOURS * 3_600_000 + 1)).toBe(true);
+  });
+  it("treats a missing or bad date as expired", () => {
+    expect(openConnectExpired(undefined)).toBe(true);
+    expect(openConnectExpired("not a date")).toBe(true);
   });
 });
