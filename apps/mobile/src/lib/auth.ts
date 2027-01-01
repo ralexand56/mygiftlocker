@@ -237,6 +237,17 @@ export async function saveDisplayName(name: string): Promise<void> {
   await reloadUser();
 }
 
+/** True when the signed-in user is in the Cognito "admins" group (they edit Picks on the website). */
+export async function isAdmin(): Promise<boolean> {
+  if (!backendEnabled) return false;
+  try {
+    const groups = (await (await auth()).fetchAuthSession()).tokens?.accessToken.payload["cognito:groups"];
+    return Array.isArray(groups) && groups.includes("admins");
+  } catch {
+    return false;
+  }
+}
+
 export async function signOut(): Promise<void> {
   if (backendEnabled) await (await auth()).signOut();
   ++revision;
